@@ -1,0 +1,42 @@
+{
+  "scope": "isolated scene previews only; actual tournament unchanged",
+  "cues": {
+    "round": {
+      "track": "Sparta",
+      "file": "preview-round-opening.mp3",
+      "seconds": 3.85
+    },
+    "racer": {
+      "track": "Billy the Kid",
+      "file": "preview-racer-intro.mp3",
+      "seconds": 1.3
+    },
+    "heat": {
+      "track": "Try Me / option A",
+      "file": "sample-heat-winner-a.mp3",
+      "seconds": 4.2
+    },
+    "qualifier": {
+      "track": "Hitman",
+      "file": "preview-finalist.mp3",
+      "seconds": 6.2
+    },
+    "final": {
+      "track": "Cinematic Dark Trailer_41sec",
+      "file": "preview-grand-final.mp3",
+      "seconds": 5.35
+    },
+    "champion": {
+      "track": "Five Armies",
+      "file": "preview-champion.mp3",
+      "seconds": 8.4
+    }
+  },
+  "silent_scenes": [
+    "overview",
+    "compact",
+    "qualifier",
+    "intermission",
+    "break-finished"
+  ]
+}

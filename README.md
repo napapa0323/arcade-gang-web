@@ -73,3 +73,7 @@ QR 생성은 qrcode-generator 1.4.4(MIT), QR 인식은 jsQR 1.4.0(Apache-2.0)을
 - 연결용 자격과 SDP만 Cloudflare에서 잠시 교환합니다. 영상과 랩타임은 이 API로 보내지 않습니다. Worker 메모리가 초기화되어도 노트북이 새 연결 요청을 게시해 복구합니다.
 - 배포: arcade-gang-link 폴더의 Worker를 wrangler deploy --config ./wrangler.jsonc로 업데이트한 뒤, 이 저장소 변경을 GitHub에 Push하여 Pages도 재배포해야 합니다. PAIR_ROOMS 바인딩은 기존 것을 유지합니다.
 - 검증: 자동 재연결 프로토콜·기기 기억 복원·토큰 거부·서버 메모리 초기화 복구·전송 대기열 회귀 검사. 실제 휴대폰/노트북의 Wi-Fi와 카메라 재시작은 현장 확인이 필요합니다.
+
+
+### 단계별 음악 미리보기
+scene-preview.html에서 탭을 고른 뒤 화면 상단의 화면과 음악 재생 버튼으로 확인합니다. 음악은 오프닝(Sparta), 선수별 소개(Billy the Kid), 일반 승자 A(Try Me), 결승 진출(Hitman), 최종 결승(사용자 제공 Cinematic Dark Trailer), 최종 우승(Five Armies)에만 연결되어 있습니다. 대진표와 휴식 화면은 무음입니다. 정지·음량·음소거를 지원하며 탭 전환 시 이전 프레임과 소리를 종료합니다. 실제 이벤트에는 새 음악을 적용하지 않습니다. sample 20-player 운영 화면의 일반 승자 A 연결은 유지합니다. assets/audio/preview-credits.txt에 출처와 필요한 작곡가 표기가 있습니다.
