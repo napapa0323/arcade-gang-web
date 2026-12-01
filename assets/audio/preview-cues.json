@@ -1,5 +1,5 @@
 {
-  "scope": "isolated scene previews only; actual tournament unchanged",
+  "scope": "actual tournament and isolated scene previews",
   "cues": {
     "round": {
       "track": "Sparta",
