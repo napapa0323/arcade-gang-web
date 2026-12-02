@@ -16,3 +16,5 @@
 @media(max-width:720px){.round-plan-settings,.team-setup{padding:22px 18px}.round-plan-settings>label{align-items:flex-start;flex-direction:column;gap:12px}.plan-row{grid-template-columns:44px 1fr;gap:14px}.plan-row label{grid-column:2;justify-content:flex-start}.entry-switch button{padding:18px;font-size:18px}.fixed-points{gap:16px}.team-toolbar{gap:12px}}
 
 .event-ended .stage:after{content:"강제종료"}
+
+.ops-racer-entry{display:flex;flex-direction:column;gap:8px;min-width:0}.ops-racer-entry>button{width:100%}#ops-racers .dnf-choice{min-height:36px;padding:8px;font-size:12px;border-left:1px solid #965e56}#ops-racers .dnf-choice.picked{background:#542e2e;border-color:#d7a19a}
