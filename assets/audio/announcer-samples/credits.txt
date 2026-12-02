@@ -1,0 +1,13 @@
+ARCADE GANG — ANNOUNCER AUDITION (not production replacement)
+Male Fighting Announcer by Ouren / Wolfgang Wozniak
+https://opengameart.org/content/male-fighting-announcer
+License: Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+Original files: one 01.wav, two 01.wav, three 01.wav
+Edits: leading/trailing silence trimmed, high-pass filtering, compression, loudness normalization; mixed preview adds existing intro music at lower level.
+Original recording does not include the word Lane. Samples say ONE, TWO, THREE.
+
+Music: Billy the Kid — Arulo / Mixkit Music Free License
+https://mixkit.co/free-stock-music/mood/dark/
+https://mixkit.co/license/#musicFree
+The production event music has not been replaced by these audition files.

@@ -50,7 +50,7 @@
  function initial(event){
   if(!event?.plan)return base.initial(event);
   if(!planValid(event.plan))throw Error('라운드 설정을 확인해주세요.');
-  return{formatVersion:2,pointValues:event.pointValues??[3,2,1],eventId:event.id,bracketId:event.bracketId,eventTitle:event.title,entrants:event.players.map(p=>p.name),plan:clone(event.plan),stageGroups:{1:clone(event.rounds[0])},index:0,winners:{},rankings:{},history:[],startedRounds:[1],openedRounds:[]};
+  return{formatVersion:2,pointValues:[3,2,1],eventId:event.id,bracketId:event.bracketId,eventTitle:event.title,entrants:event.players.map(p=>p.name),plan:clone(event.plan),stageGroups:{1:clone(event.rounds[0])},index:0,winners:{},rankings:{},history:[],startedRounds:[1],openedRounds:[]};
  }
  function valid(s){
   if(!advanced(s))return base.valid(s);
@@ -71,7 +71,7 @@
  function skip(s){const all=getSchedule(s),m=all[s.index];if(s.ended||!M.isRoundStarted(s)||s.winners[s.index]!==undefined)return null;const options=all.map((x,i)=>({x,i})).filter(({x,i})=>i!==s.index&&x.round===m.round&&x.wave===m.wave&&s.winners[i]===undefined&&base.ready(x));if(!options.length)return null;s.skipped=[...new Set([...(s.skipped??[]),s.index])];const next=options.find(x=>!s.skipped.includes(x.i))??options[0];s.index=next.i;s.skipped=s.skipped.filter(i=>i!==next.i);return next.i;}
  function undo(s){if(s.ended)return false;if(!advanced(s)){const last=base.historyOf(s).at(-1),m=getSchedule(s)[last];if(!m||!base.undo(s))return false;for(const key of Object.keys(s.edits??{})){const [r,w]=key.split(':').map(Number);if(r>m.round||r===m.round&&w>m.wave)delete s.edits[key];}if(getSchedule(s)[s.index]?.cancelled){const i=nextIndex(s);if(i!==null)s.index=i;}return true;}const i=s.history.pop();if(i===undefined)return false;const all=getSchedule(s),r=all[i].round;delete s.winners[i];delete s.rankings?.[i];for(const key of Object.keys(s.stageGroups??{}))if(Number(key)>r)delete s.stageGroups[key];for(const key of Object.keys(s.edits??{})){const [round,wave]=key.split(':').map(Number);if(round>r||round===r&&wave>all[i].wave)delete s.edits[key];}for(const k of Object.keys(s.tieChoices??{}))if(Number(k)>=r)delete s.tieChoices[k];s.startedRounds=s.startedRounds.filter(x=>x<=r);s.openedRounds=(s.openedRounds??[]).filter(x=>x<=r);s.index=i;return true;}
  function editLane(s,from,lane,to,targetLane){
-  if(s.ended)throw Error('종료된 대회는 편성할 수 없습니다.');const all=getSchedule(s),a=all[from],b=all[to];if(!a||!b||a.round!==b.round||a.wave!==b.wave||s.winners[from]!==undefined||s.winners[to]!==undefined||!base.ready(a)||!base.ready(b)||!a.lanes[lane]||b.lanes[targetLane])throw Error('같은 차수의 미진행 조에서 빈 레인으로 이동해주세요.');
+  if(s.ended)throw Error('종료된 대회는 편성할 수 없습니다.');if(![from,lane,to,targetLane].every(Number.isInteger)||lane<0||lane>2||targetLane<0||targetLane>2)throw Error('올바른 조와 레인을 선택해주세요.');const all=getSchedule(s),a=all[from],b=all[to];if(!a||!b||a.round!==b.round||a.wave!==b.wave||s.winners[from]!==undefined||s.winners[to]!==undefined||!base.ready(a)||!base.ready(b)||!a.lanes[lane]||b.lanes[targetLane])throw Error('같은 차수의 미진행 조에서 빈 레인으로 이동해주세요.');
   const edits=s.edits??={};edits[tag(a)]={lanes:a.lanes.slice()};edits[tag(b)]={lanes:b.lanes.slice()};edits[tag(b)].lanes[targetLane]=a.lanes[lane];edits[tag(a)].lanes[lane]=null;
  }
  function tieChoice(s,names){const tie=getSchedule(s).at(-1)?.tie;if(!tie||names.length!==tie.slots||new Set(names).size!==names.length||names.some(n=>!tie.names.includes(n)))return false;s.tieChoices??={};s.tieChoices[tie.round]=names.slice();return true;}
