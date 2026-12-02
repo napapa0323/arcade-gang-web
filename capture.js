@@ -1,0 +1,8 @@
+(() => {
+ 'use strict';
+ let loading=null;
+ function load(){if(window.html2canvas)return Promise.resolve();return loading??=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='lib/html2canvas.min.js';s.onload=resolve;s.onerror=()=>{loading=null;reject(Error('캡처 파일을 읽지 못했습니다. 새로고침해주세요.'));};document.head.append(s);});}
+ async function capture(button){const label=button.textContent;button.disabled=true;button.textContent='캡처 저장 중…';try{await load();await document.fonts?.ready;const target=document.querySelector('.broadcast')??document.querySelector('main')??document.body;const canvas=await html2canvas(target,{backgroundColor:'#0a0c10',height:Math.max(target.scrollHeight,target.getBoundingClientRect().height),scale:Math.min(2,devicePixelRatio||1),logging:false,useCORS:true,ignoreElements:e=>e.hasAttribute('data-html2canvas-ignore')||e.matches('button[data-capture],.notice,.toast')});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('이미지를 만들지 못했습니다.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ARCADE_GANG_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){button.textContent=e.message;setTimeout(()=>button.textContent=label,4000);return;}finally{button.disabled=false;}button.textContent=label;}
+ if(!document.querySelector('[data-capture]')){const b=document.createElement('button');b.dataset.capture='';b.className='screen-capture';b.textContent='화면 캡처 ↓';b.setAttribute('data-html2canvas-ignore','');document.body.append(b);}
+ document.querySelectorAll('[data-capture]').forEach(b=>b.onclick=()=>capture(b));
+})();

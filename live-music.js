@@ -8,6 +8,7 @@
   try{apply(JSON.parse(localStorage.getItem(storageKey)));}catch{}
   function routed(){return role==='audience'?target==='audience':target===ownerId;}
   return {
+   isOutput:()=>routed(),
    get settings(){return {...settings};},
    stop:()=>player.stop(),
    unlock:()=>player.unlock(),

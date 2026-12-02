@@ -16,17 +16,17 @@
  function raceKey(event){return event?.bracketId?`arcade-gang-race:${event.id}:${event.bracketId}`:'arcade-gang-live-v2';}
  function raceState(event){const raw=storage().getItem(raceKey(event));if(!raw)return null;try{return JSON.parse(raw);}catch{throw Error('저장된 경기 결과를 읽지 못했습니다.');}}
  function hasResults(event){return Object.keys(raceState(event)?.winners??{}).length>0;}
- function checkRosterEdit(event){if(hasResults(event))throw Error('경기 결과가 있는 대회의 명단은 바꿀 수 없습니다. 새 대회를 만들어주세요.');}
+ function checkRosterEdit(event){if(event.endedAt)throw Error('종료된 대회입니다. 새 대회를 만들어주세요.');if(hasResults(event))throw Error('경기 결과가 있는 대회의 명단은 바꿀 수 없습니다. 새 대회를 만들어주세요.');}
  function validateName(name,existing=[]){name=cleanName(name);if(!name||Array.from(name).length>20)throw Error('선수 이름은 1~20글자로 입력해주세요.');if(existing.some(p=>cleanName(p.name??p).toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error(`‘${name}’은 이미 등록되어 있습니다. 구분할 수 있는 별칭을 입력해주세요.`);return name;}
  function addPlayers(eventId,names){const event=getEvent(eventId);if(!event)throw Error('대회를 먼저 만들어주세요.');checkRosterEdit(event);if(event.players.length+names.length>64)throw Error('현재 대회는 최대 64명까지 접수할 수 있습니다.');const next=event.players.slice();for(const value of names){const name=validateName(value,next);next.push({id:id(),name,registeredAt:Date.now()});}event.players=next;event.rounds=null;event.bracketId=null;return save(event);}
  function removePlayer(eventId,playerId){const event=getEvent(eventId);if(!event)throw Error('대회를 찾을 수 없습니다.');checkRosterEdit(event);event.players=event.players.filter(p=>p.id!==playerId);event.rounds=null;event.bracketId=null;return save(event);}
  function random(){if(root.crypto?.getRandomValues){const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]/4294967296;}return Math.random();}
  function shuffle(values,rng=random){const a=values.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
- function buildRounds(names,rng=random){
+ function buildRounds(names,rng=random,count=3){
   if(names.length<3||names.length>64)throw Error('대진표는 3~64명으로 생성할 수 있습니다.');
   const unique=[];for(const n of names)unique.push(validateName(n,unique));
   const base=shuffle(unique,rng),pairs=new Map(),rounds=[];
-  for(let r=0;r<3;r++){
+  for(let r=0;r<count;r++){
    let best=null,bestScore=Infinity;
    for(let attempt=0;attempt<50;attempt++){
     const buckets=[[],[],[]];base.forEach((name,i)=>buckets[(i+r)%3].push(name));buckets.forEach((b,i)=>buckets[i]=shuffle(b,rng));
@@ -41,6 +41,8 @@
   }
   return rounds;
  }
- function generate(eventId){const event=getEvent(eventId);if(!event)throw Error('대회를 찾을 수 없습니다.');checkRosterEdit(event);event.rounds=buildRounds(event.players.map(p=>p.name));event.bracketId=id();return save(event);}
- const api={KEY,escapeHTML,cleanName,list,getEvent,active,activate,save,create,raceKey,raceState,hasResults,addPlayers,removePlayer,validateName,buildRounds,generate};root.TournamentStore=api;if(typeof module!=='undefined')module.exports=api;
+ function generate(eventId){const event=getEvent(eventId);if(!event)throw Error('대회를 찾을 수 없습니다.');checkRosterEdit(event);event.rounds=buildRounds(event.players.map(p=>p.name),random,event.plan?.length??3);event.bracketId=id();return save(event);}
+ function setPlan(eventId,plan,pointValues=[3,2,1]){const e=getEvent(eventId);if(!e)throw Error("대회를 찾을 수 없습니다.");checkRosterEdit(e);if(plan!==null&&(!Array.isArray(plan)||plan.length<1||plan.length>8||plan.some(p=>!["points","knockout"].includes(p.type)||!Number.isInteger(p.advance)||p.advance<1||p.advance>64)))throw Error("라운드 설정을 확인해주세요.");if(!Array.isArray(pointValues)||pointValues.length!==3||pointValues.some(n=>!Number.isInteger(n)||n<0||n>100)||pointValues.some((n,i)=>i>0&&n>pointValues[i-1]))throw Error('점수는 0~100 사이의 정수이며 상위 순위보다 높을 수 없습니다.');e.pointValues=pointValues;e.plan=plan;e.rounds=null;e.bracketId=null;return save(e);}
+ function finish(eventId){const e=getEvent(eventId);if(!e)throw Error("대회를 찾을 수 없습니다.");e.endedAt=Date.now();return save(e);}
+ const api={KEY,setPlan,finish,escapeHTML,cleanName,list,getEvent,active,activate,save,create,raceKey,raceState,hasResults,addPlayers,removePlayer,validateName,buildRounds,generate};root.TournamentStore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

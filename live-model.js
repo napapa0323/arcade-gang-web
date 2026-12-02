@@ -5,17 +5,17 @@
  function validBracket(rounds){if(!Array.isArray(rounds)||rounds.length!==3||rounds.some(r=>!Array.isArray(r)||r.length<1||r.length>32||r.some(h=>!Array.isArray(h)||h.length!==3||!h.some(Boolean)||h.some(n=>n!==null&&(typeof n!=='string'||!n.trim()||Array.from(n).length>20)))))return false;const names=rounds[0].flat().filter(Boolean);if(names.length<3||names.length>64||new Set(names).size!==names.length)return false;return rounds.every(r=>{const all=r.flat().filter(Boolean);return all.length===names.length&&new Set(all).size===names.length&&all.every(n=>names.includes(n));});}
  const initial=(event=null)=>{const s={index:0,winners:{},history:[],startedRounds:[1],openedRounds:[]};if(event){if(!validBracket(event.rounds))throw Error('대진표를 먼저 생성해주세요.');s.printed=JSON.parse(JSON.stringify(event.rounds));s.eventId=event.id;s.eventTitle=event.title;s.bracketId=event.bracketId;}return s;};
  function groupSizes(n){if(n<=3)return[n];let threes=Math.floor(n/3),twos=0;if(n%3===1){threes--;twos=2;}else if(n%3===2)twos=1;return [...Array(threes).fill(3),...Array(twos).fill(2)];}
- function getSchedule(s){const all=[],qualified=[];
+ function getSchedule(s){const all=[],qualified=[];function add(m){const edit=s.edits?.[m.round+':'+m.wave+':'+m.heat];if(edit){m.lanes=edit.lanes.slice();m.sources=[null,null,null];m.labels=[null,null,null];}if(s.winners[all.length]===undefined)m.lanes=m.lanes.map((n,l)=>{if((s.withdrawn??[]).includes(n)){m.sources[l]=null;return null;}return n;});m.sources=m.sources.map(i=>i!==null&&all[i]?.cancelled?null:i);m.cancelled=!m.lanes.some(Boolean)&&m.sources.every(i=>i===null);m.index=all.length;all.push(m);}
   function winner(i){const lane=s.winners[i];return Number.isInteger(lane)?all[i]?.lanes[lane]??null:null;}
   for(let r=1;r<=3;r++){
    let wave=1,previous=[];
-   (s.printed??printed)[r-1].forEach((slots,g)=>{const lanes=slots.map(n=>qualified.includes(n)?null:n);if(lanes.some(Boolean)){previous.push(all.length);all.push({round:r,wave,heat:g+1,lanes,sources:[null,null,null],labels:[null,null,null]});}});
+   (s.printed??printed)[r-1].forEach((slots,g)=>{const lanes=slots.map(n=>qualified.includes(n)?null:n);if(lanes.some(Boolean)||slots.every(n=>n===null)){previous.push(all.length);add({round:r,wave,heat:g+1,lanes,sources:[null,null,null],labels:[null,null,null]});}});
    while(previous.length>1){wave++;let offset=0;const next=[];
-    groupSizes(previous.length).forEach((n,g)=>{const refs=previous.slice(offset,offset+n);offset+=n;const sources=[...refs,...Array(3-n).fill(null)];next.push(all.length);all.push({round:r,wave,heat:g+1,lanes:sources.map(i=>i===null?null:winner(i)),sources,labels:sources.map(i=>i===null?null:`${wave-1}차 ${all[i].heat}조 승자`)});});previous=next;
+    groupSizes(previous.length).forEach((n,g)=>{const refs=previous.slice(offset,offset+n);offset+=n;const sources=[...refs,...Array(3-n).fill(null)];next.push(all.length);add({round:r,wave,heat:g+1,lanes:sources.map(i=>i===null?null:winner(i)),sources,labels:sources.map(i=>i===null?null:`${wave-1}차 ${all[i].heat}조 승자`)});});previous=next;
    }
    const q=winner(previous[0]);if(!q)return all;qualified.push(q);
   }
-  all.push({round:4,wave:1,heat:1,lanes:qualified,sources:[null,null,null],labels:['1R 진출자','2R 진출자','3R 진출자']});return all;
+  add({round:4,wave:1,heat:1,lanes:qualified,sources:[null,null,null],labels:['1R 진출자','2R 진출자','3R 진출자']});return all;
  }
  function ready(m){return !!m&&m.lanes.some(Boolean)&&m.sources.every((source,i)=>source===null||!!m.lanes[i]);}
  function historyOf(s){return s.history??Object.keys(s.winners).map(Number).sort((a,b)=>a-b);}
@@ -25,11 +25,11 @@
  function awardType(s){const all=getSchedule(s),m=all[s.index];return m.round===4?'champion':all.filter(x=>x.round===m.round).at(-1)===m?'qualifier':'heat';}
  function valid(s){
   if(!s||!Number.isInteger(s.index)||s.index<0||s.index>512||!s.winners||typeof s.winners!=='object'||Array.isArray(s.winners))return false;
-  if(s.printed!==undefined&&!validBracket(s.printed))return false;
+  if(s.printed!==undefined&&!(s.operationalLayout?Array.isArray(s.printed)&&s.printed.length===3&&s.printed.every(r=>Array.isArray(r)&&r.length>0&&r.every(h=>Array.isArray(h)&&h.length===3&&h.every(n=>n===null||typeof n==='string'&&n.trim()&&Array.from(n).length<=20))):validBracket(s.printed)))return false;
   if(s.openedRounds!==undefined&&(!Array.isArray(s.openedRounds)||new Set(s.openedRounds).size!==s.openedRounds.length||s.openedRounds.some(r=>!Number.isInteger(r)||r<1||r>4)))return false;
   const keys=Object.keys(s.winners);if(keys.some(k=>String(Number(k))!==k||!Number.isInteger(Number(k))||Number(k)<0||Number(k)>512))return false;
   const history=historyOf(s);if(!Array.isArray(history)||history.length!==keys.length||new Set(history).size!==keys.length||history.some(i=>!Number.isInteger(i)||s.winners[i]===undefined))return false;
-  const replay=initial();if(s.printed)replay.printed=s.printed;
+  const replay=initial();if(s.printed)replay.printed=s.printed;replay.edits=s.edits;
   for(const i of history){const m=getSchedule(replay)[i],lane=s.winners[i];if(!ready(m)||!Number.isInteger(lane)||lane<0||lane>2||!m.lanes[lane])return false;replay.winners[i]=lane;}
   const all=getSchedule(replay),starts=startedRoundsOf(s);if(!Array.isArray(starts)||!starts.includes(1)||starts.length!==new Set(starts).size||starts.some((r,i)=>!Number.isInteger(r)||r!==i+1||r>all.at(-1).round))return false;
   if(history.some(i=>!starts.includes(all[i]?.round)))return false;
