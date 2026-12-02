@@ -18,3 +18,7 @@
 .event-ended .stage:after{content:"강제종료"}
 
 .ops-racer-entry{display:flex;flex-direction:column;gap:8px;min-width:0}.ops-racer-entry>button{width:100%}#ops-racers .dnf-choice{min-height:36px;padding:8px;font-size:12px;border-left:1px solid #965e56}#ops-racers .dnf-choice.picked{background:#542e2e;border-color:#d7a19a}
+
+.points-series-summary{border-block:1px solid #325d59;margin:20px 0;padding:22px 0}.points-series-summary>strong{font-size:24px;color:#86e6d1}.points-round-note{font-size:13px;color:#9ed9cb}.stored-race-error{padding:30px;max-width:900px;margin:30px auto;background:#35292c;color:#ffe1d8;line-height:1.9}
+
+.stored-race-error{max-width:720px;margin:60px auto;padding:28px;border:1px solid #cd9f54;background:#171c22;color:#fff;line-height:1.8}

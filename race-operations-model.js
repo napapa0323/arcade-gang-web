@@ -4,7 +4,7 @@
  const M=root.RaceModel,base={...M},clone=x=>JSON.parse(JSON.stringify(x));
  const advanced=s=>s?.formatVersion===2;
  const tag=m=>`${m.round}:${m.wave}:${m.heat}`;
- function planValid(plan){return Array.isArray(plan)&&plan.length>=1&&plan.length<=8&&plan.every((p,i)=>p&&['knockout','points'].includes(p.type)&&Number.isInteger(p.advance)&&p.advance>=1&&p.advance<=64&&(i!==plan.length-1||p.advance===1));}
+ function planValid(plan){return Array.isArray(plan)&&plan.length>=1&&plan.length<=30&&plan.every((p,i)=>p&&['knockout','points'].includes(p.type)&&Number.isInteger(p.advance)&&p.advance>=1&&p.advance<=64&&(i!==plan.length-1||p.advance===1));}
  function groups(names,target=0){
   let count=target?Math.max(target,Math.ceil(names.length/3)):Math.ceil(names.length/3);count=Math.min(count,names.length);
   const out=Array.from({length:count},()=>[null,null,null]);names.forEach((n,i)=>out[i%count][Math.floor(i/count)]=n);return out;
@@ -27,10 +27,10 @@
   function append(round,wave,lanes,sources=[null,null,null],heat){const m={round,wave,heat,type:s.plan[round-1].type,lanes,sources,labels:sources.map(i=>i===null?null:`${all[i].heat}조 승자`),index:all.length,final:round===s.plan.length};const edit=s.edits?.[tag(m)];if(edit){m.lanes=edit.lanes.slice();m.sources=[null,null,null];m.labels=[null,null,null];}if(s.winners[all.length]===undefined)m.lanes=m.lanes.map((n,l)=>{if((s.withdrawn??[]).includes(n)){m.sources[l]=null;return null;}return n;});m.sources=m.sources.map(i=>i!==null&&all[i]?.cancelled?null:i);m.cancelled=!m.lanes.some(Boolean)&&m.sources.every(i=>i===null);all.push(m);return m.index;}
   for(let r=1;r<=s.plan.length;r++){
    entrants=[...new Set([...entrants,...(s.lateEntrants?.[r]??[])])].filter(n=>!(s.withdrawn??[]).includes(n));const config=s.plan[r-1],target=r===s.plan.length?1:Math.min(config.advance,entrants.length);
-   const initial=s.stageGroups?.[r]??groups(entrants,config.type==='knockout'?target:0);
+   const printedPoint=s.pointGroups?.[r-1],usable=printedPoint&&printedPoint.flat().filter(Boolean).length===entrants.length&&printedPoint.flat().filter(Boolean).every(n=>entrants.includes(n));const initial=s.stageGroups?.[r]??(config.type==='points'&&usable?printedPoint:groups(entrants,config.type==='knockout'?target:0).map(lanes=>{if(config.type!=='points')return lanes;const shift=(r-1)%3;return lanes.map((_,i)=>lanes[(i+3-shift)%3]);}));
    let previous=initial.map((lanes,g)=>append(r,1,lanes.slice(),undefined,g+1)),wave=1;
    if(config.type==='points'){
-    if(previous.some(i=>!all[i].cancelled&&!s.rankings?.[i]))return all;
+    if(previous.some(i=>!all[i].cancelled&&!s.rankings?.[i]))return all;if(s.plan[r]?.type==='points')continue;
     const scored=pointRows(s,all,r).filter(p=>entrants.includes(p.name)),n=Math.min(target,scored.length),cut=scored[n-1]?.points;
     const above=scored.filter(p=>p.points>cut).map(p=>p.name),tied=scored.filter(p=>p.points===cut).map(p=>p.name),slots=n-above.length;
     let choice=tied;if(tied.length>slots){choice=s.tieChoices?.[r];if(!Array.isArray(choice)||choice.length!==slots||new Set(choice).size!==choice.length||choice.some(n=>!tied.includes(n))){all.at(-1).tie={round:r,names:tied,slots,above};return all;}}
@@ -50,7 +50,7 @@
  function initial(event){
   if(!event?.plan)return base.initial(event);
   if(!planValid(event.plan))throw Error('라운드 설정을 확인해주세요.');
-  return{formatVersion:2,pointValues:[3,2,1],eventId:event.id,bracketId:event.bracketId,eventTitle:event.title,entrants:event.players.map(p=>p.name),plan:clone(event.plan),stageGroups:{1:clone(event.rounds[0])},index:0,winners:{},rankings:{},history:[],startedRounds:[1],openedRounds:[]};
+  return{formatVersion:2,pointsCumulative:true,pointGroups:clone(event.rounds),pointValues:[3,2,1],eventId:event.id,bracketId:event.bracketId,eventTitle:event.title,entrants:event.players.map(p=>p.name),plan:clone(event.plan),stageGroups:{1:clone(event.rounds[0])},index:0,winners:{},rankings:{},history:[],startedRounds:[1],openedRounds:[]};
  }
  function valid(s){
   if(!advanced(s))return base.valid(s);
