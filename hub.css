@@ -6,4 +6,4 @@
 
 @media(max-width:720px){.top-right .local-status{display:none}}
 
-.points-series-summary{border-left:3px solid var(--cyan,#00cbb5);padding:22px 24px;background:#101d24}.points-series-summary strong{font-size:24px;color:#effbff}.points-series-summary p{line-height:1.85;color:#b6cbd8;max-width:65ch}.points-round-note{color:#9dded6;line-height:1.6}
+.points-round-note{color:#9dded6;line-height:1.6}

@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),T=require('../team-model.js');require('../team-points-model.js');require('../team-lineups.js');const E=require('../team-edit.js');
+const players=Array.from({length:8},(_,i)=>({id:'p'+i,name:'선수'+i})),event={id:'e',bracketId:'b',players,teamSettings:{size:2,method:'manual',teams:Array.from({length:4},(_,i)=>({id:'t'+i,name:'팀'+i,members:players.slice(i*2,i*2+2).map(p=>p.id)}))}};
+const s=T.initial(event);function game(side){assert(T.setLineup(s,T.schedule(s)[s.index].teams.filter(Boolean).map((_,i)=>T.available(s,i)[0].id)));assert(T.record(s,side));assert(T.valid(s));}
+game(0);game(0);s.index=T.nextIndex(s);game(0);game(0);s.index=T.nextIndex(s);s.startedRounds.push(2);game(0);
+const original=JSON.stringify(s),ids=s.duels[0].lineups[0].map(p=>p.id),preview=E.correction(s,0,0,[1],ids);assert(preview.needsReset);assert.equal(JSON.stringify(s),original,'preview must not mutate records');const accepted=E.correction(s,0,0,[1],ids,true).state;assert(T.valid(accepted));assert(!accepted.duels[2]);assert.equal(accepted.duels[0].results[0],1);assert(T.needsAce(accepted));assert.equal(JSON.stringify(s),original);
+assert.throws(()=>E.roster(s,'t0',[{name:'동명'},{name:'동명'}]),/중복/);assert.equal(JSON.stringify(s),original);
+console.log('PASS transactional result correction, dependency reset preview, historical result preservation, valid post-edit ACE state and duplicate roster rejection');
