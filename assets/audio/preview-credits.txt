@@ -2,7 +2,7 @@ ARCADE GANG — 경기 음악 출처 / Music credits
 기존 음원의 일부를 경기 연출 길이에 맞게 발췌하고 페이드 처리했습니다.
 
 라운드 오프닝 / Sparta — Arulo / 3.85s
-선수 소개 / Billy the Kid — Arulo / 1.30s
+선수 소개 / Billy the Kid — Arulo / 7.35s
 일반 승자 A / Try Me — Arulo / 4.20s
 Mixkit Music Free License
 https://mixkit.co/free-stock-music/hip-hop/
@@ -21,3 +21,5 @@ Edited excerpts with fades for ARCADE GANG tournament presentation.
 사용자 제공 원본에서 발췌 / Pixabay Content License
 https://pixabay.com/music/main-title-cinematic-dark-trailer-41sec-178298/
 https://pixabay.com/service/license-summary/
+
+라운드 호명: 사용자 제공 Round / One 녹음 편집. 2~5 숫자와 레인 호명: Kokoro-82M (Apache-2.0) 합성 음성.

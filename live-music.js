@@ -15,7 +15,8 @@
    packet(){const view=getAudience();const next=view&&view.closed!==true?'audience':ownerId;if(next!==target){target=next;if(!routed())player.stop();}return{musicSettings:{...settings},audioTarget:target};},
    receive(message){if(typeof message.audioTarget==='string')target=message.audioTarget;apply(message.musicSettings);if(!routed())player.stop();},
    update(patch){apply({...settings,...patch});try{localStorage.setItem(storageKey,JSON.stringify(settings));}catch{}},
-   play(cue){if(!routed()||!settings.enabled||settings.muted)return true;return player.play(cue);}
+   play(cue,offset){if(!routed()||!settings.enabled||settings.muted)return true;return player.play(cue,offset);},
+   playVoice(line){if(!routed()||!settings.enabled||settings.muted)return true;return player.playVoice(line);}
   };
  }};
 })();
