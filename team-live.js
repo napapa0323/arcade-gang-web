@@ -5,8 +5,13 @@
  const summary=document.querySelector('.team-duel');document.querySelector('aside').append(summary);summary.insertAdjacentHTML('beforeend','<article id="team-c-card"><span>TEAM C</span><h2 id="team-c-name"></h2><div class="team-score" id="team-c-score">0</div><div id="team-c-members"></div></article>');
  document.querySelector('.member-current').insertAdjacentHTML('beforeend','<section id="team-player-selection" class="operator-only" hidden></section><section id="team-game-history"></section>');['a','b','c'].forEach(key=>{const list=$('#team-'+key+'-members'),details=document.createElement('details'),heading=document.createElement('summary');heading.textContent='팀원 · 경기별 기록';list.before(details);details.open=true;details.append(heading,list);});document.querySelector('.member-current').insertAdjacentHTML('afterend','<section id="point-decision" class="operator-only" hidden></section>');$('#member-match').insertAdjacentHTML('afterend','<div id="team-current-lineup" class="team-current-lineup"></div>');
  document.querySelector('.team-controls').classList.remove('operator-only');document.querySelectorAll('.team-controls>button').forEach(b=>b.classList.add('operator-only'));if(audience)document.body.classList.add('team-audience');if(fixture)state.teams.forEach((t,i)=>{if(/^\d+팀$/.test(t.name))t.name=T.teamNames[i]+' 팀';});if(event.endedAt)state.ended={at:event.endedAt};state=T.resumeQualification?.(state)??state;
- const footer=document.createElement('footer');footer.className='team-footer';footer.innerHTML='<span class="broadcast-status">진행 중인 조를 선택하면 선수 소개가 시작됩니다.</span>';const teamControls=document.querySelector('.team-controls');teamControls.insertAdjacentHTML('beforeend','<button id="force-team-advance" class="operator-only" hidden>팀 강제 진출</button><button id="team-restart-round" type="button" class="operator-only" hidden>현재 라운드 재시작</button>');footer.append(teamControls);document.body.append(footer);$('#team-current-lineup').append($('#team-result-buttons'));document.querySelector('aside').prepend($('#team-game-history'));
+ const footer=document.createElement('footer');footer.className='team-footer';footer.innerHTML='<span class="broadcast-status">진행 중인 조를 선택하면 선수 소개가 시작됩니다.</span>';const teamControls=document.querySelector('.team-controls');teamControls.insertAdjacentHTML('beforeend','<button id="force-team-advance" class="operator-only" hidden>팀 강제 진출</button><button id="team-restart-round" type="button" class="operator-only" hidden>현재 라운드 재시작</button><button id="team-format" type="button" class="operator-only" hidden>경기 방식</button>');footer.append(teamControls);document.body.append(footer);$('#team-current-lineup').append($('#team-result-buttons'));document.querySelector('aside').prepend($('#team-game-history'));
  const adminDialog=document.createElement('dialog');adminDialog.className='team-admin-dialog';adminDialog.innerHTML='<header><strong>경기 운영</strong><button type="button">트리 보기 ×</button></header><div class="admin-dialog-body"></div>';document.body.append(adminDialog);const adminBody=adminDialog.querySelector('.admin-dialog-body');adminBody.append($('#team-player-selection'),$('#ace-selection'),$('#point-decision'));let dismissedDialog='',forceAdvance=false;adminDialog.querySelector('button').onclick=()=>{forceAdvance=false;dismissedDialog=state.index+':'+phase+':'+T.slot(state);adminDialog.close();};
+ const formatDialog=document.createElement('dialog');
+ formatDialog.className='context-dialog';
+ formatDialog.innerHTML='<form><h2></h2><label>팀 경기 방식<select><option value="standard">팀 토너먼트</option><option value="pushout">밀어내기</option></select></label><p>밀어내기는 1경기 승자가 2경기에도 출전합니다. 승자가 다르면 두 선수만 ACE전을 합니다.</p><div><button type="button">취소</button><button class="primary">적용</button></div></form>';
+ document.body.append(formatDialog);
+ formatDialog.querySelector('button[type=button]').onclick=()=>formatDialog.close();
  function renderAdminDialog(){if(audience){if(adminDialog.open)adminDialog.close();return;}const id=state.index+':'+phase+':'+T.slot(state),show=!busy&&!state.ended&&(!$('#team-player-selection').hidden||!$('#ace-selection').hidden||!$('#point-decision').hidden);if(show&&dismissedDialog!==id){if(!adminDialog.open)adminDialog.showModal();}else if(!show&&adminDialog.open)adminDialog.close();}
  const presentation=ArcadeRaceIntro.create(),winnerPresentation=ArcadeRaceWinner.create();
  const music=ArcadeLiveMusic.create({storageKey:key+'-music-settings-v1',role:audience?'audience':'operator',ownerId,getAudience:()=>view,notify});
@@ -59,7 +64,32 @@
   render();
   presentation.play(racers,{teams,round,final:m.final,elapsed,playCue:(cue,offset)=>music.play(cue,offset),playVoice:line=>music.playVoice(line),stopCue:()=>music.stop(),complete(){busy=false;state.presentation=null;if(teams){state.teamIntroduced[m.index]=true;phase='selecting';}else phase='racing';render();if(publish){save();if(teams)preparePlayers();}}});}
  function preparePlayers(){if(audience||busy||state.ended||T.complete(state,current())||T.needsAce(state))return;phase='selecting';const choices=current().teams.filter(Boolean).map((_,i)=>T.available(state,i));if(choices.every(c=>c.length===1)&&T.setLineup(state,choices.map(c=>c[0].id))){save();intro();}else{save();render();}}
- function renderSelection(){const m=current(),panel=$('#team-player-selection'),waiting=!state.startedRounds.includes(m.round);panel.hidden=audience||busy||waiting||!state.teamIntroduced?.[m.index]||T.complete(state,m)||T.needsAce(state)||phase!=='selecting';if(panel.hidden)return;panel.innerHTML='<h3>이번 경기 출전자 선택</h3><p>팀이 정한 선수를 눌러주세요. 모든 팀을 선택하면 선수 소개가 시작됩니다.</p><div class="selection-teams">'+m.teams.filter(Boolean).map((team,i)=>`<section data-edit-team="${esc(team.id)}"><h4>${esc(team.name)}</h4>${team.members.map(p=>{const available=T.available(state,i).some(x=>x.id===p.id);return `<button data-edit-member="${esc(p.id)}" data-select-player="${esc(p.id)}" data-side="${i}" ${available?'':'disabled'} class="${T.lineup(state)?.[i]?.id===p.id?'picked':''}">${esc(p.name)}<small>${p.withdrawn?'미출전':available?'출전 가능':'출전 완료'}</small></button>`;}).join('')}</section>`).join('')+'</div>';let chosen=T.lineup(state)?.map(p=>p.id)??Array(m.teams.filter(Boolean).length).fill(null);panel.querySelectorAll('[data-select-player]').forEach(b=>b.onclick=()=>{if(busy||audience)return;const i=Number(b.dataset.side);chosen[i]=b.dataset.selectPlayer;panel.querySelectorAll(`[data-side="${i}"]`).forEach(x=>x.classList.toggle('picked',x===b));if(chosen.every(Boolean)&&T.setLineup(state,chosen)){save();intro();}});}
+ function renderSelection(){
+  const m=current(),panel=$('#team-player-selection'),waiting=!state.startedRounds.includes(m.round);
+  panel.hidden=audience||busy||waiting||!state.teamIntroduced?.[m.index]||T.complete(state,m)||T.needsAce(state)||phase!=='selecting';
+  if(panel.hidden)return;
+  const carrySide=m.pushOut&&T.slot(state)===1?record().results[0]:null;
+  const teams=m.teams.filter(Boolean);
+  const lineup=T.lineup(state);
+  const chosen=teams.map((_,side)=>lineup?.[side]?.id??(side===carrySide?T.available(state,side)[0]?.id??null:null));
+  const heading=carrySide===null?'이번 경기 출전자 선택':'밀어내기 · 2경기 출전자 선택';
+  const note=carrySide===null?'팀이 정한 선수를 눌러주세요. 모든 팀을 선택하면 선수 소개가 시작됩니다.':'1경기 승자는 자동으로 유지됩니다. 나머지 팀은 1경기에 뛰지 않은 선수를 선택하세요.';
+  panel.innerHTML='<h3>'+heading+'</h3><p>'+note+'</p><div class="selection-teams">'+teams.map((team,i)=>{
+   const available=T.available(state,i);
+   return '<section data-edit-team="'+esc(team.id)+'"><h4>'+esc(team.name)+'</h4>'+team.members.map(p=>{
+    const canPlay=available.some(x=>x.id===p.id);
+    const status=p.withdrawn?'미출전':i===carrySide&&canPlay?'1경기 승자 · 연속 출전':canPlay?'출전 가능':'선택 불가';
+    return '<button data-edit-member="'+esc(p.id)+'" data-select-player="'+esc(p.id)+'" data-side="'+i+'" '+(!canPlay||i===carrySide?'disabled ':'')+'class="'+(chosen[i]===p.id?'picked':'')+'">'+esc(p.name)+'<small>'+status+'</small></button>';
+   }).join('')+'</section>';
+  }).join('')+'</div>';
+  panel.querySelectorAll('[data-select-player]').forEach(b=>b.onclick=()=>{
+   if(busy||audience||b.disabled)return;
+   const i=Number(b.dataset.side);
+   chosen[i]=b.dataset.selectPlayer;
+   panel.querySelectorAll('[data-side="'+i+'"]').forEach(x=>x.classList.toggle('picked',x===b));
+   if(chosen.every(Boolean)&&T.setLineup(state,chosen)){save();intro();}
+  });
+ }
  function finalize(){if(audience||retired||!S.isTest(event))return;state.ended={at:Date.now(),reason:'test-cleanup'};save('cleanup');if(fixture){localStorage.removeItem(key);localStorage.removeItem(key+'-music-settings-v1');}else S.purge(event.id);retired=true;notify('테스트 대회가 끝나 관련 기록을 삭제했습니다.');render();}
  function celebrate(detail,publish=true,elapsed=0){stop();const m=current(),winner=T.winner(state,m),champion=T.champion(state),done=T.complete(state,m),allDnf=!!detail?.allDnf;busy=true;phase='result';render();function finish(){busy=false;state.presentation=null;phase='ready';render();if(publish){save();if(champion)finalize();else if(done){const next=T.nextIndex(state);if(next!==null)select(next);}}}if(allDnf){finish();return;}const award=champion?'champion':done&&!T.pointMode(state,m)?'qualifier':'heat',name=champion?.name??(award==='qualifier'&&winner!==null?m.teams[winner]?.name:detail?.name)??'WINNER';if(publish){if(elapsed===0)state.presentation={kind:'result',detail,startedAt:Date.now(),duration:award==='champion'?8400:award==='qualifier'?6200:4200};save('result',detail);}winnerPresentation.play({name,award,elapsed,round:m.round,heat:m.heat,lane:detail?.side??(T.pointMode(state,m)?record().rankings?.at(-1)?.finishers[0]:winner),playCue:cue=>music.play(cue),playVoice:line=>music.playVoice(line),complete:finish});}
 
@@ -89,17 +119,42 @@
  {if(!board.isConnected)return;const box=board.getBoundingClientRect();board.querySelector('svg').innerHTML=all.flatMap(m=>m.sources.map(source=>{if(source===null)return'';const from=$('#team-node-'+source),to=$('#team-node-'+m.index);if(!from||!to)return'';const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),x=a.right-box.left,y=a.top+a.height/2-box.top,tx=b.left-box.left,ty=b.top+b.height/2-box.top;return `<path d="M ${x} ${y} H ${(x+tx)/2} V ${ty} H ${tx}"/>`;})).join('');}}
 
  function render(){const m=current(),r=record(),done=T.complete(state,m),points=T.pointMode(state,m),waiting=!state.startedRounds.includes(m.round),champion=T.champion(state),slot=points?r.rankings?.length??0:r.results.length;const nextKey=state.index+':'+slot+':'+!!r.aces;if(nextKey!==draftKey){draftKey=nextKey;pointDraft=[];}const scores=T.matchScores(state,m);document.body.dataset.racePhase=phase;document.body.dataset.matchIndex=String(state.index);document.body.dataset.raceRound=String(m.round);document.querySelector('.broadcast-status').textContent=((state.heatSize??2)===2?'이전 2팀 편성 기록 · ':'')+m.round+'R · '+m.heat+'조 · '+(slot+1)+'경기';document.body.classList.toggle('team-points-mode',points);document.body.classList.toggle('team-intermission',waiting);document.body.classList.toggle('team-crowned',!!champion);document.body.classList.toggle('team-selecting',phase==='selecting');
- $('#team-title').textContent=event.title;$('#team-round').textContent=m.final&&!points?'GRAND FINAL':'ROUND '+String(m.round).padStart(2,'0');$('#team-match').textContent=m.heat+'조 · '+(m.ace?'ACE전':points?'팀 포인트전':'팀 토너먼트');$('#team-match').dataset.description=m.round+'R · '+m.heat+'조 / '+(m.ace?'ACE전':points?'팀 포인트전':'팀 토너먼트');$('#member-note').dataset.hint=points?'도착한 팀만 순서대로 선택하고 저장하세요.':'선수 소개 → 개인 경기 승자 확정 → 다음 선수 소개 · 팀 동점 시 ACE전';$('#team-status').textContent=retired?'테스트 기록 삭제 완료':state.ended?'강제종료됨':busy?'선수 소개·승자 발표 중':waiting?'다음 라운드 시작 대기':T.pointDecision?.(state)?'포인트 집계 완료 · 결승 진출 팀 선택 대기':done?'경기 결과 확정':T.needsAce(state)?'팀 점수 동점 · ACE 선수 선택':phase==='racing'?'현재 경기 진행 중':phase==='selecting'?'각 팀 출전자 선택':'대진표에서 경기할 조를 선택하세요.';
+ $('#team-title').textContent=event.title;$('#team-round').textContent=m.final&&!points?'GRAND FINAL':'ROUND '+String(m.round).padStart(2,'0');$('#team-match').textContent=m.heat+'조 · '+(m.ace?'ACE전':points?'팀 포인트전':m.pushOut?'팀 밀어내기':'팀 토너먼트');$('#team-match').dataset.description=m.round+'R · '+m.heat+'조 / '+(m.ace?'ACE전':points?'팀 포인트전':m.pushOut?'팀 밀어내기':'팀 토너먼트');$('#member-note').dataset.hint=points?'도착한 팀만 순서대로 선택하고 저장하세요.':'선수 소개 → 개인 경기 승자 확정 → 다음 선수 소개 · 팀 동점 시 ACE전';$('#team-status').textContent=retired?'테스트 기록 삭제 완료':state.ended?'강제종료됨':busy?'선수 소개·승자 발표 중':waiting?'다음 라운드 시작 대기':T.pointDecision?.(state)?'포인트 집계 완료 · 결승 진출 팀 선택 대기':done?'경기 결과 확정':T.needsAce(state)?'팀 점수 동점 · ACE 선수 선택':phase==='racing'?'현재 경기 진행 중':phase==='selecting'?'각 팀 출전자 선택':'대진표에서 경기할 조를 선택하세요.';
  ['a','b','c'].forEach((key,i)=>{const team=m.teams[i],card=$('#team-'+key+'-name').closest('article');card.hidden=!team;if(!team)return;card.dataset.editTeam=team.id;$('#team-'+key+'-name').textContent=team.name;$('#team-'+key+'-score').textContent=(scores[i]??0)+(points?'점':'승');$('#team-'+key+'-members').innerHTML=team.members.map(p=>`<div class="team-member" data-edit-member="${esc(p.id)}"><span>${esc(p.withdrawn?'미출전':p.name)}</span></div>`).join('')+'<h4>경기별 팀 기록</h4>'+Array.from({length:team.members.length},(_,j)=>{const result=r.rankings?.[j],rank=result?.finishers.indexOf(i),label=points?(result?(rank>=0?(rank+1)+'위 · '+(3-rank)+'점':'이탈 · 0점'):'대기'):(r.results[j]===undefined?'대기':r.results[j]===i?'승리':'패배');return `<div class="team-member"><span>${j+1}경기</span><small>${label}</small></div>`;}).join('');});
- renderSelection();renderGameHistory();const racers=names(),showLineup=phase==='racing'||phase==='intro',gameNumber=Math.min(phase==='result'?Math.max(1,slot):slot+1,m.teams[0].members.length);$('#member-label').textContent=m.ace||r.aces?'ACE MATCH':`조별 ${gameNumber} / ${m.teams[0].members.length}경기 · 출전 선수는 팀 자율`;$('#member-match').textContent=done?(champion?'최종 우승 · '+champion.name:points?'팀 포인트 합산 완료':'팀 승리 · '+m.teams[T.winner(state,m)].name):m.ace?'ACE전 현재 매치업':'현재 매치업';$('#team-current-lineup').style.setProperty('--racers',activeSides().length);$('#member-note').textContent=points?'도착한 팀 순서대로 선택 → 저장 · 출전 선수는 팀에서 결정':'개인 승수 합산 · 동점이면 ACE전';
- $('#ace-selection').hidden=!T.needsAce(state)||!!r.aces;if(T.needsAce(state)&&!r.aces){$('#ace-selection').innerHTML=activeSides().map(i=>{const team=m.teams[i];return `<label data-edit-team="${esc(team.id)}">${esc(team.name)} ACE<select data-ace="${i}"><option value="">출전자 선택</option>${team.members.filter(p=>!p.withdrawn).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`;}).join('')+'<button id="team-ace-start" class="primary">ACE전 시작 ▶</button>';$('#team-ace-start').onclick=()=>{if(audience||busy||state.ended)return;const ids=m.teams.map(()=>null);document.querySelectorAll('[data-ace]').forEach(x=>ids[Number(x.dataset.ace)]=x.value);if(!T.setAces(state,ids)){notify('각 팀의 ACE 선수를 선택해주세요.');return;}save();intro();};}
+ renderSelection();renderGameHistory();const racers=names(),showLineup=phase==='racing'||phase==='intro',gameNumber=Math.min(phase==='result'?Math.max(1,slot):slot+1,T.regulationCount(m));$('#member-label').textContent=m.ace||T.needsAce(state)||r.aces?'ACE MATCH':`조별 ${gameNumber} / ${T.regulationCount(m)}경기 · ${m.pushOut?'밀어내기':'출전 선수는 팀 자율'}`;$('#member-match').textContent=done?(champion?'최종 우승 · '+champion.name:points?'팀 포인트 합산 완료':'팀 승리 · '+m.teams[T.winner(state,m)].name):m.ace?'ACE전 현재 매치업':'현재 매치업';$('#team-current-lineup').style.setProperty('--racers',activeSides().length);$('#member-note').textContent=points?'도착한 팀 순서대로 선택 → 저장 · 출전 선수는 팀에서 결정':'개인 승수 합산 · 동점이면 ACE전';
+ renderAceSelection(m,r,waiting);
  const disabled=busy||done||waiting||phase!=='racing'||state.ended;$('#team-result-buttons').style.setProperty('--racers',activeSides().length);$('#team-result-buttons').classList.toggle('readonly',audience);$('#team-result-buttons').innerHTML=m.teams.map((team,i)=>team&&activeSides().includes(i)?(points?`<div class="team-points-card" data-edit-team="${esc(team.id)}"><button data-point-pick="${i}" aria-disabled="${!!(disabled||audience||racers[i]?.withdrawn)}" ${disabled||audience||racers[i]?.withdrawn?'tabindex="-1"':''} class="${pointDraft.includes(i)?'picked':''}"><small data-edit-team="${team.id}">${i+1}레인 · ${esc(team.name)}</small><strong data-edit-team="${esc(team.id)}" data-edit-member="${esc(racers[i]?.id??'')}">${esc(showLineup?racers[i]?.name??'출전자 미정':done?'결과 확정':'출전자 미정')}</strong><small class="current-team-members">${team.members.map(p=>esc(p.withdrawn?'미출전':p.name)).join(' · ')}</small><span>${pointDraft.includes(i)?(pointDraft.indexOf(i)+1)+'위 · '+(3-pointDraft.indexOf(i))+'점':'도착 순위 선택'}</span></button></div>`:`<button data-award="${i}" data-edit-team="${esc(team.id)}" aria-disabled="${!!(disabled||audience)}" ${disabled||audience?'tabindex="-1"':''}><small data-edit-team="${team.id}">${i+1}레인 · ${esc(team.name)}</small><strong data-edit-team="${esc(team.id)}" data-edit-member="${esc(racers[i]?.id??'')}">${esc(showLineup?racers[i]?.name??'출전자 미정':done?'결과 확정':'출전자 미정')}</strong><small class="current-team-members">${team.members.map(p=>esc(p.name)).join(' · ')}</small><span>승자로 선택</span></button>`):'').join('');$('#team-result-buttons').querySelectorAll('[data-award]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;if(confirm(b.textContent+'로 확정할까요?'))award(Number(b.dataset.award));});$('#team-result-buttons').querySelectorAll('[data-point-pick]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;const side=Number(b.dataset.pointPick);pointDraft=pointDraft.includes(side)?pointDraft.filter(x=>x!==side):pointDraft.concat(side);render();});$('#team-points-confirm').hidden=!points;$('#team-points-clear').hidden=true;$('#team-points-confirm').textContent='저장';$('#team-points-confirm').disabled=disabled||audience;
- $('#team-intro').textContent=waiting?m.round+'R 시작 ▶':!state.teamIntroduced?.[m.index]?'팀 소개 ▶':phase==='racing'?'선수 소개 다시 보기':slot>0?'다음 경기 시작 ▶':'출전자 선택';$('#team-intro').disabled=busy||done||!!state.ended;const nextIndex=T.nextIndex(state);$('#team-next').hidden=audience||!done||nextIndex===null||!!state.ended;$('#team-next').disabled=busy;$('#team-undo').disabled=busy||!state.history.length||!!state.ended;
+ $('#team-intro').textContent=waiting?m.round+'R 시작 ▶':!state.teamIntroduced?.[m.index]?'팀 소개 ▶':phase==='racing'?'선수 소개 다시 보기':T.needsAce(state)?'ACE전 출전자 확인':slot>0?'다음 경기 시작 ▶':'출전자 선택';$('#team-intro').disabled=busy||done||!!state.ended;const nextIndex=T.nextIndex(state);$('#team-next').hidden=audience||!done||nextIndex===null||!!state.ended;$('#team-next').disabled=busy;$('#team-undo').disabled=busy||!state.history.length||!!state.ended;
  const restart=$('#team-restart-round');
  restart.hidden=audience||retired||waiting||!!state.ended;
  restart.disabled=busy;
+ const format=$('#team-format');format.hidden=audience||retired||points||!!state.ended;format.disabled=busy||!!champion;format.textContent=waiting?'다음 라운드 경기 방식':'경기 방식 · '+(m.pushOut?'밀어내기':'토너먼트');
 $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||!!state.ended;renderPointDecision();$('#team-champion').hidden=!champion;$('#team-champion-name').textContent=champion?.name??'';
  const all=T.schedule(state),next=all.find(x=>x.index!==state.index&&T.ready(x)&&!awaitingSources(x,all)&&!T.complete(state,x));$('#team-next-list').innerHTML=next?`<span>${next.round}R · ${next.heat}조</span>${next.teams.filter(Boolean).map(t=>`<div data-edit-team="${esc(t.id)}"><h3>${esc(t.name)}</h3><p>출전자 미정</p></div>`).join('')}`:'<p>현재 경기 결과를 기다리고 있습니다.</p>';$('#team-total-scores').innerHTML=state.plan?.some(p=>p.type==='points')?'<h2>팀 누적 포인트</h2>'+T.standings(state).map(x=>`<div data-edit-team="${esc(x.team.id)}"><div><b>${esc(x.team.name)}</b><small>${x.team.members.map(p=>esc(p.withdrawn?'미출전':p.name)).join(' · ')}</small></div><strong>${x.points}점</strong></div>`).join(''):'';$('#team-bracket').hidden=true;renderTree();renderAdminDialog();
+ }
+
+ function renderAceSelection(match,record,waiting){
+  const panel=$('#ace-selection');
+  panel.hidden=audience||waiting||busy||!T.needsAce(state)||!!record.aces;
+  if(panel.hidden)return;
+  const fixed=T.pushOutAces(state,match);
+  if(match.pushOut&&!fixed){panel.textContent='1·2경기의 승자 기록을 확인해주세요.';return;}
+  const startButton='<button id="team-ace-start" class="primary">ACE전 시작 ▶</button>';
+  panel.innerHTML=activeSides().map(i=>{
+   const team=match.teams[i],title='<label data-edit-team="'+esc(team.id)+'">'+esc(team.name);
+   if(fixed){
+    const driver=team.members.find(p=>p.id===fixed[i]);
+    return title+'<strong data-edit-member="'+esc(driver.id)+'">'+esc(driver.name)+'</strong></label>';
+   }
+   return title+' ACE<select data-ace="'+i+'"><option value="">출전자 선택</option>'+team.members.filter(p=>!p.withdrawn).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</select></label>';
+  }).join('')+startButton;
+  $('#team-ace-start').onclick=()=>{
+   if(audience||busy||state.ended)return;
+   const ids=fixed??match.teams.map(()=>null);
+   if(!fixed)panel.querySelectorAll('[data-ace]').forEach(x=>ids[Number(x.dataset.ace)]=x.value);
+   if(!T.setAces(state,ids)){notify('각 팀의 ACE 선수를 확인해주세요.');return;}
+   save();intro();
+  };
  }
 
  function renderPointDecision(){
@@ -151,6 +206,27 @@ $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||
   forceAdvance=true;dismissedDialog='';renderPointDecision();renderAdminDialog();
  };
 
+ $('#team-format').onclick=()=>{
+  const button=$('#team-format');
+  if(audience||retired||button.hidden||button.disabled)return;
+  const m=current(),select=formatDialog.querySelector('select');
+  formatDialog.querySelector('h2').textContent=(m.final?'최종 결승':m.round+'라운드')+' 경기 방식';
+  select.value=m.pushOut?'pushout':'standard';
+  formatDialog.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const enabled=select.value==='pushout';
+   if(enabled===!!current().pushOut){formatDialog.close();return;}
+   if(busy||state.ended)return;
+   const change=T.setRoundPushOut(state,enabled);
+   if(!change){notify('현재 라운드의 경기 방식을 변경할 수 없습니다.');return;}
+   if(change.clearsResults&&!confirm('현재 라운드 결과를 초기화하고 새 방식으로 다시 시작할까요? 이전 라운드 기록은 유지됩니다.'))return;
+   formatDialog.close();stop();state=change.state;phase='ready';
+   dismissedDialog='';forceAdvance=false;pointDraft=[];draftKey='';
+   save('round-format');render();
+   if(state.startedRounds.includes(current().round))intro();
+  };
+  formatDialog.showModal();
+ };
  $('#team-restart-round').onclick=()=>{
   const button=$('#team-restart-round');
   if(audience||retired||button.hidden||button.disabled)return;
@@ -162,7 +238,7 @@ $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||
   pointDraft=[];draftKey='';dismissedDialog='';forceAdvance=false;
   save('restart-round');render();intro();
  };
- $('#team-intro').onclick=()=>{dismissedDialog='';if(!state.startedRounds.includes(current().round))$('#team-round-start').click();else if(!state.teamIntroduced?.[current().index]||phase==='racing')intro();else preparePlayers();};$('#team-points-clear').onclick=()=>{pointDraft=[];render();};$('#team-points-confirm').onclick=()=>{if(audience||busy||retired||state.ended||phase!=='racing')return;const racers=names(),detail={name:racers[pointDraft[0]]?.name,allDnf:pointDraft.length===0};const missing=current().teams.map((t,i)=>t&&!pointDraft.includes(i)?i:null).filter(i=>i!==null);if(!T.recordPoints(state,pointDraft,missing))return;phase='result';celebrate(detail);};$('#team-next').onclick=()=>{const next=T.nextIndex(state);if(next!==null)select(next);};$('#team-undo').onclick=()=>{if(audience||busy||!confirm('직전 개인 경기 결과를 되돌릴까요?'))return;stop();if(T.undo(state)){phase='ready';save();render();}};$('#team-round-start').onclick=()=>{if(audience||state.ended||busy)return;state.startedRounds.push(current().round);save();render();intro();};
+ $('#team-intro').onclick=()=>{dismissedDialog='';if(!state.startedRounds.includes(current().round))$('#team-round-start').click();else if(T.needsAce(state)){if(record().aces)intro();else renderAdminDialog();}else if(!state.teamIntroduced?.[current().index]||phase==='racing')intro();else preparePlayers();};$('#team-points-clear').onclick=()=>{pointDraft=[];render();};$('#team-points-confirm').onclick=()=>{if(audience||busy||retired||state.ended||phase!=='racing')return;const racers=names(),detail={name:racers[pointDraft[0]]?.name,allDnf:pointDraft.length===0};const missing=current().teams.map((t,i)=>t&&!pointDraft.includes(i)?i:null).filter(i=>i!==null);if(!T.recordPoints(state,pointDraft,missing))return;phase='result';celebrate(detail);};$('#team-next').onclick=()=>{const next=T.nextIndex(state);if(next!==null)select(next);};$('#team-undo').onclick=()=>{if(audience||busy||!confirm('직전 개인 경기 결과를 되돌릴까요?'))return;stop();if(T.undo(state)){phase='ready';save();render();}};$('#team-round-start').onclick=()=>{if(audience||state.ended||busy)return;state.startedRounds.push(current().round);save();render();intro();};
  $('#team-force').onclick=()=>{if(audience||state.ended||!confirm('이 대회를 강제종료할까요?'))return;stop();state.presentation=null;state.ended={at:Date.now(),reason:'operator'};save('ended');if(fixture){localStorage.removeItem(key);localStorage.removeItem(key+'-music-settings-v1');}else S.finish(event.id);retired=S.isTest(event);render();notify(retired?'강제종료하고 테스트 기록을 삭제했습니다.':'강제종료했습니다. 경기 기록은 보존됩니다.');};
  $('#team-display').onclick=()=>{const url=new URL(location.href);url.searchParams.set('display','1');view=window.open(url.href,'arcade-team-audience');music.stop();save();};$('#team-fullscreen').onclick=()=>document.documentElement.requestFullscreen().catch(()=>notify('브라우저 전체 화면 기능을 이용해주세요.'));$('#team-audio').onclick=()=>music.unlock().then(()=>notify('소리 재생을 준비했습니다.')).catch(e=>notify(e.message));document.addEventListener('pointerdown',()=>music.unlock().catch(()=>{}),{once:true});
  setInterval(()=>{const m=current();if(state.startedRounds.includes(m.round)||!state.restEnds?.[m.round]||state.ended){voice?.cancel();return;}const end=state.restEnds[m.round],left=Math.max(0,Math.ceil((end-Date.now())/1000));$('#team-rest-clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');voice?.tick(m.round+':'+end,left);},250);

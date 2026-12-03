@@ -7,3 +7,5 @@
 @media(max-width:720px){.top-right .local-status{display:none}}
 
 .points-round-note{color:#9dded6;line-height:1.6}
+
+.bulk-source{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:12px}.bulk-source[hidden]{display:none}.bulk-source label{flex:0 0 100%}.bulk-source select{flex:1;min-width:0;padding:10px;background:#111823;color:#e6edf7;border:1px solid #435262;border-radius:4px}

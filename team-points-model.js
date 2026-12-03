@@ -4,7 +4,7 @@
  function mixed(plan){return plan.some((p,i)=>p.type==='points'&&plan.slice(i+1).some(next=>next.type==='knockout'));}
  function initial(e){const s=old.initial(e);if(!e.plan)return s;if(!Array.isArray(e.plan)||!e.plan.length||e.plan.length>30||e.plan.some(p=>!['points','knockout'].includes(p.type)||!Number.isInteger(p.advance)||p.advance<1))throw Error('팀전 라운드 설정을 확인해주세요.');return{...s,formatVersion:4,pointsCumulative:true,plan:structuredClone(e.plan),...(mixed(e.plan)?{qualifierStart:1}:{})};}
  function pointMode(s,m=schedule(s)[s.index]){return modern(s)&&(m?.type==='points'||m?.ace);}
- function required(m){return m.ace?1:m.teams[0]?.members.length??0;}
+ function required(m){return m.ace?1:old.regulationCount(m);}
  function complete(s,m){if(pointMode(s,m))return !!s.forcedPointRounds?.[m.round]||(s.duels[m.index]?.rankings?.length??0)===required(m);return winner(s,m)!==null;}
  function winner(s,m){if(!modern(s))return old.winner(s,m);if(!m?.teams[0])return null;if(!m.teams[1])return m.sources[1]===null?0:null;if(pointMode(s,m)){if(!complete(s,m))return null;const scores=matchScores(s,m),max=Math.max(...scores),best=scores.map((n,i)=>n===max?i:null).filter(i=>i!==null);return best.length===1?best[0]:null;}return old.winner(s,m);}
  function matchScores(s,m){if(!pointMode(s,m))return m.teams.map((_,i)=>(s.duels[m.index]?.results??[]).filter(x=>x===i).length);const totals=m.teams.map(()=>0);for(const result of s.duels[m.index]?.rankings??[])result.finishers.forEach((side,rank)=>totals[side]+=3-rank);return totals;}
@@ -12,7 +12,7 @@
  function cut(rows,count){const n=Math.min(count,rows.length),value=rows[n-1]?.points,above=rows.filter(r=>r.points>value).map(r=>r.team),tie=rows.filter(r=>r.points===value).map(r=>r.team);return{above,tie,slots:n-above.length};}
  function build(s,forceRound=0){const all=[],finalists=[];let pool=s.teams.slice(),column=0,previousSources=[];
   const qualification=Number.isInteger(s.qualifierStart);
-  function add(round,wave,teams,sources,type,ace=false,heat=1){const m={index:all.length,round,wave,column:column+wave,heat,teams,sources:sources??teams.map(()=>null),type,ace,final:!qualification&&round===s.plan.length};all.push(m);return m;}
+  function add(round,wave,teams,sources,type,ace=false,heat=1){const m={index:all.length,round,wave,column:column+wave,heat,teams,sources:sources??teams.map(()=>null),type,ace,pushOut:type==='knockout'&&s.pushOutRounds?.[round]===true,final:!qualification&&round===s.plan.length};all.push(m);return m;}
   const rounds=qualification?s.plan.length+3:s.plan.length;
   for(let r=1;r<=rounds;r++){
    const qualifying=qualification&&r>=s.qualifierStart;
