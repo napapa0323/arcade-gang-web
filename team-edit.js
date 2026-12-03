@@ -1,8 +1,8 @@
 (function(root){
  'use strict';
  function find(s,id){for(const team of s.teams){const slot=team.members.findIndex(p=>p.id===id);if(slot>=0)return{team,slot,player:team.members[slot]};}throw Error('선수를 찾을 수 없습니다.');}
- function editable(s,id){const {team,slot}=find(s,id);return !s.ended&&!root.ArcadeTeams.schedule(s).some(m=>{const side=m.teams.findIndex(t=>t?.id===team.id),r=s.duels[m.index];return side>=0&&r&&((r.rankings?.length??r.results?.length??0)>0||r.aces?.includes(id));});}
- function refreshPendingNames(s){for(const r of Object.values(s.duels)){const played=r.rankings?.length??r.results?.length??0;for(const [game,players]of Object.entries(r.lineups??{}))if(Number(game)>=played)for(const p of players){const member=s.teams.flatMap(t=>t.members).find(x=>x.id===p.id);if(member)p.name=member.name;}}}
+ function editable(s,id){const {team,slot}=find(s,id);return !s.ended&&!root.ArcadeTeams.schedule(s).some(m=>{const side=m.teams.findIndex(t=>t?.id===team.id),r=s.duels[m.index];return side>=0&&r&&(Math.max(r.rankings?.length??0,r.results?.length??0)>0||r.aces?.includes(id));});}
+ function refreshPendingNames(s){for(const r of Object.values(s.duels)){const played=Math.max(r.rankings?.length??0,r.results?.length??0);for(const [game,players]of Object.entries(r.lineups??{}))if(Number(game)>=played)for(const p of players){const member=s.teams.flatMap(t=>t.members).find(x=>x.id===p.id);if(member)p.name=member.name;}}}
  function name(value){value=value.trim();if(!value||Array.from(value).length>20)throw Error('이름은 1~20글자로 입력해주세요.');return value;}
  function renameTeam(s,id,value){value=name(value);if(s.ended)throw Error('종료한 대회입니다.');const team=s.teams.find(t=>t.id===id);if(!team)throw Error('팀을 찾을 수 없습니다.');if(s.teams.some(t=>t.id!==id&&t.name.toLocaleLowerCase()===value.toLocaleLowerCase()))throw Error('같은 팀명이 있습니다.');team.name=value;}
  function rename(s,id,value){if(s.ended)throw Error('종료한 대회입니다.');const p=find(s,id).player;value=name(value);if(s.teams.flatMap(t=>t.members).some(x=>x.id!==id&&!x.withdrawn&&x.name===value))throw Error('같은 선수 이름이 있습니다.');p.name=value;refreshPendingNames(s);}
