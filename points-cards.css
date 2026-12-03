@@ -1,0 +1,42 @@
+/* One shared card per heat; player names lead, results remain secondary. */
+.points-card-view{height:100%!important;min-height:0!important;min-width:0!important;overflow:hidden}
+.points-board{--pc-name:clamp(18px,1.8vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--pc-rows),minmax(0,1fr));grid-auto-flow:column;gap:14px 36px;height:100%;min-height:0;font-variant-numeric:tabular-nums;color:#f3f5fa}
+.points-board:has(>.pc-group:only-child){grid-template-columns:minmax(0,1fr)}
+.pc-group{background:#191f2a;border:1px solid #343e4d;border-radius:8px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:12px 16px;cursor:pointer}
+.pc-group.pc-current{border-color:#bc43ed}.pc-group:focus-visible{outline:2px solid #00e5ca;outline-offset:-3px}
+.pc-heading{display:flex!important;flex:none;align-items:center;justify-content:space-between;height:auto!important;padding:0 0 9px!important;margin:0 0 10px;gap:8px;border:0!important;border-bottom:1px solid #36404e!important;background:none!important}
+.pc-heading h3{font-size:19px;line-height:1.2;margin:0;white-space:nowrap}.pc-heading h3 small{font-size:10px;font-weight:400;color:#a6b2c2;margin-left:7px}.pc-heading>span{font-size:11px;color:#a6b2c2;white-space:nowrap}.pc-current .pc-heading>span{color:#ce83ef}
+.pc-entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:0;flex:1}
+.pc-entry{min-width:0;min-height:0;text-align:left;padding:0 12px;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative}.pc-entry:first-child{padding-left:0}.pc-entry:last-child{padding-right:0}.pc-entry+.pc-entry{border-left:1px solid #343d4b}
+.pc-lane{font-size:12px;color:#b6c3d2;line-height:1.15}.pc-name{font-size:var(--pc-name);font-weight:700;line-height:1.2;letter-spacing:-.035em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3f5fa}
+.pc-result{display:flex;gap:9px;align-items:baseline;font-size:15px;line-height:1.2}.pc-rank{color:#e1e5ec;white-space:nowrap}.pc-rank.pc-first{color:#bc43ed;font-weight:700}.pc-earned{color:#00e5ca;font-weight:700;white-space:nowrap}.pc-zero{color:#a6b2c2;white-space:nowrap}.pc-cumulative{font-size:11px;color:#a6b2c2;line-height:1.25}.pc-note{border:0!important;background:none!important;display:block!important;flex:none;height:auto!important;font-size:10px;color:#a6b2c2;padding:8px 0 0!important;margin:0;text-align:left;line-height:1.2}
+.pc-roster{display:flex;gap:4px;font-size:11px;color:#b8c6d6;line-height:1.3;white-space:nowrap;overflow:hidden}.pc-roster>span:not(.pc-dot){overflow:hidden;text-overflow:ellipsis;min-width:0}.pc-games{display:grid;gap:5px;margin-top:3px;min-height:0}.pc-game{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:5px;font-size:11px;line-height:1.3;align-items:center}.pc-game>small{font-size:9px;color:#a6b2c2;white-space:nowrap}.pc-driver{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-pending{grid-column:3/5;color:#ce83ef;font-size:10px;white-space:nowrap}.pc-total{border-top:1px solid #343d4b;padding-top:7px;margin-top:3px;display:flex;justify-content:space-between;align-items:center;gap:6px}.pc-total>small{font-size:10px;color:#b6c3d2}.pc-total b{font-size:21px;line-height:1;color:#00e5ca}.pc-total b small{font-size:11px;margin-left:3px}.pc-teams .pc-name{font-size:clamp(17px,1.6vw,28px)}
+/* More room for the approved team cards; the side rail repeats no game detail. */
+.team-points-mode .team-stage,.team-points-mode.team-audience .team-stage{grid-template-rows:48px 146px minmax(0,1fr)}
+.team-points-mode #team-current-lineup,.team-points-mode #team-result-buttons,.team-points-mode .team-points-card{height:100%!important;min-height:0!important;overflow:hidden}
+.team-points-mode #team-result-buttons .team-points-card>button:first-child{min-height:0!important;padding:8px!important;gap:4px!important}
+.team-points-mode #team-result-buttons .team-points-card strong{font-size:30px!important}
+.team-points-mode #team-game-history{display:none!important}
+.team-points-mode .points-board{gap:14px 30px}
+.team-points-mode .pc-entry{padding-inline:9px}.team-points-mode .pc-entry:first-child{padding-left:0}.team-points-mode .pc-entry:last-child{padding-right:0}
+.team-points-mode .points-board.pc-dense{--pc-name:18px;gap:10px 26px}.pc-dense .pc-group{padding:8px 12px}.pc-dense .pc-heading{padding-bottom:5px!important;margin-bottom:6px}.pc-dense .pc-heading h3{font-size:16px}.pc-dense .pc-entry{gap:4px}.pc-dense .pc-name{font-size:18px}.pc-dense .pc-result{font-size:12px}.pc-dense .pc-lane,.pc-dense .pc-cumulative{font-size:10px}.pc-dense .pc-note{font-size:9px;padding-top:4px!important}
+body.points-mode .tree-scroll{display:block!important;overflow:hidden!important;min-height:0;flex:1;padding-top:0}
+body.points-mode .stage{display:flex;flex-direction:column;min-height:0;padding:14px 22px!important;gap:12px}
+body.points-mode .stage-title{margin:0!important;flex:none;height:18px}body.points-mode .stage-title strong{font-size:14px!important}
+body.points-mode .showdown{display:none!important}body.points-mode .current-match{display:block!important;flex:none;padding:10px 16px!important;margin:0!important;min-height:0;height:100px;box-sizing:border-box}
+body.points-mode .current-match .current-caption{font-size:9px;line-height:11px;margin:0 0 4px}body.points-mode .current-match-row{height:60px;min-height:0}
+body.points-mode .current-match .lineup{min-height:0;height:100%}body.points-mode .current-match .racer{min-height:0!important;padding:0 8px!important;gap:4px;background:none;border:0;display:flex;flex-direction:column;justify-content:center}
+body.points-mode .current-match .racer h2{font-size:clamp(22px,2.3vw,36px)!important;margin:0!important;line-height:1.15}
+body.points-mode .current-match .lane-head,body.points-mode .current-match .lane-head b{font-size:11px!important;line-height:1}
+body.points-mode .current-match .racer>small{display:none}.points-mode .stage-caption{flex:none;margin:0;padding:0;height:14px;font-size:9px}
+body.points-mode .arena{display:flex;flex-direction:column;min-height:0}body.points-mode .arena-grid{min-height:0}body.points-mode .match-top{flex:none;padding-top:12px;padding-bottom:8px}
+body.points-mode .arena-bottom{display:none}.points-mode .tournament-tree{width:100%}
+body.points-mode .broadcast{height:100dvh!important;min-height:0!important;display:flex;flex-direction:column;overflow:hidden}
+body.points-mode .broadcast>header{height:70px;min-height:70px;padding-block:10px}body.points-mode .arena-grid{flex:1;overflow:hidden}
+body.points-mode .match-top h1{font-size:25px}body.points-mode .match-top .match-count b{font-size:30px}
+body.points-mode .broadcast aside{min-height:0;overflow:hidden}
+body.points-mode.operator-view:not(.clean) .broadcast{height:100dvh!important;min-height:0!important;max-width:none}
+.points-mode.points-many .current-match{display:none!important}
+.points-many .pc-dense .pc-group{padding:6px 10px}.points-many .pc-dense .pc-heading{padding-bottom:4px!important;margin-bottom:4px}.points-many .pc-dense .pc-entry{gap:2px}.points-many .pc-dense .pc-note{padding-top:3px!important;font-size:8px}.points-many .pc-dense .pc-name{font-size:clamp(18px,1.5vw,26px)}
+@media(max-height:800px){.points-board{gap:10px 26px}.pc-group{padding:9px 12px}.pc-heading{margin-bottom:7px;padding-bottom:6px!important}.pc-entry{gap:4px}.team-points-mode .team-stage,.team-points-mode.team-audience .team-stage{grid-template-rows:40px 120px minmax(0,1fr)}.pc-teams .pc-name{font-size:20px}.pc-games{gap:4px}.pc-total{padding-top:5px}.pc-total b{font-size:18px}}
+@media(max-width:1500px){.pc-teams .pc-game{grid-template-columns:26px minmax(0,1fr) auto auto;font-size:10px;gap:3px}.pc-teams .pc-game>small{font-size:8px}.pc-teams .pc-roster{font-size:10px}.points-board{--pc-name:22px}.pc-entry{padding-inline:8px}.pc-teams .pc-name{font-size:22px}}
