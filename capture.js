@@ -1,31 +1,102 @@
+/* Capture the browser's pixels, without reconstructing or restyling the page. */
 (() => {
  'use strict';
- let loading=null;
- const xml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
- // Capture each bracket card as native SVG text. Canvas text layout does not
- // reproduce the small flex/grid line boxes consistently for Korean glyphs.
- function bracketCards(){return [...document.querySelectorAll('.tree-node[id]')].map(node=>{
-  const root=node.getBoundingClientRect(),style=getComputedStyle(node),w=root.width,h=root.height;if(!w||!h)return null;
-  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x=".5" y=".5" width="${w-1}" height="${h-1}" rx="2" fill="${xml(style.backgroundColor)}" stroke="${xml(style.borderTopColor)}"/>`;
-  function background(element){if(!element)return;const r=element.getBoundingClientRect(),s=getComputedStyle(element);if(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent')svg+=`<rect x="${r.left-root.left}" y="${r.top-root.top}" width="${r.width}" height="${r.height}" fill="${xml(s.backgroundColor)}"/>`;}
-  function text(element){if(!element||!element.textContent.trim())return;const r=element.getBoundingClientRect(),s=getComputedStyle(element);svg+=`<text x="${r.left-root.left+r.width/2}" y="${r.top-root.top+r.height/2}" text-anchor="middle" dominant-baseline="central" font-family="${xml(s.fontFamily)}" font-size="${s.fontSize}" font-weight="${s.fontWeight}" font-style="${s.fontStyle}" fill="${xml(s.color)}">${xml(element.textContent)}</text>`;}
-  const head=node.querySelector('.tree-node-head');background(head);head?.querySelectorAll('b,span').forEach(text);
-  node.querySelectorAll('.tree-player').forEach((player,i)=>{background(player);player.querySelectorAll(':scope > i,:scope > span,:scope > b,:scope > strong,.tree-roster button').forEach(text);if(i<2){const r=player.getBoundingClientRect();svg+=`<text x="${r.right-root.left}" y="${r.top-root.top+r.height/2}" text-anchor="middle" dominant-baseline="central" font-family="Consolas,monospace" font-size="9" fill="#9aa8b8">vs</text>`;}});
-  return{id:node.id,w,h,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg+'</svg>')};
- }).filter(Boolean);}
- function load(){if(window.html2canvas)return Promise.resolve();return loading??=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='lib/html2canvas.min.js';s.onload=resolve;s.onerror=()=>{loading=null;reject(Error('캡처 파일을 읽지 못했습니다. 새로고침해주세요.'));};document.head.append(s);});}
- async function rasterCards(cards){
-  return Promise.all(cards.map(async card=>{
-   const image=new Image();image.src=card.src;await image.decode();
-   const bitmap=document.createElement('canvas'),scale=2;bitmap.width=Math.ceil(card.w*scale);bitmap.height=Math.ceil(card.h*scale);
-   bitmap.getContext('2d').drawImage(image,0,0,bitmap.width,bitmap.height);
-   return {...card,src:bitmap.toDataURL('image/png')};
-  }));
+ let stream=null,video=null,connecting=null,busy=false,noticeTimer;
+ const buttons=()=>[...document.querySelectorAll('[data-capture]')];
+ const connected=()=>stream?.getVideoTracks().some(track=>track.readyState==='live');
+ const isAudience=document.body.matches('.audience,.team-audience');
+ function notify(message){
+  let box=document.querySelector('.capture-notice');
+  if(!box){box=document.createElement('div');box.className='capture-notice';box.setAttribute('role','status');document.body.append(box);}
+  box.textContent=message;box.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.hidden=true,5500);
  }
- async function snapshot(){await load();await document.fonts?.ready;document.dispatchEvent(new Event('arcade-capture-start'));try{const cards=await rasterCards(bracketCards()),intro=document.querySelector('.team-race-intro:not([hidden]),.team-ceremony:not([hidden])'),target=intro??document.querySelector('.team-overlay:not([hidden])')??document.querySelector('.broadcast')??document.querySelector('main')??document.body;const canvas=await html2canvas(target,{backgroundColor:'#0a0c10',height:Math.max(target.scrollHeight,target.getBoundingClientRect().height),scale:Math.min(2,devicePixelRatio||1),logging:false,useCORS:true,onclone:async doc=>{doc.body.classList.add(document.body.classList.contains('team-audience')||document.querySelector('.team-arena')?'team-audience':'audience');doc.body.classList.add('screen-started');for(const card of cards){const node=doc.getElementById(card.id);if(!node)continue;const image=doc.createElement('img');image.src=card.src;image.style.cssText='display:block;width:100%;height:100%;max-width:none;';node.replaceChildren(image);Object.assign(node.style,{width:card.w+'px',height:card.h+'px',minHeight:card.h+'px',display:'block',padding:'0',border:'0',boxShadow:'none',overflow:'visible'});await image.decode();}},ignoreElements:e=>e.hasAttribute('data-html2canvas-ignore')||e.matches('button[data-capture],.notice,.toast,.operator-only,.ops-console,#controls,.restore,.screen-capture,#team-player-selection')});return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));}finally{document.dispatchEvent(new Event('arcade-capture-end'));}}
- async function audienceSnapshot(){const view=window.ArcadeCaptureView?.();if(view&&!view.closed&&view.ArcadeCapture)return view.ArcadeCapture.snapshot();if(document.body.matches('.audience,.team-audience'))return snapshot();const active=document.querySelector('.team-race-intro:not([hidden]),.team-ceremony:not([hidden]),.team-overlay:not([hidden])')??[...document.querySelectorAll('.overlay')].find(el=>getComputedStyle(el).visibility!=='hidden'&&Number(getComputedStyle(el).opacity)>.01);if(active)return snapshot();const frame=document.createElement('iframe'),url=new URL(location.href);url.searchParams.set('display','1');url.searchParams.set('capture','1');frame.style.cssText='position:fixed;left:-12000px;top:0;width:1920px;height:1080px;border:0;pointer-events:none';frame.setAttribute('aria-hidden','true');try{await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('관중 화면을 불러오지 못했습니다.')),15000);frame.onload=()=>{clearTimeout(timeout);resolve();};frame.onerror=()=>{clearTimeout(timeout);reject(Error('관중 화면을 불러오지 못했습니다.'));};frame.src=url.href;document.body.append(frame);});const win=frame.contentWindow;win.document.body.classList.add('screen-started');if(!win.ArcadeCapture)throw Error('관중 화면 캡처를 준비하지 못했습니다.');return await win.ArcadeCapture.snapshot();}finally{frame.remove();}}
- async function capture(button){const label=button.textContent;button.disabled=true;button.textContent='관중 화면 저장 중…';document.dispatchEvent(new Event('arcade-capture-start'));try{const blob=await audienceSnapshot();if(!blob)throw Error('이미지를 만들지 못했습니다.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ARCADE_GANG_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);button.textContent=label;}catch(e){button.textContent=e.message;setTimeout(()=>button.textContent=label,4000);}finally{button.disabled=false;document.dispatchEvent(new Event('arcade-capture-end'));}}
- window.ArcadeCapture={snapshot};
- if(!document.querySelector('[data-capture]')){const b=document.createElement('button');b.dataset.capture='';b.className='screen-capture';b.textContent='화면 캡처 ↓';b.setAttribute('data-html2canvas-ignore','');document.body.append(b);}
- document.querySelectorAll('[data-capture]').forEach(b=>b.onclick=()=>capture(b));
+ function updateControls(){
+  const active=connected();
+  buttons().forEach(button=>{
+   button.disabled=busy;button.setAttribute('aria-busy',String(busy));
+   button.title=active?'선택한 화면을 원래 비율로 PNG 저장합니다.':'캡처할 관중 화면을 선택해주세요. 탭을 선택하면 주소창 없이 저장됩니다.';
+  });
+  document.querySelectorAll('[data-capture-source]').forEach(button=>{button.hidden=!active;button.disabled=busy;});
+ }
+ function disconnect(){
+  const previous=stream;stream=null;
+  if(video){video.pause();video.srcObject=null;video=null;}
+  previous?.getTracks().forEach(track=>track.stop());updateControls();
+ }
+ function readableError(error){
+  if(['NotAllowedError','AbortError'].includes(error?.name))return '화면 선택을 취소했습니다. 캡처 버튼을 눌러 다시 선택할 수 있습니다.';
+  if(error?.name==='NotReadableError')return '선택한 창을 읽을 수 없습니다. 캡처 대상 탭이나 창을 다시 선택해주세요.';
+  return error?.message||'화면을 저장하지 못했습니다. 캡처 대상을 다시 선택해주세요.';
+ }
+ async function connect(){
+  if(connected()&&video)return video;
+  if(connecting)return connecting;
+  if(!navigator.mediaDevices?.getDisplayMedia)throw Error('화면 캡처를 지원하는 Chrome·Edge에서 HTTPS 사이트로 열어주세요. Windows에서는 Win + Shift + S로 캡처할 수 있습니다.');
+  // Keep this call within the click gesture. A new connection always uses the
+  // browser's chooser; an existing live connection needs no second chooser.
+  connecting=(async()=>{
+   const selected=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,preferCurrentTab:isAudience,selfBrowserSurface:'include',surfaceSwitching:'include'});
+   stream=selected;const track=selected.getVideoTracks()[0];
+   if(!track){disconnect();throw Error('캡처할 화면이 없습니다.');}
+   track.addEventListener('ended',()=>{if(stream===selected)disconnect();},{once:true});
+   video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=selected;
+   try{await video.play();}catch(error){disconnect();throw error;}
+   if(!connected()||!video)throw Error('캡처 연결이 종료되었습니다. 화면을 다시 선택해주세요.');
+   updateControls();return video;
+  })();
+  try{return await connecting;}finally{connecting=null;}
+ }
+ function frameReady(source){
+  return new Promise((resolve,reject)=>{
+   let frameId=null,ended=false;
+   const finish=()=>{
+    if(ended)return;ended=true;clearTimeout(timer);
+    if(frameId!==null)source.cancelVideoFrameCallback?.(frameId);
+    source.removeEventListener('loadeddata',available);
+    if(!connected())reject(Error('캡처 연결이 종료되었습니다. 화면을 다시 선택해주세요.'));
+    else if(!source.videoWidth||!source.videoHeight||source.readyState<2)reject(Error('아직 화면을 읽지 못했습니다. 선택한 창을 열어놓고 다시 눌러주세요.'));
+    else resolve();
+   };
+   const available=()=>{if(source.readyState>=2&&frameId===null)finish();};
+   // Static surfaces may not emit another frame; their last frame is still valid.
+   const timer=setTimeout(finish,source.readyState>=2?250:5000);
+   if(source.requestVideoFrameCallback)frameId=source.requestVideoFrameCallback(finish);
+   else if(source.readyState<2)source.addEventListener('loadeddata',available);
+  });
+ }
+ function presentationDocuments(){
+  const docs=[document];
+  try{const view=window.ArcadeCaptureView?.();if(view&&!view.closed&&view.document!==document)docs.push(view.document);}catch{}
+  return docs;
+ }
+ async function snapshot(){
+  const source=await connect(),docs=presentationDocuments();
+  // Freeze only the actual displayed animations. No cloned DOM, SVG card,
+  // alternate layout, image replacement, forced size or hidden audience iframe.
+  docs.forEach(doc=>{doc.dispatchEvent(new Event('arcade-capture-start'));doc.documentElement.classList.add('native-capture-frame');});
+  try{
+   await new Promise(resolve=>setTimeout(resolve,100));
+   await frameReady(source);
+   const canvas=document.createElement('canvas');canvas.width=source.videoWidth;canvas.height=source.videoHeight;
+   canvas.getContext('2d').drawImage(source,0,0);
+   return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('이미지를 저장하지 못했습니다.')),'image/png'));
+  }finally{
+   docs.forEach(doc=>{doc.documentElement.classList.remove('native-capture-frame');doc.dispatchEvent(new Event('arcade-capture-end'));});
+  }
+ }
+ async function capture(changeSource=false){
+  if(busy)return;busy=true;updateControls();
+  try{
+   if(changeSource)disconnect();
+   const blob=await snapshot(),url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download='ARCADE_GANG_'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(error){notify(readableError(error));}finally{busy=false;updateControls();}
+ }
+ window.ArcadeCapture={snapshot,disconnect};
+ if(!buttons().length){const button=document.createElement('button');button.dataset.capture='';button.className='screen-capture';button.textContent='화면 캡처 ↓';document.body.append(button);}
+ buttons().forEach(button=>{
+  button.onclick=()=>capture();
+  const change=document.createElement('button');change.type='button';change.dataset.captureSource='';change.className='capture-reselect';change.textContent='대상 변경';change.hidden=true;change.title='다른 관중 탭이나 창을 선택합니다.';change.onclick=()=>capture(true);button.after(change);
+ });
+ window.addEventListener('pagehide',disconnect);updateControls();
 })();
