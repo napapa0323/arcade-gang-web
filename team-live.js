@@ -21,7 +21,29 @@
  function stop(){presentation.stop();winnerPresentation.stop();sequence++;timers.forEach(t=>clearTimeout(t.id));timers=[];busy=false;$('#team-overlay').hidden=true;music.stop();}
  let receivedRevision=state.transportRevision??0;
  function save(kind='state',detail=null){if(audience||retired)return;state.viewPhase=phase;state.transportRevision=(state.transportRevision??0)+1;receivedRevision=state.transportRevision;localStorage.setItem(key,JSON.stringify(state));const message={id:ownerId+'-'+crypto.randomUUID(),state:structuredClone(state),kind,detail,revision:state.transportRevision,at:Date.now(),...music.packet()};channel?.postMessage(message);view?.postMessage({arcadeTeam:message},location.origin);}
- function restorePresentation(){const p=state.presentation,elapsed=p?Math.max(0,Date.now()-p.startedAt):Infinity;if(!p||elapsed>=p.duration){if(phase==='intro'){phase=p?.kind==='team-intro'?'selecting':'racing';if(p?.kind==='team-intro'){state.teamIntroduced??={};state.teamIntroduced[state.index]=true;}state.presentation=null;render();if(!audience)save();}return;}if(p.kind==='intro'||p.kind==='team-intro')intro(!audience,p.kind==='team-intro',elapsed);else if(p.kind==='result')celebrate(p.detail,!audience,elapsed);}
+ function restorePresentation(){
+  const p=state.presentation,elapsed=p?Math.max(0,Date.now()-p.startedAt):Infinity;
+  if(p&&elapsed<p.duration){
+   if(p.kind==='intro'||p.kind==='team-intro')intro(!audience,p.kind==='team-intro',elapsed);
+   else if(p.kind==='result')celebrate(p.detail,!audience,elapsed);
+   return;
+  }
+  if(phase==='intro'){
+   phase=p?.kind==='team-intro'?'selecting':'racing';
+   if(p?.kind==='team-intro'){state.teamIntroduced??={};state.teamIntroduced[state.index]=true;}
+   state.presentation=null;render();if(!audience)save();
+  }
+  if(audience||state.ended||busy)return;
+  if(T.complete(state,current())&&!T.pointDecision?.(state)){
+   const next=T.nextIndex(state);
+   if(next!==null&&select(next))return;
+  }
+  if(phase==='result'&&p?.kind==='result'){
+   state.presentation=null;phase='ready';save();render();
+   if(!T.complete(state,current())&&!T.needsAce(state))preparePlayers();
+  }
+ }
+
  function receive(message){if(!audience||!message||seen.has(message.id)||message.state?.eventId!==event.id||message.state?.bracketId!==event.bracketId||!T.valid(message.state)||(message.revision??message.state.transportRevision??0)<receivedRevision)return;seen.add(message.id);if(seen.size>100)seen.delete(seen.values().next().value);receivedRevision=message.revision??message.state.transportRevision??receivedRevision;stop();state=structuredClone(message.state);phase=['ready','selecting','intro','racing','result'].includes(state.viewPhase)?state.viewPhase:'ready';music.receive(message);render();restorePresentation();}
  try{channel=new BroadcastChannel(key);channel.onmessage=e=>receive(e.data);}catch{notify('별도 창 동기화를 사용할 수 없습니다.');}
  window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(audience&&e.source===opener&&e.data?.arcadeTeam)receive(e.data.arcadeTeam);if(!audience&&e.source===view&&e.data?.arcadeTeamReady)save();});
