@@ -1,9 +1,10 @@
 (() => {
  'use strict';
  const timing=window.ArcadeIntroTiming;
+ const openingDuration=(round,final)=>round?(final?timing.teamFinalOpening:timing.teamOpening):0;
 
  window.ArcadeRaceIntro={
-  duration(count,round=0){return Math.round((count*timing.card+(round?timing.teamOpening:0))*1000);},
+  duration(count,round=0,final=false){return Math.round((count*timing.card+openingDuration(round,final))*1000);},
   create(){
    const el=document.createElement('div');
    el.className='team-race-intro intro-overlay';
@@ -27,7 +28,7 @@
    }
    return {
     stop(){finished=true;clearTimeout(timer);timeline?.kill();el.hidden=true;},
-    play(entries,{teams=false,round=0,elapsed=0,playCue=()=>{},playVoice=()=>{},stopCue=()=>{},complete=()=>{}}={}){
+    play(entries,{teams=false,round=0,final=false,elapsed=0,playCue=()=>{},playVoice=()=>{},stopCue=()=>{},complete=()=>{}}={}){
      clearTimeout(timer);
      finished=false;
      timeline?.kill();
@@ -37,7 +38,7 @@
       finished=true;clearTimeout(timer);el.hidden=true;stopCue();complete();
      };
      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-     const opening=round?timing.teamOpening:0,seek=elapsed/1000;
+     const opening=openingDuration(round,final),seek=elapsed/1000;
      timeline=gsap.timeline({paused:true,defaults:{ease:'power3.out'},onComplete:finish});
      function card(start,duration,details){
       timeline.call(()=>show(details),[],start)
@@ -48,11 +49,11 @@
      }
      if(round){
       const number=String(round).padStart(2,'0');
-      card(0,opening,{label:'TEAM BATTLE',name:'ROUND '+number,caption:'ARCADE GANG',number,color:'var(--cyan)'});
-      timeline.call(()=>{if(seek<=timing.roundVoice)playVoice('round-'+round);},[],timing.roundVoice);
+      card(0,opening,{label:'TEAM BATTLE',name:final?'GRAND FINAL':'ROUND '+number,caption:'ARCADE GANG',number,color:'var(--cyan)'});
+      timeline.call(()=>{if(seek<=timing.roundVoice)playVoice(final||round>9?'final-round':'round-'+round);},[],timing.roundVoice);
      }
      if(seek<opening){
-      playCue('round',seek);
+      playCue(final?'final':'round',seek);
       timeline.call(()=>playCue('racer'),[],opening);
      }else{
       playCue('racer',seek-opening);
@@ -65,7 +66,7 @@
        number,color:['var(--cyan)','var(--purple)','#efeff3'][lane-1]});
       if(!teams&&seek<=t+timing.laneVoice)timeline.call(()=>playVoice('lane-'+lane),[],t+timing.laneVoice);
      });
-     const duration=ArcadeRaceIntro.duration(entries.length,round);
+     const duration=ArcadeRaceIntro.duration(entries.length,round,final);
      timeline.to({}, {duration:0},duration/1000).play(seek,false);
      remaining=Math.max(0,duration-elapsed);
      arm();

@@ -22,4 +22,4 @@ Edited excerpts with fades for ARCADE GANG tournament presentation.
 https://pixabay.com/music/main-title-cinematic-dark-trailer-41sec-178298/
 https://pixabay.com/service/license-summary/
 
-라운드 호명: 사용자 제공 Round / One 녹음 편집. 2~5 숫자와 레인 호명: Kokoro-82M (Apache-2.0) 합성 음성.
+라운드 1~9, Final Round, You Win: 사용자 제공 Street Fighter II (CPS-1) 음성 편집. 레인 호명: Kokoro-82M (Apache-2.0) 합성 음성.
