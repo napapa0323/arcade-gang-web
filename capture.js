@@ -94,9 +94,11 @@
  }
  window.ArcadeCapture={snapshot,disconnect};
  if(!buttons().length){const button=document.createElement('button');button.dataset.capture='';button.className='screen-capture';button.textContent='화면 캡처 ↓';document.body.append(button);}
- buttons().forEach(button=>{
+ function bindControls(){buttons().filter(button=>!button.dataset.captureBound).forEach(button=>{
+  button.dataset.captureBound='1';
   button.onclick=()=>capture();
   const change=document.createElement('button');change.type='button';change.dataset.captureSource='';change.className='capture-reselect';change.textContent='대상 변경';change.hidden=true;change.title='다른 관중 탭이나 창을 선택합니다.';change.onclick=()=>capture(true);button.after(change);
- });
- window.addEventListener('pagehide',disconnect);updateControls();
+ });updateControls();}
+ document.addEventListener('arcade-capture-controls',bindControls);
+ window.addEventListener('pagehide',disconnect);bindControls();
 })();

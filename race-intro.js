@@ -28,7 +28,7 @@
    }
    return {
     stop(){finished=true;clearTimeout(timer);timeline?.kill();el.hidden=true;},
-    play(entries,{teams=false,round=0,final=false,elapsed=0,playCue=()=>{},playVoice=()=>{},stopCue=()=>{},complete=()=>{}}={}){
+    play(entries,{teams=false,round=0,final=false,elapsed=0,playCue=()=>{},playVoice=()=>{},reveal=()=>{},stopCue=()=>{},complete=()=>{}}={}){
      clearTimeout(timer);
      finished=false;
      timeline?.kill();
@@ -61,8 +61,9 @@
      entries.forEach((p,i)=>{
       const t=opening+i*timing.card;
       const lane=(p.lane??i)+1,number=String(lane).padStart(2,'0');
+      timeline.call(()=>reveal(lane-1),[],t);
       card(t,timing.card,{label:(teams?'TEAM / ':'LANE ')+number,name:p.name,
-       caption:teams?p.members.map(x=>x.name).join(' · '):p.teamName+' / ARCADE GANG · ENTER THE RACE',
+       caption:teams?p.members.map(x=>x.name).join(' 쨌 '):p.teamName+' / ARCADE GANG 쨌 ENTER THE RACE',
        number,color:['var(--cyan)','var(--purple)','#efeff3'][lane-1]});
       if(!teams&&seek<=t+timing.laneVoice)timeline.call(()=>playVoice('lane-'+lane),[],t+timing.laneVoice);
      });
@@ -71,6 +72,7 @@
      remaining=Math.max(0,duration-elapsed);
      arm();
     },
+    finish(){timeline?.kill();finish();},
     pause(){remaining=Math.max(0,endsAt-Date.now());clearTimeout(timer);timeline?.pause();},
     resume(){timeline?.resume();arm();}
    };
