@@ -323,7 +323,7 @@ $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||
    lanes:active.map(index=>({index,name:racers[index]?.name??match.teams[index]?.name,teamId:match.teams[index]?.id,memberId:racers[index]?.id,canPick:!complete&&!!racers[index]&&!racers[index].withdrawn,
     selected:points?pointDraft.includes(index):deskWinner===index,note:(match.teams[index]?.name??'')+' · '+(scores[index]??0)+(points?'점':'승')+(pointDraft.includes(index)?' · '+(pointDraft.indexOf(index)+1)+'위':'')})),
    next:next?{label:next.heat+'조',names:next.teams.filter(Boolean).map(team=>team.name)}:null,followUp:!complete,canConfirm:points||deskWinner!==null,clock:()=>$('#team-rest-clock').textContent,
-   final:match.final,champion:T.champion(state)?.name,manageUrl:!fixture?'index.html?event='+encodeURIComponent(event.id)+'#draw':null,resultsUrl:!fixture?'index.html?event='+encodeURIComponent(event.id)+'#results':null,settings:{minutes:Math.max(0,Number(localStorage.getItem('arcade-rest-minutes-v1')??5)),volume:Math.round(music.settings.volume*100),music:music.settings.enabled},format:points?'팀 포인트전':match.pushOut?'밀어내기':'팀 토너먼트',recovery:[
+   final:match.final,champion:T.champion(state)?.name,manageUrl:!fixture?'index.html?event='+encodeURIComponent(event.id)+'#draw':null,settings:{minutes:Math.max(0,Number(localStorage.getItem('arcade-rest-minutes-v1')??5)),volume:Math.round(music.settings.volume*100),music:music.settings.enabled},format:points?'팀 포인트전':match.pushOut?'밀어내기':'팀 토너먼트',recovery:[
     {action:'format',label:'경기 방식 변경',disabled:points},
     {action:'restart',label:'현재 라운드 재시작',disabled:waiting},
     {action:'restartAll',label:'대회 처음부터 다시 시작'},

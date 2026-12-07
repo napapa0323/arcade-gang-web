@@ -249,7 +249,7 @@
    progress:resolved.length+'조 중 '+resolved.filter(done).length+'조 완료',bracketTitle:points?'포인트전 대진표':'토너먼트 대진표',
    lanes:current.lanes.map((name,index)=>({index,name:name?alias(name):null,canPick:!!name&&!complete,selected:picks.includes(index)||state.winners[state.index]===index,note:points&&picks.includes(index)?(picks.indexOf(index)+1)+'위 · '+(3-picks.indexOf(index))+'점':complete&&state.winners[state.index]===index?'승자':''})),
    followUp:complete&&M.nextIndex(state)!==null,next:later?{label:(later.round!==round?later.round+'R · ':'')+later.heat+'조',names:later.lanes.filter(Boolean).map(alias)}:null,canConfirm:points||picks.length===1,clock:()=>$('#break-clock').textContent,
-   final:isFinal,champion:M.champion(state),manageUrl:activeEvent&&!testMode?'index.html?event='+encodeURIComponent(activeEvent.id)+'#draw':null,resultsUrl:activeEvent&&!testMode?'index.html?event='+encodeURIComponent(activeEvent.id)+'#results':null,settings:{minutes:breakMinutes,volume:Math.round((liveMusic?.settings.volume??.75)*100),music:liveMusic?.settings.enabled??true},format:points?'포인트전':'토너먼트',recovery:[
+   final:isFinal,champion:M.champion(state),manageUrl:activeEvent&&!testMode?'index.html?event='+encodeURIComponent(activeEvent.id)+'#draw':null,settings:{minutes:breakMinutes,volume:Math.round((liveMusic?.settings.volume??.75)*100),music:liveMusic?.settings.enabled??true},format:points?'포인트전':'토너먼트',recovery:[
     ...(M.isAdvanced(state)?[{action:'format',label:points?'토너먼트로 변경':'포인트전으로 변경'}]:[]),
     {action:'restart',label:'현재 라운드 재시작'},{action:'restartAll',label:'대회 처음부터 다시 시작'},
     {action:'undo',label:lastMatch?'실행 취소 · '+lastMatch.round+'R '+lastMatch.heat+'조 '+(lastName?alias(lastName)+' 결과':'결과'):'실행 취소',disabled:last===undefined},

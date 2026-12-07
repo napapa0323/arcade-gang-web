@@ -87,16 +87,14 @@
   white-space: nowrap;
   font-size: clamp(14px, 1.35vw, 21px);
 }
-.desk-header-actions, .desk-nav, .desk-round-tabs, .desk-recover-actions {
+.desk-header-actions, .desk-round-tabs, .desk-recover-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 .desk-header-actions { justify-content: flex-end; }
-.desk-nav { margin-top: 16px; }
-.desk-nav:empty { display: none; }
-.desk-nav :is(button,.desk-return) { background: transparent; color: var(--desk-muted); }
+.desk-header-actions .desk-return { display: inline-flex; align-items: center; }
 .desk-bracket, .desk-race, .desk-rest, .desk-recover { display: none; }
 [data-desk-screen=bracket] .desk-bracket,
 [data-desk-screen=recover] .desk-recover,

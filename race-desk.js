@@ -21,7 +21,6 @@
     <section class="desk-rest"><h1></h1><output aria-label="남은 휴식 시간"></output><button class="desk-primary" data-desk="start">라운드 시작</button></section>
     <section class="desk-recover"><h1>경기 수정·복구</h1><p></p><div class="desk-recover-actions"></div><details class="desk-advanced"><summary>복구 및 종료</summary><div class="desk-advanced-actions"></div></details></section>
     <section class="desk-settings"><h1>경기 설정</h1><div class="desk-settings-fields"><label>라운드 사이 휴식 <input name="minutes" type="number" min="0" max="120" step="1"> 분</label><label>음량 <input name="volume" type="range" min="0" max="100"></label><label><input name="music" type="checkbox"> 경기 음악</label><button data-desk="restartTimer">현재 휴식 타이머 다시 시작</button><button data-desk="audience">관중 화면 열기 ↗</button><button data-capture>캡처</button><a class="desk-return" href="scene-preview.html" target="_blank" rel="noopener">연출 미리보기 ↗</a></div></section>
-    <nav class="desk-nav" aria-label="경기 운영 도구"></nav>
    </section>`;
   document.body.prepend(root);document.body.classList.add('desk-enabled');
   const node=selector=>root.querySelector(selector);
@@ -107,20 +106,17 @@
    const recoveryButtons=items=>items.map(x=>button(x.action,x.label,{disabled:x.disabled||busy||ended})).join('');
    node('.desk-recover-actions').innerHTML=recoveryButtons(recovery.filter(x=>routine.has(x.action)))+(data.canDefer&&phase==='racing'?button('defer','이 조는 나중에'):'');
    node('.desk-advanced-actions').innerHTML=recoveryButtons(recovery.filter(x=>!routine.has(x.action)));
+   const operatorTools=button('recover','경기 수정',{disabled:ended})+button('tools','설정')+
+    (points&&phase==='racing'&&!reviewing&&lanes.some(lane=>lane.selected)?button('clearPicks','순위 다시 선택'):'')+
+    '<a class="desk-return" href="'+esc(data.manageUrl??'index.html')+'">대회 관리</a>';
    const header=audience?button('fullscreen','전체 화면')+button('audio','소리 켜기'):
     screen==='bracket'?button('closeBracket','닫기 ×'):
-    screen==='race'||screen==='rest'?(busy?'':(data.final?'':button('bracket','대진표'))+button('fullscreen','전체 화면')):
+    screen==='race'||screen==='rest'?(busy?'':(data.final?'':button('bracket','대진표'))+operatorTools+button('fullscreen','전체 화면')):
     button('home','현재 경기로');
-   const nav=audience||busy||!['race','rest'].includes(screen)?'':
-    button('recover','경기 수정',{disabled:ended})+button('tools','설정')+(points&&phase==='racing'&&!reviewing&&lanes.some(lane=>lane.selected)?button('clearPicks','순위 다시 선택'):'')+
-    (data.resultsUrl?'<a class="desk-return" href="'+esc(data.resultsUrl)+'">대회 결과 →</a>':'')+'<a class="desk-return" href="'+esc(data.manageUrl??'index.html')+'">대회 관리</a>';
-   for(const [selector,markup] of [['.desk-header-actions',header],['.desk-nav',nav]]){
-    const target=node(selector);
-    if(target.dataset.markup!==markup){
-     target.innerHTML=markup;
-     target.dataset.markup=markup;
-     if(selector==='.desk-nav')document.dispatchEvent(new Event('arcade-capture-controls'));
-    }
+   const headerActions=node('.desk-header-actions');
+   if(headerActions.dataset.markup!==header){
+    headerActions.innerHTML=header;
+    headerActions.dataset.markup=header;
    }
    if(screen==='tools'&&data.settings){for(const input of root.querySelectorAll('.desk-settings input')){if(input===document.activeElement)continue;if(input.type==='checkbox')input.checked=data.settings[input.name];else input.value=data.settings[input.name];}node('[data-desk=restartTimer]').hidden=!waiting||ended;}
   }
