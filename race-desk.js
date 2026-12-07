@@ -14,7 +14,7 @@
     <ol class="desk-progress" aria-label="대회 진행"></ol>
     <section class="desk-bracket"><div><h1>대진표</h1><p class="desk-bracket-current"></p></div><div class="desk-round-tabs" aria-label="대진표 라운드"></div></section>
     <section class="desk-race">
-     <div class="desk-field"><div class="desk-side desk-side-previous"></div><div class="desk-lanes"></div><div class="desk-side desk-side-next"></div><div class="desk-intro-feature" hidden aria-live="polite"></div></div>
+     <div class="desk-field"><div class="desk-side desk-side-previous"></div><div class="desk-lanes"></div><div class="desk-side desk-side-next"></div></div>
      <div class="desk-race-footer"><div class="desk-next-up"><b></b><span></span></div><div class="desk-start"></div></div>
      <div class="desk-race-controls"></div>
     </section>
@@ -50,15 +50,6 @@
    node('.desk-bracket-current').textContent=match;
    node('.desk-round-tabs').innerHTML=rounds.map(item=>`<button type="button" data-round="${item.round}" aria-pressed="${item.round===(bracketRound??round)}">${esc(item.label)}</button>`).join('');
    reviewing=reviewing&&!!data.previous&&!busy;
-   const activeRacer=phase==='intro'?lanes.find(lane=>lane.index===revealed&&lane.name):null;
-   const feature=node('.desk-intro-feature');
-   feature.hidden=!activeRacer;
-   if(activeRacer&&feature.dataset.lane!==String(revealed)){
-    feature.dataset.lane=String(revealed);
-    feature.style.setProperty('--intro-accent','var(--desk-lane-'+(revealed+1)+')');
-    feature.innerHTML=`<div class="desk-intro-chyron"><img src="assets/wordmark.png" alt="ARCADE GANG"><div><span>레인 ${String(revealed+1).padStart(2,'0')}</span><strong>${esc(activeRacer.name)}</strong></div></div>`;
-   }
-   if(!activeRacer)delete feature.dataset.lane;
    const reviewed=reviewing?data.previous:null;
    const headerMatch=node('.desk-header-match');
    const status={intro:'선수 소개 중','round-intro':'라운드 소개 중',selecting:'출전자 선택',racing:'경기 진행 중',winner:'결과 발표',champion:'최종 우승',result:'결과 확정'};

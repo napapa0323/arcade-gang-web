@@ -53,6 +53,8 @@
   box-sizing: border-box;
 }
 [data-desk-screen=race] .desk-content {
+  max-width: none;
+  padding: clamp(12px, 1.8vh, 22px) clamp(18px, 3vw, 64px);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -153,8 +155,9 @@
   grid-template-columns: clamp(94px, 7vw, 106px) minmax(0,1fr) clamp(94px, 7vw, 106px);
   align-items: stretch;
   gap: var(--field-gap);
-  height: clamp(350px, 63vh, 750px);
-  margin-bottom: clamp(14px, 2.6vh, 30px);
+  flex: 1 0 330px;
+  min-height: 330px;
+  margin-bottom: clamp(9px, 1.4vh, 20px);
 }
 .desk-field.audience-field { grid-template-columns: minmax(0, 1fr); }
 .audience-field .desk-side { display: none; }
@@ -399,8 +402,12 @@ body.desk-enabled:has(.team-arena) {
 .desk-enabled:not([data-desk-screen=bracket]) > .team-arena {
   display: none;
 }
-/* The live desk reveals each racer in the same lane used for result entry. */
-.desk-enabled :is(#intro-overlay,.team-race-intro) { display: none; }
+/* The original solo overlays live above the full operator screen. */
+body.desk-enabled > .overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
 .desk-lane > strong { min-block-size: 1.2em; }
 .race-desk .desk-lane.is-revealed {
   background: linear-gradient(155deg, color-mix(in srgb, var(--lane-accent) 28%, #151321), #0e0d14 74%);
@@ -412,14 +419,6 @@ body.desk-enabled:has(.team-arena) {
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-lane.is-revealed > strong { animation: none; }
-}
-
-.winner-copy > .ceremony-brand {
-  display: block;
-  width: clamp(170px, 20vw, 290px);
-  height: auto;
-  margin: 0 auto .7rem;
-  mix-blend-mode: screen;
 }
 
 body.desk-enabled[data-desk-screen=bracket] {
@@ -459,7 +458,7 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
+  min-height: 62px;
   border-top: 1px solid var(--desk-line);
   padding-top: 8px;
 }
@@ -488,44 +487,3 @@ body.desk-enabled[data-desk-screen=bracket]::before {
 .desk-advanced summary { cursor: pointer; width: max-content; }
 .desk-advanced-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .desk-race-controls:has([data-desk=skip]) { display: contents; }
-.desk-field { position: relative; }
-.desk-intro-feature[hidden] { display: none; }
-.desk-intro-feature {
-  position: absolute;
-  z-index: 4;
-  inset: auto 9% 4%;
-  pointer-events: none;
-}
-.desk-intro-chyron {
-  position: relative;
-  display: grid;
-  grid-template-columns: clamp(125px, 17vw, 250px) minmax(0, 1fr);
-  align-items: center;
-  min-height: clamp(96px, 17vh, 175px);
-  padding: 16px clamp(32px, 5vw, 80px);
-  gap: clamp(20px, 4.5vw, 70px);
-  background: linear-gradient(105deg, #161222 14%, #101019 52%, color-mix(in srgb,var(--intro-accent) 24%,#12101b));
-  border-block: 2px solid var(--intro-accent);
-  clip-path: polygon(36px 0,100% 0,calc(100% - 36px) 100%,0 100%);
-  animation: desk-intro-wipe .38s cubic-bezier(.15,.8,.2,1) both;
-}
-.desk-intro-chyron::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 24%;
-  z-index: -1;
-  background: repeating-linear-gradient(-54deg,transparent 0 14px,#08090d55 14px 18px),var(--intro-accent);
-  clip-path: polygon(41% 0,100% 0,100% 100%,0 100%);
-}
-.desk-intro-chyron img { width: 100%; mix-blend-mode: screen; }
-.desk-intro-chyron div { min-width: 0; max-width: 85%; }
-.desk-intro-chyron span { display: block; color: var(--intro-accent); font-weight: 850; font-size: clamp(15px,1.8vw,26px); letter-spacing: .08em; }
-.desk-intro-chyron strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(38px,6vw,95px); line-height: 1.03; font-weight: 950; letter-spacing: -.06em; }
-@keyframes desk-intro-wipe {
-  from { opacity: 0; transform: translateX(-45px); clip-path: polygon(36px 0,36px 0,0 100%,0 100%); }
-  to { opacity: 1; transform: translateX(0); clip-path: polygon(36px 0,100% 0,calc(100% - 36px) 100%,0 100%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .desk-intro-chyron { animation: none; }
-}
