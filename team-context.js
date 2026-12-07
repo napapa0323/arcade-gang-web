@@ -15,7 +15,7 @@
   menu.hidden=true;
  }
  function showMenu(e){
-  if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+  if(e.target.closest('input,textarea,select,[contenteditable=true],[data-desk-review]'))return;
   const s=getState(),T=ArcadeTeams;
   const gameTarget=e.target.closest('[data-edit-match]');
   const group=e.target.closest('[data-team-match]');
