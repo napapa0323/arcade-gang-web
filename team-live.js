@@ -52,7 +52,18 @@
  try{channel=new BroadcastChannel(key);channel.onmessage=e=>receive(e.data);}catch{notify('별도 창 동기화를 사용할 수 없습니다.');}
  window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(audience&&e.source===opener&&e.data?.arcadeTeam)receive(e.data.arcadeTeam);if(!audience&&e.source===view&&e.data?.arcadeTeamReady)save();});
  function schedule(fn,ms){const token=sequence,item={fn,at:Date.now()+ms,id:null};item.id=setTimeout(()=>{timers=timers.filter(x=>x!==item);if(token===sequence)fn();},ms);timers.push(item);}
- function intro(publish=true,teams=false,elapsed=0){if(state.ended||retired||busy||!state.startedRounds.includes(current().round)||T.complete(state,current()))return;const m=current();state.teamIntroduced??={};teams=teams||!state.teamIntroduced[m.index];if(!teams&&!T.needsAce(state)&&!T.lineup(state)){phase='selecting';render();if(publish)save();return;}const racers=teams?m.teams.map((team,lane)=>team?({...team,lane}):null).filter(Boolean):names().map((p,i)=>p?({...p,teamName:m.teams[i].name,lane:i}):null).filter(Boolean);if(racers.length!==(teams?m.teams.filter(Boolean).length:activeSides().length)||racers.some(p=>!p)){notify('출전 선수를 먼저 선택해주세요.');return;}stop();desk?.race();busy=true;phase='intro';
+ function intro(publish=true,teams=false,elapsed=0){if(state.ended||retired||busy||!state.startedRounds.includes(current().round)||T.complete(state,current()))return;const m=current();state.teamIntroduced??={};teams=teams||!state.teamIntroduced[m.index];if(!teams&&!T.needsAce(state)&&!T.lineup(state)){phase='selecting';render();if(publish)save();return;}const racers=teams?m.teams.map((team,lane)=>team?({...team,lane}):null).filter(Boolean):names().map((p,i)=>p?({...p,teamName:m.teams[i].name,lane:i}):null).filter(Boolean);if(racers.length!==(teams?m.teams.filter(Boolean).length:activeSides().length)||racers.some(p=>!p)){notify('출전 선수를 먼저 선택해주세요.');return;}stop();desk?.race();
+  if(desk&&state.presentationsEnabled===false){
+   state.presentation=null;
+   state.openedRounds??=[];
+   if(teams&&!state.openedRounds.includes(m.round))state.openedRounds.push(m.round);
+   if(teams)state.teamIntroduced[m.index]=true;
+   phase=teams?'selecting':'racing';
+   render();
+   if(publish){save();if(teams)preparePlayers();}
+   return;
+  }
+  busy=true;phase='intro';
   let round=state.presentation?.round??0;
   if(publish&&elapsed===0){
    state.openedRounds??=[];
@@ -91,7 +102,7 @@
   });
  }
  function finalize(){if(audience||retired||!S.isTest(event))return;state.ended={at:Date.now(),reason:'test-cleanup'};save('cleanup');if(fixture){localStorage.removeItem(key);localStorage.removeItem(key+'-music-settings-v1');}else S.purge(event.id);retired=true;notify('테스트 대회가 끝나 관련 기록을 삭제했습니다.');render();}
- function celebrate(detail,publish=true,elapsed=0){stop();const m=current(),winner=T.winner(state,m),champion=T.champion(state),done=T.complete(state,m),allDnf=!!detail?.allDnf;busy=true;phase='result';render();function finish(){busy=false;state.presentation=null;phase=desk?'result':'ready';deskWinner=null;render();if(publish){save();if(champion)finalize();else if(done){const next=T.nextIndex(state);if(next!==null&&(!desk||T.schedule(state)[next].round!==m.round))select(next);}}}if(allDnf){finish();return;}const award=champion?'champion':done&&!T.pointMode(state,m)?'qualifier':'heat',name=champion?.name??(award==='qualifier'&&winner!==null?m.teams[winner]?.name:detail?.name)??'WINNER';if(publish){if(elapsed===0)state.presentation={kind:'result',detail,startedAt:Date.now(),duration:award==='champion'?8400:award==='qualifier'?6200:4200};save('result',detail);}winnerPresentation.play({name,award,elapsed,round:m.round,heat:m.heat,lane:detail?.side??(T.pointMode(state,m)?record().rankings?.at(-1)?.finishers[0]:winner),playCue:cue=>music.play(cue),playVoice:line=>music.playVoice(line),complete:finish});}
+ function celebrate(detail,publish=true,elapsed=0){stop();const m=current(),winner=T.winner(state,m),champion=T.champion(state),done=T.complete(state,m),allDnf=!!detail?.allDnf;busy=true;phase='result';render();function finish(){busy=false;state.presentation=null;phase=desk?'result':'ready';deskWinner=null;render();if(publish){save();if(champion)finalize();else if(desk&&!T.pointDecision?.(state))deskAdvance();else if(!desk&&done){const next=T.nextIndex(state);if(next!==null)select(next);}}}if(allDnf||desk&&state.presentationsEnabled===false){finish();return;}const award=champion?'champion':done&&!T.pointMode(state,m)?'qualifier':'heat',name=champion?.name??(award==='qualifier'&&winner!==null?m.teams[winner]?.name:detail?.name)??'WINNER';if(publish){if(elapsed===0)state.presentation={kind:'result',detail,startedAt:Date.now(),duration:award==='champion'?8400:award==='qualifier'?6200:4200};save('result',detail);}winnerPresentation.play({name,award,elapsed,round:m.round,heat:m.heat,lane:detail?.side??(T.pointMode(state,m)?record().rankings?.at(-1)?.finishers[0]:winner),playCue:cue=>music.play(cue),playVoice:line=>music.playVoice(line),complete:finish});}
 
  function award(side){if(audience||retired||state.ended||busy||phase!=='racing')return;const racers=names();const ok=T.needsAce(state)?T.aceWin(state,side):T.record(state,side);if(!ok)return;const detail={side,name:racers[side]?.name};phase='result';celebrate(detail);}
  function select(index,present=true){if(audience||retired||state.ended||busy)return false;const all=T.schedule(state),m=all[index],pending=all.find(x=>T.ready(x)&&!T.complete(state,x));if(!T.ready(m)||T.complete(state,m)||m.round!==pending?.round||(m.wave??1)!==(pending?.wave??1))return false;if(!present&&index===state.index&&phase==='racing'){desk?.open('race');return true;}state.index=index;deskWinner=null;phase='ready';if(!present){stop();desk?.race();}if(!state.startedRounds.includes(m.round)){state.restEnds??={};state.restEnds[m.round]??=Date.now()+Math.max(0,Number(localStorage.getItem('arcade-rest-minutes-v1')??5))*60000;}save();render();if(present&&state.startedRounds.includes(m.round)&&!T.needsAce(state))intro();return true;}
@@ -311,7 +322,7 @@ $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||
    const number=i+1,group=all.filter(m=>m.round===number),done=group.length&&group.every(m=>T.complete(state,m)),winner=done?group.at(-1):null;
    return {round:number,label:group.some(m=>m.final)?'결승':number+'R',state:number===round?'live':done?'done':'pending',detail:number===round?(waiting?'시작 대기':match.heat+'조'):winner?(winner.teams[T.winner(state,winner)]?.name??'완료'):'대기'};
   });
-  desk.render({round,rounds,match:match.final?'최종 결승':round+'라운드 · '+match.heat+'조',phase,busy,waiting,ended,complete,points,currentGroup:match.heat+'조',history:!!last,
+  desk.render({round,rounds,presentationsEnabled:state.presentationsEnabled,match:match.final?'최종 결승':round+'라운드 · '+match.heat+'조',phase,busy,waiting,ended,complete,points,currentGroup:match.heat+'조',history:!!last,
    progress:same.length+'조 중 '+same.filter(m=>T.complete(state,m)).length+'조 완료',bracketTitle:points?'팀 포인트전 대진표':'팀 토너먼트 대진표',
    startLabel:phase==='selecting'?'출전자 선택':complete?'다음 경기':undefined,
    nextHeat:same.find(m=>m.index>state.index&&T.ready(m)&&!T.complete(state,m)),
@@ -332,7 +343,7 @@ $('#team-rest').hidden=!waiting;$('#team-round-start').disabled=audience||busy||
  }
  if(window.ArcadeRaceDesk?.enabled){
   document.querySelector('.team-tree-scroll').append($('#team-game-history'));
-  desk=ArcadeRaceDesk.create({audience,actions:{layout:()=>requestAnimationFrame(renderTree),cancelCurrent:cancelCurrentForBack,selectHeat:index=>{if(index!==state.index)select(index,false);},start:()=>{if(phase==='racing')renderDesk();else deskAdvance();},advance:deskAdvance,skip:()=>presentation.finish(),cancel:()=>desk.open('bracket'),
+  desk=ArcadeRaceDesk.create({audience,actions:{layout:()=>requestAnimationFrame(renderTree),togglePresentation:()=>{if(busy)return;state.presentationsEnabled=state.presentationsEnabled===false;renderDesk();save();},cancelCurrent:cancelCurrentForBack,selectHeat:index=>{if(index!==state.index)select(index,false);},start:()=>{if(phase==='racing')renderDesk();else deskAdvance();},advance:deskAdvance,skip:()=>presentation.finish(),cancel:()=>desk.open('bracket'),
    pick:index=>{if(audience||busy||phase!=='racing'||state.ended)return;if(T.pointMode(state,current()))$('[data-point-pick="'+index+'"]')?.click();else{deskWinner=deskWinner===index?null:index;renderDesk();}},
    clearPicks:()=>$('#team-points-clear').click(),
    confirm:()=>{if(T.pointMode(state,current())){

@@ -487,3 +487,15 @@ body.desk-enabled[data-desk-screen=bracket]::before {
 .desk-advanced summary { cursor: pointer; width: max-content; }
 .desk-advanced-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .desk-race-controls:has([data-desk=skip]) { display: contents; }
+.desk-header-tools {
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  gap: 5px;
+}
+.desk-presentation-toggle:empty { display: none; }
+.desk-presentation-toggle button {
+  min-height: 31px;
+  padding: .25em .75em;
+  font-size: .8rem;
+}

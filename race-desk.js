@@ -8,7 +8,7 @@
   root.innerHTML=`<header class="desk-header">
     <div class="desk-brand"><img src="assets/wordmark.png" alt="ARCADE GANG"></div>
     <div class="desk-header-match"><span></span><h1></h1></div>
-    <nav class="desk-header-actions" aria-label="화면 조작"></nav>
+    <div class="desk-header-tools"><div class="desk-presentation-toggle"></div><nav class="desk-header-actions" aria-label="화면 조작"></nav></div>
    </header>
    <section class="desk-content" aria-label="오갱 경기 운영">
     <ol class="desk-progress" aria-label="대회 진행"></ol>
@@ -108,6 +108,16 @@
    if(headerActions.dataset.markup!==header){
     headerActions.innerHTML=header;
     headerActions.dataset.markup=header;
+   }
+   const toggle=node('.desk-presentation-toggle');
+   const enabled=data.presentationsEnabled!==false;
+   const toggleMarkup=!audience&&!busy&&(screen==='race'||screen==='rest')
+    ?button('togglePresentation',enabled?'애니메이션 끄기':'애니메이션 켜기'):'';
+   if(toggle.dataset.markup!==toggleMarkup){
+    const focused=toggle.contains(document.activeElement);
+    toggle.innerHTML=toggleMarkup;
+    toggle.dataset.markup=toggleMarkup;
+    if(focused)toggle.querySelector('button')?.focus({preventScroll:true});
    }
    if(screen==='tools'&&data.settings){for(const input of root.querySelectorAll('.desk-settings input')){if(input===document.activeElement)continue;if(input.type==='checkbox')input.checked=data.settings[input.name];else input.value=data.settings[input.name];}node('[data-desk=restartTimer]').hidden=!waiting||ended;}
   }
