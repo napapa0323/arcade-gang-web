@@ -115,15 +115,15 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.competition [data-page=home] .page-head {
-  min-height: clamp(165px, 27vh, 268px);
-  align-items: flex-end;
-  padding: 24px clamp(20px, 3vw, 48px);
-  border-block: 1px solid #504b5b;
-  background: linear-gradient(90deg, #0b0a12 4%, #0b0a1287 54%, transparent),
-              linear-gradient(0deg, #09090cbd, transparent 70%),
-              url("assets/night-track.webp") center 74% / cover no-repeat,
-              #151321;
+.competition .home-hero {
+  min-height: clamp(240px, 36vh, 355px);
+  margin-bottom: 20px;
+  background: #101018;
+  border-color: var(--line);
+}
+.competition .home-hero .hero-art {
+  object-fit: contain;
+  object-position: right center;
 }
 .competition .result-summary.has-winner {
   background: linear-gradient(90deg, #110d1a 8%, #110d1aa8 58%, #110d1a29),

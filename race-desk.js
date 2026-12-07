@@ -14,7 +14,7 @@
     <ol class="desk-progress" aria-label="대회 진행"></ol>
     <section class="desk-bracket"><div><h1>대진표</h1><p class="desk-bracket-current"></p></div><div class="desk-round-tabs" aria-label="대진표 라운드"></div></section>
     <section class="desk-race">
-     <div class="desk-field"><div class="desk-side desk-side-previous"></div><div class="desk-lanes"></div><div class="desk-side desk-side-next"></div></div>
+     <div class="desk-field"><div class="desk-side desk-side-previous"></div><div class="desk-lanes"></div><div class="desk-side desk-side-next"></div><div class="desk-intro-feature" hidden aria-live="polite"></div></div>
      <div class="desk-race-footer"><div class="desk-next-up"><b></b><span></span></div><div class="desk-start"></div></div>
      <div class="desk-race-controls"></div>
     </section>
@@ -27,6 +27,7 @@
   const node=selector=>root.querySelector(selector);
   const button=(id,label,options={})=>`<button type="button" data-desk="${id}"${options.primary?' class="desk-primary"':''}${options.disabled?' disabled':''}>${esc(label)}</button>`;
   let view='home',snapshot,bracketRound=null,revealed=-1,previousView='home',reviewing=false;
+  const secondaryViews=['bracket','recover','tools','points','roster'];
   function open(name){
    if(name==='bracket'&&view!=='bracket')previousView=view;
    view=name;
@@ -50,6 +51,15 @@
    node('.desk-bracket-current').textContent=match;
    node('.desk-round-tabs').innerHTML=rounds.map(item=>`<button type="button" data-round="${item.round}" aria-pressed="${item.round===(bracketRound??round)}">${esc(item.label)}</button>`).join('');
    reviewing=reviewing&&!!data.previous&&!busy;
+   const activeRacer=phase==='intro'?lanes.find(lane=>lane.index===revealed&&lane.name):null;
+   const feature=node('.desk-intro-feature');
+   feature.hidden=!activeRacer;
+   if(activeRacer&&feature.dataset.lane!==String(revealed)){
+    feature.dataset.lane=String(revealed);
+    feature.style.setProperty('--intro-accent','var(--desk-lane-'+(revealed+1)+')');
+    feature.innerHTML=`<div class="desk-intro-chyron"><img src="assets/wordmark.png" alt="ARCADE GANG"><div><span>레인 ${String(revealed+1).padStart(2,'0')}</span><strong>${esc(activeRacer.name)}</strong></div></div>`;
+   }
+   if(!activeRacer)delete feature.dataset.lane;
    const reviewed=reviewing?data.previous:null;
    const headerMatch=node('.desk-header-match');
    const status={intro:'선수 소개 중','round-intro':'라운드 소개 중',selecting:'출전자 선택',racing:'경기 진행 중',winner:'결과 발표',champion:'최종 우승',result:'결과 확정'};
@@ -88,22 +98,21 @@
    node('.desk-next-up').hidden=!next||reviewing;
    node('.desk-next-up b').textContent=next?'다음 출전 · '+next.label:'';
    node('.desk-next-up span').textContent=next?.names?.join(' · ')??'';
-   node('.desk-race-controls').innerHTML=audience||reviewing?'':phase==='intro'||phase==='round-intro'?button('skip','소개 건너뛰기'):
-    phase==='racing'? `<span>${points?'도착 순서대로 선택':'승자 선택 후 다음 경기'}</span>`+(data.canDefer?button('defer','이 조는 나중에'):'')+(points?button('clearPicks','순위 다시 선택'):''):'';
+   node('.desk-race-controls').innerHTML=!audience&&!reviewing&&(phase==='intro'||phase==='round-intro')?button('skip','소개 건너뛰기'):'';
    node('.desk-rest h1').textContent=round+'라운드 시작까지';node('.desk-rest button').disabled=ended||busy;
    if(data.clock){const timer=node('.desk-rest output');const value=data.clock();if(timer.textContent!==value)timer.textContent=value;}
    node('.desk-recover p').textContent=round+'라운드 · '+(data.format??'토너먼트');
    const recovery=data.recovery??[];
    const routine=new Set(['undo','roster']);
    const recoveryButtons=items=>items.map(x=>button(x.action,x.label,{disabled:x.disabled||busy||ended})).join('');
-   node('.desk-recover-actions').innerHTML=recoveryButtons(recovery.filter(x=>routine.has(x.action)));
+   node('.desk-recover-actions').innerHTML=recoveryButtons(recovery.filter(x=>routine.has(x.action)))+(data.canDefer&&phase==='racing'?button('defer','이 조는 나중에'):'');
    node('.desk-advanced-actions').innerHTML=recoveryButtons(recovery.filter(x=>!routine.has(x.action)));
    const header=audience?button('fullscreen','전체 화면')+button('audio','소리 켜기'):
     screen==='bracket'?button('closeBracket','닫기 ×'):
     screen==='race'||screen==='rest'?(busy?'':(data.final?'':button('bracket','대진표'))+button('fullscreen','전체 화면')):
     button('home','현재 경기로');
    const nav=audience||busy||!['race','rest'].includes(screen)?'':
-    button('recover','경기 수정',{disabled:ended})+button('tools','설정')+
+    button('recover','경기 수정',{disabled:ended})+button('tools','설정')+(points&&phase==='racing'&&!reviewing&&lanes.some(lane=>lane.selected)?button('clearPicks','순위 다시 선택'):'')+
     (data.resultsUrl?'<a class="desk-return" href="'+esc(data.resultsUrl)+'">대회 결과 →</a>':'')+'<a class="desk-return" href="'+esc(data.manageUrl??'index.html')+'">대회 관리</a>';
    for(const [selector,markup] of [['.desk-header-actions',header],['.desk-nav',nav]]){
     const target=node(selector);
@@ -131,6 +140,7 @@
    }
    if(action==='selectNext'){if(snapshot.nextHeat)actions.selectHeat?.(snapshot.nextHeat.index);return;}
    if(action==='closeBracket'){open(previousView);node('[data-desk=bracket]')?.focus();return;}
+   if(action==='defer'){open('race');actions.defer?.();return;}
    if(action==='start'||action==='advance'){view='race';actions[action]?.();render(snapshot);return;}
    actions[action]?.();
   });
@@ -141,6 +151,32 @@
     node('[data-desk=bracket]')?.focus();
    }
   });
+  // Keep browser Back inside the active operator tab after its first interaction.
+  const operatorHistoryKey='arcadeOperator';
+  function armBack(){
+   if(audience||history.state?.[operatorHistoryKey])return;
+   history.pushState({...history.state,[operatorHistoryKey]:true},'',location.href);
+  }
+  if(!audience){
+   root.addEventListener('click',armBack,true);
+   window.addEventListener('popstate',event=>{
+    if(event.state?.[operatorHistoryKey])return;
+    armBack();
+    if(secondaryViews.includes(view)){open(view==='bracket'?previousView:'race');return;}
+    if(reviewing){reviewing=false;if(snapshot)render(snapshot);return;}
+    if(!snapshot||snapshot.ended||snapshot.champion)return;
+    const previousRound=snapshot.round-1;
+    const destination=previousRound>0?'이전 라운드로 돌아갈까요?':'출전 준비로 돌아갈까요?';
+    if(!confirm((snapshot.currentGroup??snapshot.match)+' 경기 내용을 취소하고 '+destination))return;
+    if(!actions.cancelCurrent?.())return;
+    if(previousRound>0){
+     open('bracket');
+     bracketRound=previousRound;
+     render(snapshot);
+     actions.layout?.();
+    }
+   });
+  }
   node('.desk-settings').addEventListener('change',event=>{const input=event.target;if(input.matches('input')&&input.validity.valid)actions.setting?.(input.name,input.type==='checkbox'?input.checked:Number(input.value));});
   setInterval(()=>{if(snapshot?.waiting&&snapshot.clock){const out=node('.desk-rest output');const value=snapshot.clock();if(out.textContent!==value)out.textContent=value;}},250);
   return {render,open,isBracket:()=>view==='bracket',bracketRound:()=>view==='bracket'?(bracketRound??snapshot?.round):null,reveal(lane){revealed=lane;if(snapshot)render(snapshot);},race(){view='race';reviewing=false;bracketRound=null;revealed=-1;},finish(){view='race';},isRace:()=>view==='race',isReviewing:()=>reviewing};

@@ -192,11 +192,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg,#09090de0,#09090d44 56%,#09090db0),url("assets/graffiti.png") var(--art-position, 0%) center / 300% auto;
+  background: linear-gradient(0deg,#09090de0,#09090d44 56%,#09090db0),url("assets/graffiti.png") var(--art-position, 0%) center / calc(var(--lanes,3) * 100% + (var(--lanes,3) - 1) * var(--field-gap)) auto no-repeat;
   opacity: .66;
 }
 .desk-lane:nth-child(2) { --art-position: 50%; }
-.desk-lane:nth-child(3) { --art-position: 100%; }
+.desk-lane:last-child:not(:only-child) { --art-position: 100%; }
+.desk-lane:only-child { --art-position: 50%; }
 .desk-lane::after {
   content: "";
   position: absolute;
@@ -367,11 +368,13 @@
   color: var(--desk-text);
   font-size: clamp(13px,1.25vw,20px);
 }
-.desk-enabled[data-desk-screen=bracket] .tournament-tree .tree-node .tree-player > span {
-  font-size: clamp(13px,1.2vw,20px)!important;
+.desk-enabled[data-desk-screen=bracket] .team-tree .tree-roster button {
+  font-size: var(--desk-member-size, 11px);
 }
-.desk-enabled[data-desk-screen=bracket] .team-tree:not(.points-card-view) {
-  height: max(420px, calc(100dvh - 265px));
+.desk-enabled[data-desk-screen=bracket] .points-card-view {
+  height: auto!important;
+  max-height: none!important;
+  overflow: visible!important;
 }
 .desk-enabled :is(.team-admin-dialog,.context-dialog,.race-context-menu) {
   color: var(--desk-text);
@@ -421,9 +424,23 @@ body.desk-enabled:has(.team-arena) {
   mix-blend-mode: screen;
 }
 
-[data-desk-screen=bracket] .race-desk {
-  background: linear-gradient(90deg,#09090c 20%,#09090cb3),url("assets/graffiti.png") right 40% / min(64vw,900px) auto no-repeat,#09090c;
+body.desk-enabled[data-desk-screen=bracket] {
+  position: relative;
+  isolation: isolate;
 }
+body.desk-enabled[data-desk-screen=bracket]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 43vh;
+  background: linear-gradient(90deg,#09090e 8%,#09090edc 53%,transparent),
+              linear-gradient(0deg,#09090e 6%,transparent 73%),
+              url("assets/graffiti.png") right 39% / clamp(540px,56vw,1080px) auto no-repeat;
+  opacity: .34;
+  pointer-events: none;
+}
+[data-desk-screen=bracket] .race-desk { background: transparent; }
 .desk-enabled[data-desk-screen=bracket] :is(.tree-node,.pc-card) {
   border-radius: 0;
   transform: none;
@@ -472,3 +489,45 @@ body.desk-enabled:has(.team-arena) {
 .desk-advanced { margin-top: 22px; color: var(--desk-muted); }
 .desk-advanced summary { cursor: pointer; width: max-content; }
 .desk-advanced-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.desk-race-controls:has([data-desk=skip]) { display: contents; }
+.desk-field { position: relative; }
+.desk-intro-feature[hidden] { display: none; }
+.desk-intro-feature {
+  position: absolute;
+  z-index: 4;
+  inset: auto 9% 4%;
+  pointer-events: none;
+}
+.desk-intro-chyron {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(125px, 17vw, 250px) minmax(0, 1fr);
+  align-items: center;
+  min-height: clamp(96px, 17vh, 175px);
+  padding: 16px clamp(32px, 5vw, 80px);
+  gap: clamp(20px, 4.5vw, 70px);
+  background: linear-gradient(105deg, #161222 14%, #101019 52%, color-mix(in srgb,var(--intro-accent) 24%,#12101b));
+  border-block: 2px solid var(--intro-accent);
+  clip-path: polygon(36px 0,100% 0,calc(100% - 36px) 100%,0 100%);
+  animation: desk-intro-wipe .38s cubic-bezier(.15,.8,.2,1) both;
+}
+.desk-intro-chyron::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 24%;
+  z-index: -1;
+  background: repeating-linear-gradient(-54deg,transparent 0 14px,#08090d55 14px 18px),var(--intro-accent);
+  clip-path: polygon(41% 0,100% 0,100% 100%,0 100%);
+}
+.desk-intro-chyron img { width: 100%; mix-blend-mode: screen; }
+.desk-intro-chyron div { min-width: 0; max-width: 85%; }
+.desk-intro-chyron span { display: block; color: var(--intro-accent); font-weight: 850; font-size: clamp(15px,1.8vw,26px); letter-spacing: .08em; }
+.desk-intro-chyron strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(38px,6vw,95px); line-height: 1.03; font-weight: 950; letter-spacing: -.06em; }
+@keyframes desk-intro-wipe {
+  from { opacity: 0; transform: translateX(-45px); clip-path: polygon(36px 0,36px 0,0 100%,0 100%); }
+  to { opacity: 1; transform: translateX(0); clip-path: polygon(36px 0,100% 0,calc(100% - 36px) 100%,0 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-intro-chyron { animation: none; }
+}

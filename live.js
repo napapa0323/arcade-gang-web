@@ -92,8 +92,25 @@
   }
   document.body.classList.remove('points-many');
   tree.innerHTML=`<div class="tree-board"><svg class="tree-lines" aria-hidden="true"></svg>${waves.map(w=>`<div class="tree-column"><div class="tree-column-label">${M.isFinal(state,entries[0])?'최종 결승':w===1?'조별 경기':w===roundWaves.at(-1)?'결승':w===roundWaves.at(-2)?'준결승':'준준결승'}</div>${entries.filter(m=>m.wave===w).map(m=>`<div class="tree-node ${m.index===state.index?'now':''} ${state.winners[m.index]!==undefined?'done':''}" id="tree-node-${m.index}" data-index="${m.index}" role="button" tabindex="${!audience&&M.ready(m)&&state.winners[m.index]===undefined?'0':'-1'}" aria-label="${m.wave}차 ${m.heat}조 ${M.ready(m)?'선수 소개':'출전자 대기'}" aria-disabled="${audience||!M.ready(m)||state.winners[m.index]!==undefined}"><div class="tree-node-head"><b>${M.isFinal(state,m)?'결승':m.heat+'조'}</b><span>${m.index===state.index?'현재':state.winners[m.index]!==undefined?'완료':''}</span></div><div class="tree-matchup">${m.lanes.map((name,l)=>`<div class="tree-player ${state.winners[m.index]===l?'advances':''} ${!audience&&phase==='racing'&&m.index===state.index&&name&&state.winners[m.index]===undefined?'can-pick':''}" data-lane="${l}" title="${esc(name??m.labels[l]??'빈 레인')}"><i>${l+1}레인</i><span>${name?esc(short(name)):m.sources[l]!==null?allSourceLabel(schedule,m.sources[l]):'—'}</span><b>${state.winners[m.index]===l?'✓':''}</b></div>`).join('')}</div></div>`).join('')}</div>`).join('')}</div>`;
-  const board=tree.querySelector('.tree-board'),maxRows=Math.max(1,...waves.map(w=>entries.filter(m=>m.wave===w).length)),available=Math.max(180,Math.min(innerHeight-tree.getBoundingClientRect().top-(desk?.isBracket()?28:100),tree.closest('.tree-scroll')?.clientHeight||Infinity)),rowHeight=Math.max(desk?.isBracket()?42:28,Math.min(waves.length>1?78:96,(available-42)/maxRows-10)),pitch=rowHeight+10,colWidth=(tree.clientWidth-(waves.length-1)*28)/waves.length,nameSize=Math.max(11,Math.min(waves.length>1?25:34,rowHeight*.36,(colWidth-52)/15));tree.style.setProperty('--tree-row-height',rowHeight+'px');tree.style.setProperty('--tree-name-size',nameSize+'px');tree.style.setProperty('--tree-lane-size',Math.max(9,Math.min(16,nameSize*.55))+'px');tree.style.setProperty('--tree-vs-size',Math.max(10,Math.min(18,nameSize*.65))+'px');board.style.height=((maxRows-.5)*pitch+rowHeight+42)+'px';board.style.flex='none';tree.style.height='auto';const positions={};
-  waves.forEach(w=>{const list=entries.filter(m=>m.wave===w);list.forEach((m,i)=>{const sourceYs=m.sources.filter(x=>x!==null).map(x=>positions[x]).filter(Number.isFinite);const y=sourceYs.length?sourceYs.reduce((a,b)=>a+b,0)/sourceYs.length:(i+.5)*pitch;positions[m.index]=y;const node=$('#tree-node-'+m.index);node.style.top=(y+36)+'px';});});
+  const board=tree.querySelector('.tree-board');
+  const maxRows=Math.max(1,...waves.map(w=>entries.filter(m=>m.wave===w).length));
+  const fitting=desk?.isBracket();
+  const space=innerHeight-tree.getBoundingClientRect().top-window.scrollY-28;
+  const available=fitting?Math.max(180,space):Math.max(180,Math.min(innerHeight-tree.getBoundingClientRect().top-100,tree.closest('.tree-scroll')?.clientHeight||Infinity));
+  const rowSpace=(available-42)/maxRows-10;
+  const rowHeight=fitting?Math.max(44,rowSpace):Math.max(28,Math.min(waves.length>1?78:96,rowSpace));
+  const pitch=rowHeight+10;
+  const colWidth=(tree.clientWidth-(waves.length-1)*28)/waves.length;
+  const nameSize=fitting?Math.max(14,Math.min(52,rowHeight*.54,(colWidth-50)/12)):Math.max(11,Math.min(waves.length>1?25:34,rowHeight*.36,(colWidth-52)/15));
+  tree.style.setProperty('--tree-row-height',rowHeight+'px');
+  tree.style.setProperty('--tree-name-size',nameSize+'px');
+  tree.style.setProperty('--tree-lane-size',Math.max(9,Math.min(16,nameSize*.55))+'px');
+  tree.style.setProperty('--tree-vs-size',Math.max(10,Math.min(18,nameSize*.65))+'px');
+  board.style.height=(fitting?maxRows*pitch+42:(maxRows-.5)*pitch+rowHeight+42)+'px';
+  board.style.flex='none';
+  tree.style.height='auto';
+  const positions={};
+  waves.forEach(w=>{const list=entries.filter(m=>m.wave===w);list.forEach((m,i)=>{const sourceYs=m.sources.filter(x=>x!==null).map(x=>positions[x]).filter(Number.isFinite);const y=sourceYs.length?sourceYs.reduce((a,b)=>a+b,0)/sourceYs.length:(i+.5)*pitch;positions[m.index]=y;const node=$('#tree-node-'+m.index);node.style.top=(y+36-(fitting?rowHeight/2:0))+'px';});});
   requestAnimationFrame(()=>{const svg=tree.querySelector('svg');if(!svg?.isConnected)return;const base=board.getBoundingClientRect();let paths='';for(const m of entries){const target=$('#tree-node-'+m.index);if(!target)continue;const t=target.getBoundingClientRect();m.sources.forEach((source,lane)=>{if(source===null)return;const sourceNode=$('#tree-node-'+source);if(!sourceNode)return;const from=sourceNode.getBoundingClientRect(),x=from.right-base.left,y=from.top+from.height/2-base.top,tx=t.left-base.left,ty=t.top+t.height/2-base.top;paths+=`<path d="M ${x} ${y} H ${(x+tx)/2} V ${ty} H ${tx}" class="${state.winners[source]!==undefined?'connected':''}"/>`;});}svg.innerHTML=paths;});
  }
  function scenePhase(){const m=M.getSchedule(state)[state.index];return !M.isRoundStarted(state)?'intermission':state.winners[state.index]!==undefined?(M.champion(state)?'champion':'result'):(state.savedPhase==='racing'||state.savedPhase!=='ready'&&(state.openedRounds??[]).includes(m.round))?'racing':'ready';}
@@ -192,6 +209,26 @@
   if(format&&activeEvent&&!testMode){try{activeEvent={...activeEvent,plan:structuredClone(restored.plan)};TournamentStore.save(activeEvent);}catch(error){notify(error.message);return;}}
   stop();state=restored;selectedLane=null;queuedMatch=null;phase=M.isRoundStarted(state)?'ready':'intermission';desk?.open('home');render();persist('state');notify(round+'라운드 대진을 복구했습니다.');
  }
+ function cancelCurrentForBack(){
+  if(audience||state.ended)return false;
+  const cancelled=structuredClone(state),index=cancelled.index;
+  if(cancelled.winners[index]!==undefined&&M.historyOf(cancelled).at(-1)!==index){
+   notify('다른 경기 결과가 뒤에 있어 먼저 직전 결과부터 되돌려야 합니다.');
+   return false;
+  }
+  if(cancelled.winners[index]!==undefined&&!M.undo(cancelled))return false;
+  if(!M.valid(cancelled)){notify('경기 기록을 확인해주세요. 취소를 적용하지 않았습니다.');return false;}
+  stop();
+  state=cancelled;
+  queuedMatch=null;
+  selectedLane=null;
+  $('#ops-clear')?.click();
+  phase=M.isRoundStarted(state)?'ready':'intermission';
+  desk.race();
+  render();
+  persist('state');
+  return true;
+ }
  function renderDesk(){
   if(!desk)return;
   const schedule=M.getSchedule(state),current=schedule[state.index],round=current.round,alias=name=>state.aliases?.[name]??name;
@@ -204,7 +241,7 @@
    const qualified=matches.filter(m=>m.wave===matches.at(-1)?.wave&&done(m)).map(m=>m.lanes[state.winners[m.index]]).filter(Boolean).map(alias);
    return{round:number,label:final?'결승':number+'R',state:number===round?'live':finished?'done':final?'final':'pending',detail:number===round?(waiting?'시작 대기':current.heat+'조'):finished?(qualified.length===1?qualified[0]:'완료'):final&&!M.isAdvanced(state)?'진출 '+Math.min(3,round-1)+'/3':'대기'};
   });
-  desk.render({round,rounds,match:isFinal?'최종 결승':round+'라운드 · '+(current.wave>1?(current.wave===Math.max(...schedule.filter(m=>m.round===round).map(m=>m.wave))?'결승':'진출전')+' · ':'')+current.heat+'조',phase,busy,waiting,ended:!!state.ended,complete,points,nextHeat:resolved.find(m=>m.index>state.index&&!done(m)&&M.ready(m)),
+  desk.render({round,rounds,match:isFinal?'최종 결승':round+'라운드 · '+(current.wave>1?(current.wave===Math.max(...schedule.filter(m=>m.round===round).map(m=>m.wave))?'결승':'진출전')+' · ':'')+current.heat+'조',phase,busy,waiting,ended:!!state.ended,complete,points,currentGroup:current.heat+'조',nextHeat:resolved.find(m=>m.index>state.index&&!done(m)&&M.ready(m)),
    previous:lastMatch&&last!==state.index?{match:lastMatch.round+'라운드 · '+lastMatch.heat+'조',lanes:lastMatch.lanes.map((name,index)=>{
     const place=state.rankings?.[last]?.indexOf(index)??-1,winner=state.winners[last]===index;
     return {index,name:name?alias(name):null,selected:winner,note:lastMatch.type==='points'?(place>=0?(place+1)+'위 · '+(state.pointValues??[3,2,1])[place]+'점':name?'이탈 · 0점':''):winner?'승자':''};
@@ -219,7 +256,7 @@
     {action:'roster',label:'참가자 관리'},{action:'force',label:'강제종료'}]});
  }
  if(window.ArcadeRaceDesk?.enabled){
-  desk=ArcadeRaceDesk.create({audience,actions:{layout:()=>requestAnimationFrame(renderTree),selectHeat:index=>{if(index!==state.index)startMatch(index,false);},clearPicks:()=>{$('#ops-clear')?.click();renderDesk();},pick:deskPick,confirm:deskConfirm,start:()=>{if(phase==='racing')renderDesk();else if(!M.isRoundStarted(state))$('#start-round').click();else if(state.winners[state.index]!==undefined)advance();else startMatch(state.index);},advance,skip:finishIntro,
+  desk=ArcadeRaceDesk.create({audience,actions:{layout:()=>requestAnimationFrame(renderTree),cancelCurrent:cancelCurrentForBack,selectHeat:index=>{if(index!==state.index)startMatch(index,false);},clearPicks:()=>{$('#ops-clear')?.click();renderDesk();},pick:deskPick,confirm:deskConfirm,start:()=>{if(phase==='racing')renderDesk();else if(!M.isRoundStarted(state))$('#start-round').click();else if(state.winners[state.index]!==undefined)advance();else startMatch(state.index);},advance,skip:finishIntro,
    cancel:()=>desk.open('bracket'),defer:()=>$('#ops-defer')?.click(),roster:()=>{const panel=document.querySelector('[data-ops-panel=roster]');if(panel)panel.hidden=false;},undo:()=>{const count=M.historyOf(state).length;$('#ops-undo')?.click();if(M.historyOf(state).length<count)desk.open('race');},force:()=>document.querySelector('[data-ops-tab=end]')?.click(),fullscreen:()=>$('#fullscreen').click(),audience:()=>$('#audience').click(),
    audio:()=>$('#audience-audio').click(),restartTimer:()=>$('#restart-break').click(),setting:(name,value)=>{if(name==='minutes'){const input=$('#break-minutes');input.value=String(value);input.dispatchEvent(new Event('change'));}else changeMusic(name==='volume'?{volume:value/100}:{enabled:value});renderDesk();},restart:()=>deskRestore(false),restartAll:()=>deskRestore(true),format:()=>deskRestore(false,M.getSchedule(state)[state.index].type==='points'?'knockout':'points')}});
  }
