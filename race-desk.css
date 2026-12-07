@@ -299,7 +299,16 @@
 .desk-bracket h1, .desk-recover h1, .desk-settings h1 { font-size: clamp(28px, 3.4vw, 52px); }
 .desk-round-tabs, .desk-recover-actions { margin-top: 16px; }
 .desk-round-tabs button[aria-pressed=true] { background: var(--desk-cyan); color: #061d1a; }
-.desk-enabled[data-desk-screen=bracket] :is(.tree-scroll,.team-tree-scroll) { min-height: calc(100dvh - 225px); }
+[data-desk-screen=bracket] .desk-content,
+.desk-enabled[data-desk-screen=bracket] :is(.tree-scroll,.team-tree-scroll) {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+[data-desk-screen=bracket] .desk-content {
+  width: calc(100% - 2 * var(--desk-gutter));
+  padding-inline: 0;
+}
 .desk-enabled[data-desk-screen=bracket] :is(.tree-board,.team-tree-board) { min-width: min(100%, 660px); }
 .desk-enabled[data-desk-screen=bracket] .tree-node { background: #17161f; border-color: var(--desk-line); }
 .desk-enabled[data-desk-screen=bracket] .tree-column-label { color: var(--desk-cyan); }
@@ -434,7 +443,7 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   background: linear-gradient(90deg,#09090e 8%,#09090edc 53%,transparent),
               linear-gradient(0deg,#09090e 6%,transparent 73%),
               url("assets/graffiti.png") right 39% / clamp(540px,56vw,1080px) auto no-repeat;
-  opacity: .34;
+  opacity: .24;
   pointer-events: none;
 }
 [data-desk-screen=bracket] .race-desk { background: transparent; }
@@ -498,4 +507,9 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   min-height: 31px;
   padding: .25em .75em;
   font-size: .8rem;
+}
+
+.desk-enabled[data-desk-screen=bracket] .desk-compact-bracket:not(.points-card-view) {
+  max-width: 780px;
+  margin-inline: auto;
 }

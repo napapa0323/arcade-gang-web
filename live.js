@@ -98,10 +98,10 @@
   const space=innerHeight-tree.getBoundingClientRect().top-window.scrollY-28;
   const available=fitting?Math.max(180,space):Math.max(180,Math.min(innerHeight-tree.getBoundingClientRect().top-100,tree.closest('.tree-scroll')?.clientHeight||Infinity));
   const rowSpace=(available-42)/maxRows-10;
-  const rowHeight=fitting?Math.max(44,rowSpace):Math.max(28,Math.min(waves.length>1?78:96,rowSpace));
+  const rowHeight=fitting?Math.max(48,Math.min(92,rowSpace)):Math.max(28,Math.min(waves.length>1?78:96,rowSpace));
   const pitch=rowHeight+10;
   const colWidth=(tree.clientWidth-(waves.length-1)*28)/waves.length;
-  const nameSize=fitting?Math.max(14,Math.min(52,rowHeight*.54,(colWidth-50)/12)):Math.max(11,Math.min(waves.length>1?25:34,rowHeight*.36,(colWidth-52)/15));
+  const nameSize=fitting?Math.max(14,Math.min(38,rowHeight*.52,(colWidth-50)/12)):Math.max(11,Math.min(waves.length>1?25:34,rowHeight*.36,(colWidth-52)/15));
   tree.style.setProperty('--tree-row-height',rowHeight+'px');
   tree.style.setProperty('--tree-name-size',nameSize+'px');
   tree.style.setProperty('--tree-lane-size',Math.max(9,Math.min(16,nameSize*.55))+'px');
