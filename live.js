@@ -103,7 +103,7 @@
   const opening=desk?.isBracket()&&(oldRound!==String(round)||tree.dataset.open!=='true');
   tree.dataset.displayRound=String(round);
   tree.dataset.open=desk?.isBracket()?'true':'false';
-  tree.innerHTML=`<div class="tree-board"><svg class="tree-lines" aria-hidden="true"></svg>${waves.map(w=>`<div class="tree-column"><div class="tree-column-label">${M.isFinal(state,entries[0])?'최종 결승':w===1?'조별 경기':w===roundWaves.at(-1)?'결승':w===roundWaves.at(-2)?'준결승':'준준결승'}</div>${entries.filter(m=>m.wave===w).map(m=>`<div class="tree-node ${m.index===state.index?'now':''} ${state.winners[m.index]!==undefined?'done':''}" id="tree-node-${m.index}" data-index="${m.index}" role="button" tabindex="${!audience&&M.ready(m)&&state.winners[m.index]===undefined?'0':'-1'}" aria-label="${m.wave}차 ${m.heat}조 ${M.ready(m)?'선수 소개':'출전자 대기'}" aria-disabled="${audience||!M.ready(m)||state.winners[m.index]!==undefined}"><div class="tree-node-head"><b>${M.isFinal(state,m)?'결승':m.heat+'조'}</b><span>${m.index===state.index?'현재':state.winners[m.index]!==undefined?'완료':''}</span></div><div class="tree-matchup">${m.lanes.map((name,l)=>`<div class="tree-player ${state.winners[m.index]===l?'advances':''} ${!audience&&phase==='racing'&&m.index===state.index&&name&&state.winners[m.index]===undefined?'can-pick':''}" data-lane="${l}" title="${esc(name??m.labels[l]??'빈 레인')}"><i>${l+1}레인</i><span class="${!name&&m.sources[l]!==null?'tree-source':''}">${name?esc(short(name)):m.sources[l]!==null?allSourceLabel(schedule,m.sources[l]):'—'}</span><b>${state.winners[m.index]===l?'✓':''}</b></div>`).join('')}</div></div>`).join('')}</div>`).join('')}</div>`;
+  tree.innerHTML=`<div class="tree-board"><svg class="tree-lines" aria-hidden="true"></svg>${waves.map(w=>`<div class="tree-column"><div class="tree-column-label">${M.isFinal(state,entries[0])?'최종 결승':w===1?'조별 경기':w===roundWaves.at(-1)?'결승':w===roundWaves.at(-2)?'준결승':'준준결승'}</div>${entries.filter(m=>m.wave===w).map(m=>`<div class="tree-node ${m.index===state.index?'now':''} ${state.winners[m.index]!==undefined?'done':''}" id="tree-node-${m.index}" data-index="${m.index}" role="button" tabindex="${!audience&&M.ready(m)?'0':'-1'}" aria-label="${m.wave}차 ${m.heat}조 ${M.ready(m)?'선수 소개':'출전자 대기'}" aria-disabled="${audience||!M.ready(m)}"><div class="tree-node-head"><b>${M.isFinal(state,m)?'결승':m.heat+'조'}</b><span>${m.index===state.index?'현재':state.winners[m.index]!==undefined?'완료':''}</span></div><div class="tree-matchup">${m.lanes.map((name,l)=>`<div class="tree-player ${state.winners[m.index]===l?'advances':''} ${!audience&&phase==='racing'&&m.index===state.index&&name&&state.winners[m.index]===undefined?'can-pick':''}" data-lane="${l}" title="${esc(name??m.labels[l]??'빈 레인')}"><i>${l+1}레인</i><span class="${!name&&m.sources[l]!==null?'tree-source':''}">${name?esc(short(name)):m.sources[l]!==null?allSourceLabel(schedule,m.sources[l]):'—'}</span><b>${state.winners[m.index]===l?'✓':''}</b></div>`).join('')}</div></div>`).join('')}</div>`).join('')}</div>`;
   const board=tree.querySelector('.tree-board');
   const maxRows=Math.max(1,...waves.map(w=>entries.filter(m=>m.wave===w).length));
   const fitting=desk?.isBracket();
@@ -208,7 +208,7 @@
  function startMatch(index,present=true){if(state.ended)return;if(audience||['round-intro','intro'].includes(phase))return;if(!M.isRoundStarted(state)){notify('라운드 휴식 중입니다. 라운드 시작을 눌러주세요.');return;}const m=M.getSchedule(state)[index];if(state.winners[index]!==undefined){notify('완료된 경기는 되돌리기로 되돌릴 수 있습니다.');return;}if(!M.isRoundStarted(state,m?.round)){notify('이 라운드는 시작 전입니다.');return;}if(!M.ready(m)){notify('앞선 경기의 승자가 결정된 조만 시작할 수 있습니다.');return;}if(!present&&index===state.index&&phase==='racing'){desk?.open('race');return;}if(phase==='winner'){queuedMatch=index;notify(`${m.wave}차 ${m.heat}조를 다음 경기로 예약했습니다.`);return;}stop();queuedMatch=null;if(!M.select(state,index))return;desk?.race();selectedLane=null;phase='ready';render();if(present)beginPresentation();else persist('state');}
  function advance(){if(state.ended||audience||busy||state.winners[state.index]===undefined)return;const next=queuedMatch??M.nextIndex(state);queuedMatch=null;if(next===null){render();persist();return;}if(!M.isRoundStarted(state,M.getSchedule(state)[next].round)){stop();state.index=next;phase='intermission';render();persist('intermission');return;}startMatch(next);}
  // One delegated handler survives tree redraws and keeps audience input read-only.
- function treeAction(e){if(audience||['round-intro','intro'].includes(phase))return;const card=e.target.closest('[data-index]');if(!card)return;if(document.body.classList.contains('desk-editing')){e.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));return;}const index=Number(card.dataset.index),lane=e.target.closest('[data-lane]');if(!desk?.isBracket()&&index===state.index&&phase==='racing'&&lane){confirmWinner(Number(lane.dataset.lane));return;}startMatch(index,!desk?.isBracket());}
+ function treeAction(e){if(audience||['round-intro','intro'].includes(phase))return;const card=e.target.closest('[data-index]');if(!card)return;if(document.body.classList.contains('desk-editing')){e.target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));return;}const index=Number(card.dataset.index),lane=e.target.closest('[data-lane]');if(desk?.isBracket()&&state.winners[index]!==undefined){correctPastMatch(index);return;}if(!desk?.isBracket()&&index===state.index&&phase==='racing'&&lane){confirmWinner(Number(lane.dataset.lane));return;}startMatch(index,!desk?.isBracket());}
  $('#tournament-tree').onclick=treeAction;$('#tournament-tree').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();treeAction(e);}};$('#lineup').onclick=e=>{const racer=e.target.closest('[data-current-lane]');if(racer)confirmWinner(Number(racer.dataset.currentLane));};$('#lineup').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const racer=e.target.closest('[data-current-lane]');if(racer)confirmWinner(Number(racer.dataset.currentLane));}};$('#showdown-lineup').onclick=$('#lineup').onclick;$('#showdown-lineup').onkeydown=$('#lineup').onkeydown;$('#auto-advance').onchange=e=>{autoAdvance=e.target.checked;if(autoAdvance&&phase==='result')advance();};
  $('#confirm-winner').onclick=()=>{if(selectedLane!==null)confirmWinner(selectedLane);};$('#undo-main').onclick=()=>$('#undo').onclick();$('#skip-intro').onclick=()=>{finishIntro();};$('#intro').onclick=introduce;$('#next').onclick=advance;$('#undo').onclick=()=>{if(state.ended||audience||!M.undo(state))return;queuedMatch=null;stop();selectedLane=null;phase='ready';render();persist();notify('직전 결과를 취소했습니다.');};$('#reset').onclick=()=>{if(state.ended||audience||busy||!confirm('샘플 경기 결과 전체를 초기화할까요?'))return;stop();state=M.initial(activeEvent);queuedMatch=null;selectedLane=null;phase='ready';render();persist();};$('#hide-controls').onclick=()=>{document.body.classList.add('clean');requestAnimationFrame(renderTree);};$('#restore').onclick=()=>{document.body.classList.remove('clean');requestAnimationFrame(renderTree);};$('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{notify('브라우저의 전체 화면 기능을 이용해주세요.');}};$('#audience').onclick=()=>{const url=new URL(location.href);url.searchParams.set('display','1');audienceWindow=window.open(url.href,'arcade-gang-audience');liveMusic?.stop();liveMusic?.packet();renderMusicControls();if(!audienceWindow)notify('팝업을 허용한 뒤 다시 눌러주세요.');};
  document.addEventListener('keydown',e=>{if(desk&&(document.body.dataset.deskScreen!=='race'||desk.isReviewing())||['round-intro','intro'].includes(phase))return;if(desk&&['1','2','3','n','N'].includes(e.key)){if(desk.isBracket()||document.activeElement?.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;e.preventDefault();if(e.key.toLowerCase()==='n'){if(phase==='racing')deskConfirm();else advance();}else deskPick(Number(e.key)-1);return;}if(e.defaultPrevented||audience||e.ctrlKey||e.altKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(e.code==='Space'){if(['BUTTON','A'].includes(document.activeElement?.tagName))return;e.preventDefault();introduce();}else if(['1','2','3'].includes(e.key)){e.preventDefault();selectWinner(Number(e.key)-1);}else if(e.key.toLowerCase()==='n')advance();else if(e.key.toLowerCase()==='h'){document.body.classList.toggle('clean');requestAnimationFrame(renderTree);}});
@@ -260,25 +260,22 @@
   if(format&&activeEvent&&!testMode){try{activeEvent={...activeEvent,plan:structuredClone(restored.plan)};TournamentStore.save(activeEvent);}catch(error){notify(error.message);return;}}
   stop();state=restored;selectedLane=null;queuedMatch=null;phase=M.isRoundStarted(state)?'ready':'intermission';desk?.open('home');render();persist('state');notify(round+'라운드 대진을 복구했습니다.');
  }
+ function restoreThroughMatch(index){
+  const restored=structuredClone(state),history=M.historyOf(restored),position=history.indexOf(index);
+  if(position<0)return false;
+  const affected=history.length-position,match=M.getSchedule(restored)[index];
+  if(!confirm(`${match.round}라운드 ${match.heat}조 결과를 취소하고 다시 진행할까요?${affected>1?' 이 경기 이후 확정된 '+(affected-1)+'경기 결과도 함께 취소됩니다.':''}`))return false;
+  while(M.historyOf(restored).length>position)if(!M.undo(restored))return false;
+  if(!M.valid(restored)){notify('경기 기록을 확인해주세요. 취소를 적용하지 않았습니다.');return false;}
+  stop();state=restored;queuedMatch=null;selectedLane=null;$('#ops-clear')?.click();
+  phase=M.isRoundStarted(state)?'ready':'intermission';desk.race();render();persist('state');return true;
+ }
+ function correctPastMatch(index){if(audience||busy||state.ended)return;restoreThroughMatch(index);}
  function cancelCurrentForBack(){
-  if(audience||state.ended)return false;
-  const cancelled=structuredClone(state),index=cancelled.index;
-  if(cancelled.winners[index]!==undefined&&M.historyOf(cancelled).at(-1)!==index){
-   notify('다른 경기 결과가 뒤에 있어 먼저 직전 결과부터 되돌려야 합니다.');
-   return false;
-  }
-  if(cancelled.winners[index]!==undefined&&!M.undo(cancelled))return false;
-  if(!M.valid(cancelled)){notify('경기 기록을 확인해주세요. 취소를 적용하지 않았습니다.');return false;}
-  stop();
-  state=cancelled;
-  queuedMatch=null;
-  selectedLane=null;
-  $('#ops-clear')?.click();
-  phase=M.isRoundStarted(state)?'ready':'intermission';
-  desk.race();
-  render();
-  persist('state');
-  return true;
+  if(audience||busy||state.ended)return false;
+  const history=M.historyOf(state),index=history.at(-1);
+  if(index===undefined){notify('되돌릴 경기 결과가 없습니다.');return false;}
+  return restoreThroughMatch(index);
  }
  function renderDesk(){
   if(!desk)return;

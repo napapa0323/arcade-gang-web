@@ -19,7 +19,7 @@
      <div class="desk-race-controls"></div>
     </section>
     <section class="desk-rest"><h1></h1><output aria-label="남은 휴식 시간"></output><button class="desk-primary" data-desk="start">라운드 시작</button></section>
-    <section class="desk-recover"><h1>경기 수정·복구</h1><p></p><div class="desk-recover-actions"></div><details class="desk-advanced"><summary>복구 및 종료</summary><div class="desk-advanced-actions"></div></details></section>
+    <section class="desk-recover"><h1>경기 수정·복구</h1><p></p><div class="desk-recover-actions"></div><div class="desk-advanced-actions"></div></section>
     <section class="desk-settings"><h1>경기 설정</h1><div class="desk-settings-fields"><label>라운드 사이 휴식 <input name="minutes" type="number" min="0" max="120" step="1"> 분</label><label>음량 <input name="volume" type="range" min="0" max="100"></label><label><input name="music" type="checkbox"> 경기 음악</label><button data-desk="restartTimer">현재 휴식 타이머 다시 시작</button><button data-desk="audience">관중 화면 열기 ↗</button><button data-capture>캡처</button><a class="desk-return" href="scene-preview.html" target="_blank" rel="noopener">연출 미리보기 ↗</a></div></section>
    </section>`;
   document.body.prepend(root);document.body.classList.add('desk-enabled');
@@ -47,7 +47,7 @@
    document.body.classList.toggle('desk-final',!!data.final);
    node('.desk-progress').innerHTML=rounds.map(item=>`<li class="${item.state}"${item.state==='live'?' aria-current="step"':''}><b>${esc(item.label)}</b><span>${esc(item.detail)}</span></li>`).join('');
    node('.desk-bracket h1').textContent=data.bracketTitle??'대진표';
-   node('.desk-bracket-current').textContent=match;
+   node('.desk-bracket-current').textContent=match+' · 완료된 조를 선택하면 결과를 수정할 수 있습니다.';
    node('.desk-round-tabs').innerHTML=rounds.map(item=>`<button type="button" data-round="${item.round}" aria-pressed="${item.round===(bracketRound??round)}">${esc(item.label)}</button>`).join('');
    reviewing=reviewing&&!!data.previous&&!busy;
    const reviewed=reviewing?data.previous:null;
@@ -102,7 +102,7 @@
     '<a class="desk-return" href="'+esc(data.manageUrl??'index.html')+'">대회 관리</a>';
    const header=audience?button('fullscreen','전체 화면')+button('audio','소리 켜기'):
     screen==='bracket'?button('closeBracket','닫기 ×'):
-    screen==='race'||screen==='rest'?(busy?'':(data.final?'':button('bracket','대진표'))+operatorTools+button('fullscreen','전체 화면')):
+    screen==='race'||screen==='rest'?(busy?'':button('bracket','대진표')+operatorTools+button('fullscreen','전체 화면')):
     button('home','현재 경기로');
    const headerActions=node('.desk-header-actions');
    if(headerActions.dataset.markup!==header){
@@ -148,30 +148,22 @@
     node('[data-desk=bracket]')?.focus();
    }
   });
-  // Keep browser Back inside the active operator tab after its first interaction.
+  // Keep one same-page history entry available for each Back action.
   const operatorHistoryKey='arcadeOperator';
-  function armBack(){
-   if(audience||history.state?.[operatorHistoryKey])return;
-   history.pushState({...history.state,[operatorHistoryKey]:true},'',location.href);
-  }
   if(!audience){
-   root.addEventListener('click',armBack,true);
-   window.addEventListener('popstate',event=>{
-    if(event.state?.[operatorHistoryKey])return;
+   history.replaceState({...history.state,[operatorHistoryKey]:false},'',location.href);
+   const armBack=()=>history.pushState({...history.state,[operatorHistoryKey]:true},'',location.href);
+   armBack();
+   window.addEventListener('popstate',()=>{
     armBack();
     if(secondaryViews.includes(view)){open(view==='bracket'?previousView:'race');return;}
     if(reviewing){reviewing=false;if(snapshot)render(snapshot);return;}
-    if(!snapshot||snapshot.ended||snapshot.champion)return;
-    const previousRound=snapshot.round-1;
-    const destination=previousRound>0?'이전 라운드로 돌아갈까요?':'출전 준비로 돌아갈까요?';
-    if(!confirm((snapshot.currentGroup??snapshot.match)+' 경기 내용을 취소하고 '+destination))return;
-    if(!actions.cancelCurrent?.())return;
-    if(previousRound>0){
-     open('bracket');
-     bracketRound=previousRound;
-     render(snapshot);
-     actions.layout?.();
+    if(!snapshot||snapshot.busy)return;
+    if(!snapshot.history||snapshot.ended){
+     if(confirm('홈 화면으로 이동할까요?'))location.assign('index.html');
+     return;
     }
+    actions.cancelCurrent?.();
    });
   }
   node('.desk-settings').addEventListener('change',event=>{const input=event.target;if(input.matches('input')&&input.validity.valid)actions.setting?.(input.name,input.type==='checkbox'?input.checked:Number(input.value));});
