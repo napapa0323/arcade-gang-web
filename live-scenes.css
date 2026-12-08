@@ -36,3 +36,29 @@
 .preview-music-toolbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;max-width:calc(100% - 24px);width:max-content;padding:10px 14px;background:#101820;border:1px solid #00e5ca;color:#eaf5f6}.preview-music-toolbar button{min-height:40px;padding:10px 15px;font-size:12px;border-radius:0;white-space:nowrap}.preview-music-toolbar .preview-replay{background:#00e5ca;color:#002a25;font-weight:700}.preview-music-toolbar input[type=range]{width:110px;accent-color:#00e5ca}.preview-music-toolbar label{display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}.preview-music-toolbar input[type=checkbox]{accent-color:#00e5ca}.design-preview .broadcast>header{padding-top:82px;height:auto;min-height:140px}.preview-music-toolbar button:focus-visible,.preview-music-toolbar input:focus-visible{outline:2px solid #c14cf2;outline-offset:3px}@media(max-width:720px){.preview-music-toolbar{top:8px;gap:8px;padding:8px;max-width:calc(100% - 16px)}.preview-music-toolbar button{font-size:11px;padding:9px 12px}.preview-music-toolbar input[type=range]{width:85px}.design-preview .broadcast>header{padding-top:112px;min-height:165px}}
 
 .tree-board{min-height:0!important}.tree-scroll{min-height:0!important}.tree-node{min-height:96px!important}.tree-node .tree-player{min-height:94px!important}.tree-node .tree-player>i{font-size:16px!important}.tree-node .tree-player>span{font-size:clamp(22px,2.4vw,36px)!important}.tree-node .tree-player:not(:last-child):after{font-size:19px!important}.tree-node .tree-node-head b{font-size:20px!important}.current-match .current-lane{font-size:18px}.current-match .current-vs{font-size:26px}.current-match strong{font-size:clamp(32px,3.5vw,56px)}
+
+/* Round openings and knockout stages have their own broadcast identities. */
+.round-opening {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 80% 65%, #21102e 0%, #090a10 48%, #07080d 100%);
+}
+.round-opening .opening-art { display: none; }
+.round-opening .opening-bars { inset: 0; transform: none; opacity: .35; }
+.round-opening .opening-bars i { position: absolute; width: 40%; height: 1px; margin: 0; background: linear-gradient(90deg, transparent, #7c2fba, transparent); }
+.round-opening .opening-bars i:nth-child(1) { top: 18%; right: -5%; }
+.round-opening .opening-bars i:nth-child(2) { top: 74%; left: 0; }
+.round-opening .opening-bars i:nth-child(3) { top: 85%; right: 4%; background: linear-gradient(90deg, transparent, #00dfd0, transparent); }
+.round-opening .opening-content { position: absolute; inset: 11% auto auto 8%; width: 58%; padding: 0; text-align: left; }
+.round-opening .opening-content > img { width: clamp(190px, 22vw, 340px); max-height: 100px; margin: 0 0 clamp(60px, 15vh, 170px); object-position: left; }
+.round-opening .opening-content > span { color: #a8b4c8; font-size: clamp(11px, 1vw, 16px); letter-spacing: .22em; }
+.round-opening .opening-content > h2 { position: relative; width: fit-content; margin: 18px 0 20px; padding: 0 8vw 22px 0; border-bottom: 5px solid #00e5d1; font-size: clamp(64px, 8.3vw, 150px); line-height: 1; letter-spacing: -.06em; text-shadow: none; white-space: nowrap; }
+.round-opening .opening-content > strong { font-size: clamp(20px, 2.2vw, 34px); letter-spacing: .04em; }
+.round-opening .opening-content > p { margin-top: 22px; color: #8793a8; }
+.round-opening .opening-counter { right: -1%; bottom: -12%; color: transparent; -webkit-text-stroke: 2px #a83df2; opacity: .42; font: italic 900 clamp(280px, 51vw, 830px)/.9 Arial, sans-serif; letter-spacing: -.09em; }
+.round-opening.opening-stage { background: radial-gradient(ellipse at 68% 50%, #171029, #07080d 68%); }
+.round-opening.opening-stage .opening-content { inset: 10% 7% auto; width: 86%; }
+.round-opening.opening-stage .opening-content > img { margin-bottom: clamp(50px, 11vh, 130px); }
+.round-opening.opening-stage .opening-content > span { position: relative; z-index: 3; color: #c4cbd7; }
+.round-opening.opening-stage .opening-content > h2 { box-sizing: border-box; width: min(900px, 80vw); margin: 24px auto 18px; padding: clamp(35px, 5vh, 65px) 10%; border: 0; border-left: 14px solid #a73bf4; background: linear-gradient(110deg, #35204e, #121321 28%, #0c121a 100%); box-shadow: 0 4px #00e5d1, 0 0 50px #7823ae55, inset 0 1px #bd76ff; font-size: clamp(75px, 10vw, 160px); text-align: center; letter-spacing: -.055em; }
+.round-opening.opening-stage .opening-content > strong, .round-opening.opening-stage .opening-content > p { text-align: center; }
+.round-opening.opening-stage .opening-counter { right: 5%; bottom: 8%; font-size: clamp(160px, 26vw, 400px); opacity: .12; }
