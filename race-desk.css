@@ -515,3 +515,10 @@ body.desk-enabled[data-desk-screen=bracket]::before {
 }
 
 .desk-enabled[data-desk-screen=bracket] #tournament-tree:not(.points-card-view) { min-width: 100%; }
+
+/* Keep undecided sources readable without competing with racer names. */
+.desk-enabled .tree-node .tree-player > span.tree-source {
+  font-size: clamp(11px, calc(var(--tree-name-size, 22px) * .67), 23px) !important;
+  color: #aeb6c7;
+  font-weight: 600;
+}
