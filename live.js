@@ -72,6 +72,12 @@
  $('#restart-break').onclick=()=>{if(audience||M.isRoundStarted(state))return;const round=M.getSchedule(state)[state.index].round;if(round===1)return;state.restBreaks??={};state.restBreaks[round]={endsAt:Date.now()+breakMinutes*60000,durationMs:breakMinutes*60000};persist('rest');render();};
  let restTicker=setInterval(()=>{const m=M.getSchedule(state)[state.index];updateRestTimer(!M.isRoundStarted(state),m.round);},250);window.addEventListener('pagehide',()=>clearInterval(restTicker));
  function allSourceLabel(schedule,index){return schedule[index].heat+'조 승자';}
+ function stageName(schedule,match){
+  if(match.type==='points'||match.wave===1)return '';
+  const waves=[...new Set(schedule.filter(m=>m.round===match.round&&!m.cancelled).map(m=>m.wave))];
+  const remaining=waves.length-1-waves.indexOf(match.wave);
+  return remaining===0?'결승':remaining===1?'준결승':remaining===2?'준준결승':match.wave+'차 경기';
+ }
  function renderTree(){
   const schedule=M.getSchedule(state),current=schedule[state.index],round=desk?.bracketRound()??current.round;
   const roundEntries=schedule.filter(m=>!m.cancelled&&m.round===round);
@@ -283,7 +289,7 @@
    const qualified=matches.filter(m=>m.wave===matches.at(-1)?.wave&&done(m)).map(m=>m.lanes[state.winners[m.index]]).filter(Boolean).map(alias);
    return{round:number,label:final?'결승':number+'R',state:number===round?'live':finished?'done':final?'final':'pending',detail:number===round?(waiting?'시작 대기':current.heat+'조'):finished?(qualified.length===1?qualified[0]:'완료'):final&&!M.isAdvanced(state)?'진출 '+Math.min(3,round-1)+'/3':'대기'};
   });
-  desk.render({round,rounds,presentationsEnabled:state.presentationsEnabled,match:isFinal?'최종 결승':round+'라운드 · '+(current.wave>1?(current.wave===Math.max(...schedule.filter(m=>m.round===round).map(m=>m.wave))?'결승':'진출전')+' · ':'')+current.heat+'조',phase,busy,waiting,ended:!!state.ended,complete,points,currentGroup:current.heat+'조',nextHeat:resolved.find(m=>m.index>state.index&&!done(m)&&M.ready(m)),
+  desk.render({round,rounds,presentationsEnabled:state.presentationsEnabled,match:isFinal?'최종 결승':round+'라운드 · '+(stageName(schedule,current)?stageName(schedule,current)+' · ':'')+current.heat+'조',phase,busy,waiting,ended:!!state.ended,complete,points,currentGroup:current.heat+'조',nextHeat:resolved.find(m=>m.index>state.index&&!done(m)&&M.ready(m)),
    previous:lastMatch&&last!==state.index?{match:lastMatch.round+'라운드 · '+lastMatch.heat+'조',lanes:lastMatch.lanes.map((name,index)=>{
     const place=state.rankings?.[last]?.indexOf(index)??-1,winner=state.winners[last]===index;
     return {index,name:name?alias(name):null,selected:winner,note:lastMatch.type==='points'?(place>=0?(place+1)+'위 · '+(state.pointValues??[3,2,1])[place]+'점':name?'이탈 · 0점':''):winner?'승자':''};
