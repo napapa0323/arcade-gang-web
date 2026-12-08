@@ -8,3 +8,21 @@ console.log('PASS custom knockout, point accumulation, stage transitions, ties, 
 
 for(const state of [M.initial(event([{type:'knockout',advance:3},{type:'knockout',advance:1}])),(()=>{const e=event([{type:'knockout',advance:1}]);delete e.plan;e.rounds=S.buildRounds(e.players.map(p=>p.name),()=>.42);return M.initial(e);})()]){let all=M.getSchedule(state);const twos=all.map((m,index)=>({...m,index})).filter(m=>m.wave===1&&m.round===1&&m.lanes.filter(Boolean).length===2);assert(twos.length>=2);const a=twos[0],b=twos[1],remove=a.lanes.find(Boolean);M.withdraw(state,remove);all=M.getSchedule(state);const solo=all[a.index];M.editLane(state,a.index,solo.lanes.findIndex(Boolean),b.index,b.lanes.findIndex(n=>n===null));if(state.index===a.index)state.index=b.index;assert(M.valid(state));assert(M.getSchedule(state)[a.index].cancelled);assert.equal(M.getSchedule(state)[b.index].lanes.filter(Boolean).length,3);}
 console.log('PASS singleton movement into another group, empty group cancelled without shifting results');
+for(const state of [M.initial(event([{type:'knockout',advance:1}])),(()=>{const e=event([{type:'knockout',advance:1}]);delete e.plan;e.rounds=S.buildRounds(e.players.map(p=>p.name),()=>.42);return M.initial(e);})()]){
+ const first=M.getSchedule(state).find(m=>m.wave===1&&m.lanes.filter(Boolean).length===2);
+ for(const name of first.lanes.filter(Boolean))M.withdraw(state,name);
+ assert(M.getSchedule(state)[first.index].cancelled);
+ let transitioned=false;
+ for(let n=0;n<100;n++){
+  const current=M.getSchedule(state)[state.index];
+  if(!M.isRoundStarted(state))assert(M.startRound(state));
+  assert(M.win(state,current.lanes.findIndex(Boolean)));
+  const next=M.nextIndex(state);if(next===null)break;
+  const following=M.getSchedule(state)[next];
+  if(!M.isRoundStarted(state,following.round))break;
+  assert(M.select(state,next),'cancelled matches must not block a later wave');
+  if(following.wave>1){transitioned=true;break;}
+ }
+ assert(transitioned,'progressed from first wave to the next wave');
+}
+console.log('PASS cancelled groups do not block advancement to the next wave');
