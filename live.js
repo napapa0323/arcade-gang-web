@@ -76,7 +76,7 @@
   const schedule=M.getSchedule(state),current=schedule[state.index],round=desk?.bracketRound()??current.round;
   const roundEntries=schedule.filter(m=>!m.cancelled&&m.round===round);
   const roundWaves=[...new Set(roundEntries.map(m=>m.wave))];
-  const visibleWaves=desk?.isBracket()&&round===current.round?roundWaves.filter(w=>w>=current.wave).slice(0,2):roundWaves;
+  const visibleWaves=roundWaves;
   const entries=roundEntries.filter(m=>visibleWaves.includes(m.wave)&&(desk||state.overview||m.wave>=current.wave));
   const waves=[...new Set(entries.map(m=>m.wave))];
   const tree=$('#tournament-tree');tree.style.setProperty('--tree-cols',waves.length);
@@ -91,6 +91,12 @@
    ArcadePointsCards.render(tree,groups);tree.querySelector('.points-board').classList.toggle('pc-dense',groups.length>6);document.body.classList.toggle('points-many',groups.length>6);return;
   }
   document.body.classList.remove('points-many');
+  const scroll=tree.closest('.tree-scroll');
+  const oldScroll=scroll?.scrollLeft??0;
+  const oldRound=tree.dataset.displayRound;
+  const opening=desk?.isBracket()&&(oldRound!==String(round)||tree.dataset.open!=='true');
+  tree.dataset.displayRound=String(round);
+  tree.dataset.open=desk?.isBracket()?'true':'false';
   tree.innerHTML=`<div class="tree-board"><svg class="tree-lines" aria-hidden="true"></svg>${waves.map(w=>`<div class="tree-column"><div class="tree-column-label">${M.isFinal(state,entries[0])?'최종 결승':w===1?'조별 경기':w===roundWaves.at(-1)?'결승':w===roundWaves.at(-2)?'준결승':'준준결승'}</div>${entries.filter(m=>m.wave===w).map(m=>`<div class="tree-node ${m.index===state.index?'now':''} ${state.winners[m.index]!==undefined?'done':''}" id="tree-node-${m.index}" data-index="${m.index}" role="button" tabindex="${!audience&&M.ready(m)&&state.winners[m.index]===undefined?'0':'-1'}" aria-label="${m.wave}차 ${m.heat}조 ${M.ready(m)?'선수 소개':'출전자 대기'}" aria-disabled="${audience||!M.ready(m)||state.winners[m.index]!==undefined}"><div class="tree-node-head"><b>${M.isFinal(state,m)?'결승':m.heat+'조'}</b><span>${m.index===state.index?'현재':state.winners[m.index]!==undefined?'완료':''}</span></div><div class="tree-matchup">${m.lanes.map((name,l)=>`<div class="tree-player ${state.winners[m.index]===l?'advances':''} ${!audience&&phase==='racing'&&m.index===state.index&&name&&state.winners[m.index]===undefined?'can-pick':''}" data-lane="${l}" title="${esc(name??m.labels[l]??'빈 레인')}"><i>${l+1}레인</i><span>${name?esc(short(name)):m.sources[l]!==null?allSourceLabel(schedule,m.sources[l]):'—'}</span><b>${state.winners[m.index]===l?'✓':''}</b></div>`).join('')}</div></div>`).join('')}</div>`).join('')}</div>`;
   const board=tree.querySelector('.tree-board');
   const maxRows=Math.max(1,...waves.map(w=>entries.filter(m=>m.wave===w).length));
@@ -100,6 +106,9 @@
   const rowSpace=(available-42)/maxRows-10;
   const rowHeight=fitting?Math.max(48,Math.min(92,rowSpace)):Math.max(28,Math.min(waves.length>1?78:96,rowSpace));
   const pitch=rowHeight+10;
+  const scrollWidth=scroll?.clientWidth??tree.clientWidth;
+  if(fitting&&waves.length>2)tree.style.width=(scrollWidth+(waves.length-2)*(scrollWidth+28)/2)+'px';
+  else tree.style.width='';
   const colWidth=(tree.clientWidth-(waves.length-1)*28)/waves.length;
   const nameSize=fitting?Math.max(14,Math.min(38,rowHeight*.52,(colWidth-50)/12)):Math.max(11,Math.min(waves.length>1?25:34,rowHeight*.36,(colWidth-52)/15));
   tree.style.setProperty('--tree-row-height',rowHeight+'px');
@@ -111,6 +120,7 @@
   tree.style.height='auto';
   const positions={};
   waves.forEach(w=>{const list=entries.filter(m=>m.wave===w);list.forEach((m,i)=>{const sourceYs=m.sources.filter(x=>x!==null).map(x=>positions[x]).filter(Number.isFinite);const y=sourceYs.length?sourceYs.reduce((a,b)=>a+b,0)/sourceYs.length:(i+.5)*pitch;positions[m.index]=y;const node=$('#tree-node-'+m.index);node.style.top=(y+36-(fitting?rowHeight/2:0))+'px';});});
+  if(fitting&&scroll)scroll.scrollLeft=opening&&round===current.round?Math.max(0,waves.indexOf(current.wave))*(colWidth+28):oldScroll;
   requestAnimationFrame(()=>{const svg=tree.querySelector('svg');if(!svg?.isConnected)return;const base=board.getBoundingClientRect();let paths='';for(const m of entries){const target=$('#tree-node-'+m.index);if(!target)continue;const t=target.getBoundingClientRect();m.sources.forEach((source,lane)=>{if(source===null)return;const sourceNode=$('#tree-node-'+source);if(!sourceNode)return;const from=sourceNode.getBoundingClientRect(),x=from.right-base.left,y=from.top+from.height/2-base.top,tx=t.left-base.left,ty=t.top+t.height/2-base.top;paths+=`<path d="M ${x} ${y} H ${(x+tx)/2} V ${ty} H ${tx}" class="${state.winners[source]!==undefined?'connected':''}"/>`;});}svg.innerHTML=paths;});
  }
  function scenePhase(){const m=M.getSchedule(state)[state.index];return !M.isRoundStarted(state)?'intermission':state.winners[state.index]!==undefined?(M.champion(state)?'champion':'result'):(state.savedPhase==='racing'||state.savedPhase!=='ready'&&(state.openedRounds??[]).includes(m.round))?'racing':'ready';}

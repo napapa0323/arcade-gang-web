@@ -513,3 +513,5 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   max-width: 780px;
   margin-inline: auto;
 }
+
+.desk-enabled[data-desk-screen=bracket] #tournament-tree:not(.points-card-view) { min-width: 100%; }
