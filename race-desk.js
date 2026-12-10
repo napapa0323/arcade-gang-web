@@ -59,6 +59,7 @@
    headerMatch.hidden=screen!=='race';
    node('.desk-start').innerHTML=!reviewing&&!audience&&!ended&&!busy&&['ready','selecting'].includes(phase)
     ?button('start',data.startLabel??(complete?'다음 경기 →':'경기 시작 →'),{primary:true,disabled:complete&&!next&&!data.startLabel}):'';
+   root.classList.toggle('desk-introducing',phase==='intro'||phase==='round-intro');
    const laneBoard=node('.desk-lanes'), displayedLanes=reviewed?.lanes??lanes;
    laneBoard.style.setProperty('--lanes',Math.max(displayedLanes.length,1));
    const focus=document.activeElement?.dataset.deskLane;
@@ -71,7 +72,7 @@
     const won=arena&&lane.winner&&isShown;
     const picked=arena&&selectable&&lane.selected;
     const nameMarkup=`<strong title="${esc(isShown?lane.name??'':'')}">${esc(name)}</strong>`;
-    const result=won?`<span class="desk-podium"><span class="desk-winner-mark"><span aria-hidden="true">♛</span> WINNER</span>${nameMarkup}</span>`:nameMarkup;
+    const result=won?`<span class="desk-podium"><span class="desk-winner-mark"><span class="desk-podium-crown" aria-hidden="true"></span><span class="desk-podium-word">WINNER</span></span>${nameMarkup}</span>`:nameMarkup;
     const content=`<span class="desk-lane-label">레인 <b class="desk-lane-number">${String(lane.index+1).padStart(2,'0')}</b></span>${result}${picked?'<span class="desk-pick-mark">✓ 선택됨</span>':''}${isShown&&lane.note&&!won?`<small>${esc(lane.note)}</small>`:''}`;
     const appearance=`class="desk-lane${active?' is-revealed':''}${isShown?'':' is-pending'}${lane.selected?' is-picked':''}${won?' is-winner':''}" style="--lane-color:var(--desk-lane-${lane.index+1});--name-width:${Math.max(3,nameWidth)}"`;
     const context=reviewed?'':lane.teamId?`data-edit-team="${esc(lane.teamId)}" data-edit-member="${esc(lane.memberId??'')}"`:`data-current-lane="${lane.index}"`;
