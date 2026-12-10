@@ -581,11 +581,6 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   clip-path:polygon(2% 26%,30% 49%,50% 3%,70% 49%,98% 26%,83% 93%,17% 93%);
 }
 .desk-podium-word { color:#ffdb81; }
-.desk-arena .desk-lane.is-winner .desk-podium::after {
-  content:""; position:absolute; inset:auto 12% 6% auto; width:30%; height:1.2%;
-  background:repeating-conic-gradient(#f7c962 0 25%,#6d4317 0 50%) 0 0 / 24px 16px;
-  transform:skewX(-28deg); pointer-events:none;
-}
 .desk-arena .desk-lane:is(.is-winner,button.is-picked)::after {
   /* Inset the rim so the lane's outer clip does not shave its corners. */
   inset:5px 6px;
@@ -631,11 +626,6 @@ body.desk-enabled[data-desk-screen=bracket]::before {
     radial-gradient(ellipse at 95% 42%,#fff 0,#ffd571 3%,transparent 12%),
     radial-gradient(ellipse at 34% 100%,#fff 0,#ffd36e 4%,transparent 16%),
     linear-gradient(135deg,#ab681e,#fff1a9 20%,#b06f25 38%,#ffea8b 56%,#8c4e12 78%,#fff1a0);
-}
-.desk-arena .desk-lane.is-winner .desk-podium::after {
-  width:64%; height:2.2%; bottom:7%; right:7%;
-  transform:rotate(-10deg) skewX(-24deg);
-  box-shadow:0 -3px #fbd27c,0 0 18px #eaaa3a;
 }
 .desk-arena .desk-podium-word::before,.desk-arena .desk-podium-word::after {
   content:"❧"; display:inline-block; margin-inline:.25em; font-size:.65em; color:#ffde71;
