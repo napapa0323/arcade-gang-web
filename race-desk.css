@@ -586,3 +586,7 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   background:repeating-conic-gradient(#f7c962 0 25%,#6d4317 0 50%) 0 0 / 24px 16px;
   transform:skewX(-28deg); pointer-events:none;
 }
+.desk-arena .desk-lane:is(.is-winner,button.is-picked)::after {
+  /* Inset the rim so the lane's outer clip does not shave its corners. */
+  inset:5px 6px;
+}
