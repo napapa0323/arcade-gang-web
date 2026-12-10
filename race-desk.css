@@ -590,3 +590,54 @@ body.desk-enabled[data-desk-screen=bracket]::before {
   /* Inset the rim so the lane's outer clip does not shave its corners. */
   inset:5px 6px;
 }
+
+/* Match the approved broadcast concept: angled plates, italic type, and gold finish. */
+.desk-arena .desk-lanes { --desk-lane-1:#00f1ef; --desk-lane-2:#d936fa; --desk-lane-3:#e9e9ef; }
+.desk-arena:not(.desk-introducing) .desk-lane-label {
+  top:3%; left:calc(var(--cut) + 2%); width:calc(100% - var(--cut) - 9%);
+  border:0; background:linear-gradient(104deg,color-mix(in srgb,var(--lane-accent) 23%,#0b0a12),#0b0a12 74%);
+  font-style:italic; padding:.35em .65em .55em;
+}
+.desk-arena:not(.desk-introducing) .desk-lane-label::before {
+  content:""; position:absolute; inset:auto 12% 0 0; height:12px;
+  background:currentColor;
+  clip-path:polygon(0 calc(100% - 2px),61% calc(100% - 2px),68% 0,100% 0,100% 2px,69% 2px,62% 100%,0 100%);
+}
+.desk-arena:not(.desk-introducing) .desk-lane-number,
+.desk-arena:not(.desk-introducing) .desk-lane strong,
+.desk-arena .desk-start button,
+.desk-arena .desk-winner-mark {
+  font-family:"Arial Black","Noto Sans KR",system-ui,sans-serif;
+  font-weight:950; font-style:italic; letter-spacing:-.045em;
+}
+.desk-arena:not(.desk-introducing) .desk-lane strong {
+  color:#fff; text-shadow:0 4px 16px #000,0 0 32px #000b;
+}
+.desk-arena:not(.desk-introducing) .desk-lane:not(.is-winner)::before { opacity:.38; }
+.desk-arena .desk-start button {
+  position:relative; isolation:isolate; border:0; min-height:60px;
+  clip-path:polygon(25px 0,100% 0,calc(100% - 25px) 100%,0 100%);
+  background:#00f1ef; padding-inline:32px;
+}
+.desk-arena .desk-start button::before {
+  content:""; position:absolute; z-index:-1; inset:3px;
+  clip-path:polygon(24px 0,100% 0,calc(100% - 24px) 100%,0 100%);
+  background:conic-gradient(#00f1ef49 25%,transparent 0 50%,#00f1ef49 0 75%,transparent 0) left / 28px 28px repeat-y,linear-gradient(110deg,#007172,#072125 40%,#080a11);
+  box-shadow:inset 0 0 17px #00ebe7aa;
+}
+.desk-arena .desk-lane.is-winner::after {
+  background:
+    radial-gradient(ellipse at 8% 0,#fff 0, #ffe49a 4%,transparent 13%),
+    radial-gradient(ellipse at 95% 42%,#fff 0,#ffd571 3%,transparent 12%),
+    radial-gradient(ellipse at 34% 100%,#fff 0,#ffd36e 4%,transparent 16%),
+    linear-gradient(135deg,#ab681e,#fff1a9 20%,#b06f25 38%,#ffea8b 56%,#8c4e12 78%,#fff1a0);
+}
+.desk-arena .desk-lane.is-winner .desk-podium::after {
+  width:64%; height:2.2%; bottom:7%; right:7%;
+  transform:rotate(-10deg) skewX(-24deg);
+  box-shadow:0 -3px #fbd27c,0 0 18px #eaaa3a;
+}
+.desk-arena .desk-podium-word::before,.desk-arena .desk-podium-word::after {
+  content:"❧"; display:inline-block; margin-inline:.25em; font-size:.65em; color:#ffde71;
+}
+.desk-arena .desk-podium-word::before { transform:scaleX(-1); }
