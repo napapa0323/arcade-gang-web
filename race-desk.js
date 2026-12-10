@@ -2,9 +2,9 @@
  'use strict';
  const esc=TournamentStore.escapeHTML;
  const query=new URLSearchParams(location.search);
- window.ArcadeRaceDesk={enabled:query.get('layout')!=='classic'&&!window.ArcadePreview,create({audience,actions}){
+ window.ArcadeRaceDesk={enabled:query.get('layout')!=='classic'&&!window.ArcadePreview,create({audience,actions,arena=false}){
   const root=document.createElement('main');
-  root.className='race-desk';
+  root.className=arena?'race-desk desk-arena':'race-desk';
   root.innerHTML=`<header class="desk-header">
     <div class="desk-brand"><img src="assets/wordmark.png" alt="ARCADE GANG"></div>
     <div class="desk-header-match"><span></span><h1></h1></div>
@@ -15,7 +15,7 @@
     <section class="desk-bracket"><div><h1>대진표</h1><p class="desk-bracket-current"></p></div><div class="desk-round-tabs" aria-label="대진표 라운드"></div></section>
     <section class="desk-race">
      <div class="desk-field"><div class="desk-side desk-side-previous"></div><div class="desk-lanes"></div><div class="desk-side desk-side-next"></div></div>
-     <div class="desk-race-footer"><div class="desk-next-up"><b></b><span></span></div><div class="desk-start"></div></div>
+     <div class="desk-race-footer"><div class="desk-next-up"><b></b><span></span></div><div class="desk-start"></div><div class="desk-back"></div></div>
      <div class="desk-race-controls"></div>
     </section>
     <section class="desk-rest"><h1></h1><output aria-label="남은 휴식 시간"></output><button class="desk-primary" data-desk="start">라운드 시작</button></section>
@@ -68,8 +68,9 @@
     const selectable=!reviewing&&phase==='racing'&&!audience&&!ended&&!busy&&lane.canPick;
     const name=isShown?lane.name??'—':'';
     const nameWidth=Array.from(name).reduce((width,char)=>width+(/[\u0000-\u00ff]/u.test(char)?0.62:1),0);
-    const content=`<span class="desk-lane-label">레인 <b class="desk-lane-number">${String(lane.index+1).padStart(2,'0')}</b></span><strong title="${esc(isShown?lane.name??'':'')}">${esc(name)}</strong>${isShown&&lane.note?`<small>${esc(lane.note)}</small>`:''}`;
-    const appearance=`class="desk-lane${active?' is-revealed':''}${isShown?'':' is-pending'}${lane.selected?' is-picked':''}" style="--lane-color:var(--desk-lane-${lane.index+1});--name-width:${Math.max(3,nameWidth)}"`;
+    const won=arena&&lane.winner&&isShown;
+    const content=`<span class="desk-lane-label">레인 <b class="desk-lane-number">${String(lane.index+1).padStart(2,'0')}</b></span>${won?'<span class="desk-winner-mark"><span aria-hidden="true">♛</span> WINNER</span>':''}<strong title="${esc(isShown?lane.name??'':'')}">${esc(name)}</strong>${isShown&&lane.note?`<small>${esc(lane.note)}</small>`:''}`;
+    const appearance=`class="desk-lane${active?' is-revealed':''}${isShown?'':' is-pending'}${lane.selected?' is-picked':''}${won?' is-winner':''}" style="--lane-color:var(--desk-lane-${lane.index+1});--name-width:${Math.max(3,nameWidth)}"`;
     const context=reviewed?'':lane.teamId?`data-edit-team="${esc(lane.teamId)}" data-edit-member="${esc(lane.memberId??'')}"`:`data-current-lane="${lane.index}"`;
     return selectable?`<button type="button" ${appearance} ${context} data-desk-lane="${lane.index}" aria-pressed="${!!lane.selected}">${content}</button>`:`<div ${appearance} ${context}>${content}</div>`;
    }).join('');
@@ -83,6 +84,17 @@
    else if(phase==='racing'){nextAction='confirm';nextDisabled=ended||busy||!data.canConfirm;}
    else if(phase==='result'&&data.tie){nextAction='points';nextLabel='진출자 선택';nextDisabled=ended||busy;}
    following.innerHTML=audience?'':sideButton(nextAction,nextLabel,'›',nextDisabled);
+   if(arena){
+    node('.desk-back').innerHTML=audience?'':button('backRace','← 되돌리기',{disabled:busy});
+    if(!audience&&phase==='racing'){
+     node('.desk-start').innerHTML=button('confirm',data.final?'결과 확정':'다음 경기 →',{primary:true,disabled:nextDisabled});
+    }else if(!audience&&phase==='result'&&(!nextDisabled||data.tie)){
+     node('.desk-start').innerHTML=button(nextAction,nextLabel,{primary:true});
+    }else if(!audience&&phase==='ready'&&!ended&&!busy&&!complete){
+     node('.desk-start').innerHTML=button('start',data.history?'다음 경기 →':'▶ 경기 시작',{primary:true});
+    }
+   }
+
    node('.desk-field').classList.toggle('audience-field',audience);
    node('.desk-field').toggleAttribute('data-desk-review',reviewing);
    node('.desk-next-up').hidden=!next||reviewing;
@@ -135,6 +147,7 @@
     node(`[data-desk=${reviewing?'returnRace':'previous'}]`)?.focus();
     return;
    }
+   if(action==='backRace'){handleBack();return;}
    if(action==='selectNext'){if(snapshot.nextHeat)actions.selectHeat?.(snapshot.nextHeat.index);return;}
    if(action==='closeBracket'){open(previousView);node('[data-desk=bracket]')?.focus();return;}
    if(action==='defer'){open('race');actions.defer?.();return;}
@@ -154,8 +167,9 @@
    history.replaceState({...history.state,[operatorHistoryKey]:false},'',location.href);
    const armBack=()=>history.pushState({...history.state,[operatorHistoryKey]:true},'',location.href);
    armBack();
-   window.addEventListener('popstate',()=>{
-    armBack();
+   window.addEventListener('popstate',()=>{armBack();handleBack();});
+  }
+  function handleBack(){
     if(secondaryViews.includes(view)){open(view==='bracket'?previousView:'race');return;}
     if(reviewing){reviewing=false;if(snapshot)render(snapshot);return;}
     if(!snapshot||snapshot.busy)return;
@@ -164,7 +178,6 @@
      return;
     }
     actions.cancelCurrent?.();
-   });
   }
   node('.desk-settings').addEventListener('change',event=>{const input=event.target;if(input.matches('input')&&input.validity.valid)actions.setting?.(input.name,input.type==='checkbox'?input.checked:Number(input.value));});
   setInterval(()=>{if(snapshot?.waiting&&snapshot.clock){const out=node('.desk-rest output');const value=snapshot.clock();if(out.textContent!==value)out.textContent=value;}},250);
