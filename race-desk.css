@@ -541,3 +541,24 @@ body.desk-enabled[data-desk-screen=bracket]::before {
 .desk-winner-mark { position:absolute; top:28%; color:#ffdb81; font:italic 900 clamp(14px,2vw,30px)/1 system-ui,sans-serif; text-shadow:0 0 18px #ffa72b; }
 .desk-arena .desk-start button { background:conic-gradient(#00e7dc35 25%,transparent 0 50%,#00e7dc35 0 75%,transparent 0) left center / 18px 18px repeat-y,linear-gradient(105deg,#006b70,#083438 40%,#101b25); }
 .desk-arena .desk-lane.is-winner::after { border:4px solid #ffd063; transform:skewX(-3deg); }
+
+/* The inner cut follows the same diagonal as the outer lane silhouette. */
+.desk-arena .desk-lane:is(.is-winner,button.is-picked)::after {
+  --rim: 5px;
+  transform:none;
+  border:0;
+  box-shadow:none;
+  z-index:3;
+  background:linear-gradient(125deg,#ac7025 4%,#fff4b6 18%,#e3a02c 37%,#fff5bd 54%,#b57622 78%,#ffe69b 94%);
+  clip-path:polygon(evenodd,var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%,var(--cut) 0,calc(var(--cut) + var(--rim)) var(--rim),calc(100% - var(--rim)) var(--rim),calc(100% - var(--cut) - var(--rim)) calc(100% - var(--rim)),var(--rim) calc(100% - var(--rim)),calc(var(--cut) + var(--rim)) var(--rim));
+}
+.desk-arena .desk-lane.is-winner { --lane-accent:var(--lane-color); }
+.desk-arena .desk-lane::before { opacity:.45; }
+.desk-arena .desk-lane.is-winner::before { opacity:.62; }
+.desk-arena .desk-podium { display:grid; justify-items:center; gap:.38em; max-width:100%; font-size:clamp(20px,3vw,48px); }
+.desk-arena .desk-podium strong { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:clamp(24px,calc(95cqw / var(--name-width,4)),86px); font-weight:900; line-height:1; color:#fff8df; text-shadow:0 0 26px #ffbb4560; }
+.desk-arena .desk-winner-mark { position:static; display:grid; justify-items:center; gap:.15em; font-size:clamp(20px,2.5vw,40px); }
+.desk-winner-mark > span { font-size:1.55em; }
+.desk-arena button.desk-lane.is-picked::after { --rim:4px; background:var(--lane-accent); }
+.desk-arena button.desk-lane:hover:not(.is-picked)::after { filter:brightness(1.45); }
+.desk-pick-mark { position:absolute; top:64%; color:#fff; background:#14121d; border:1px solid var(--lane-accent); padding:.35em .8em; font-weight:850; }

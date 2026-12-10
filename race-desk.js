@@ -69,7 +69,10 @@
     const name=isShown?lane.name??'—':'';
     const nameWidth=Array.from(name).reduce((width,char)=>width+(/[\u0000-\u00ff]/u.test(char)?0.62:1),0);
     const won=arena&&lane.winner&&isShown;
-    const content=`<span class="desk-lane-label">레인 <b class="desk-lane-number">${String(lane.index+1).padStart(2,'0')}</b></span>${won?'<span class="desk-winner-mark"><span aria-hidden="true">♛</span> WINNER</span>':''}<strong title="${esc(isShown?lane.name??'':'')}">${esc(name)}</strong>${isShown&&lane.note?`<small>${esc(lane.note)}</small>`:''}`;
+    const picked=arena&&selectable&&lane.selected;
+    const nameMarkup=`<strong title="${esc(isShown?lane.name??'':'')}">${esc(name)}</strong>`;
+    const result=won?`<span class="desk-podium"><span class="desk-winner-mark"><span aria-hidden="true">♛</span> WINNER</span>${nameMarkup}</span>`:nameMarkup;
+    const content=`<span class="desk-lane-label">레인 <b class="desk-lane-number">${String(lane.index+1).padStart(2,'0')}</b></span>${result}${picked?'<span class="desk-pick-mark">✓ 선택됨</span>':''}${isShown&&lane.note&&!won?`<small>${esc(lane.note)}</small>`:''}`;
     const appearance=`class="desk-lane${active?' is-revealed':''}${isShown?'':' is-pending'}${lane.selected?' is-picked':''}${won?' is-winner':''}" style="--lane-color:var(--desk-lane-${lane.index+1});--name-width:${Math.max(3,nameWidth)}"`;
     const context=reviewed?'':lane.teamId?`data-edit-team="${esc(lane.teamId)}" data-edit-member="${esc(lane.memberId??'')}"`:`data-current-lane="${lane.index}"`;
     return selectable?`<button type="button" ${appearance} ${context} data-desk-lane="${lane.index}" aria-pressed="${!!lane.selected}">${content}</button>`:`<div ${appearance} ${context}>${content}</div>`;
