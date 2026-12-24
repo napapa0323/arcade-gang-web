@@ -1,3 +1,19 @@
+function pointTable(state){
+ const totals=new Map()
+ for(let r=0;r<=state.r;r++){
+  if(state.modes[r])continue
+  for(const g of state.rounds[r])g.n.forEach((id,k)=>{
+   if(id==null||id==='')return
+   const pts=state.team?g.runs.reduce((v,a)=>v+a.pts[k],0):g.done&&g.o.includes(k)?2-g.o.indexOf(k):0
+   totals.set(id,(totals.get(id)||0)+pts)
+  })
+ }
+ return [...totals].map(([id,points])=>({id,points,name:state.team?state.teams[id].name:id})).sort((a,b)=>b.points-a.points)
+}
+function pointsComplete(state,r){
+ return !state.modes[r]&&state.rounds[r].every(g=>g.done||!g.n.some(id=>id!==''&&id!=null))
+}
+
 function connectDisplay(api){
  const {el,state,view,ev,stage}=api, key='og-air',status=el('status')
  let frozen=false,delay,mode='auto',end=0,revision=0,lastIntro='',voice=true
@@ -15,13 +31,9 @@ function connectDisplay(api){
   row.forEach((name,i)=>{if(name)later(()=>play('race-voices/lane-'+(i+1)),300+2700*i)})
  }
  function packet(){
-  let s=state(),rows=view(),h=s.h,totals=new Map()
+  let s=state(),rows=view(),h=s.h
   const label=id=>s.team?s.teams[id].name:id
-  for(let r=0;r<=s.r;r++)if(!s.modes[r])for(let g of s.rounds[r])g.n.forEach((id,k)=>{
-   if(id==null||id==='')return
-   let pts=s.team?g.runs.reduce((v,a)=>v+a.pts[k],0):g.done&&g.o.includes(k)?2-g.o.indexOf(k):0
-   totals.set(label(id),(totals.get(label(id))||0)+pts)
-  })
+  const totals=pointTable(s).map(x=>[x.name,x.points])
   let list=rows.map(g=>{
    let names=g.n.map(label),live=names,score=null
    if(s.team){
@@ -31,7 +43,7 @@ function connectDisplay(api){
    }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
    return {names,live,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.done?'완료':s.tour&&g.runs.length===s.size?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
   })
-  return {id:ev.id,title:ev.title,round:s.r+1,stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
+  return {id:ev.id,title:ev.title,round:s.r+1,grand:s.finalIndex===s.r,finalists:Object.values(s.qualifiers||{}).map(label),stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
  }
  function put(p){
   try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent='송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
@@ -44,7 +56,7 @@ function connectDisplay(api){
   if(reason)mode='auto',end=0
   let send=()=>{
    let p=packet(),s=state()
-   if(done&&p.list[before]){
+   if(done&&p.list[before]&&(s.tour||p.h>=0)){
     let g=view()[before],run=g.runs?.at(-1)
     let winner=run?run.o[0]:g.o[0]
     p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts:p.list[before].score}
@@ -53,6 +65,7 @@ function connectDisplay(api){
    }
    if(reason==='undo'){stop();p.noIntro=true}
    let current=p.list[p.h]
+   if(reason==='승자 확정'||reason==='진출 확정')stop()
    p.intro=!!(reason&&!p.noIntro&&current)
    if(p.intro&&!done)intro(current.live)
    if(p.intro&&done)later(()=>intro(current.live),7200)

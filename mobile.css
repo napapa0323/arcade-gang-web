@@ -43,3 +43,23 @@ dialog{max-width:96vw}nav input,dialog input{font-size:16px}footer .flex{max-wid
 @media screen and (max-width:900px){#dlg .editgrid select{left:auto;margin:0;position:static;transform:none}}
 
 .match.ace .pickHeat small{display:block;color:#72ffe1;font-size:1.08em;font-weight:900;white-space:nowrap}.match.ace.current{box-shadow:inset 4px 0 #72ffe1;border-color:#72ffe1}.match.ace .slot.out{opacity:.22}.match .slot.chosen .pickTeam b{white-space:normal}
+
+#dlg:has(.podium){width:min(94vw,36em)}
+#dlg .podium{text-align:center;border:1px solid #675178;border-radius:12px;background:linear-gradient(110deg,#241936,#151321);padding:1em;overflow-wrap:anywhere}
+.podium .place{color:#dac1f6;font-size:.96em;letter-spacing:.05em}
+.podium strong{display:block;font-size:clamp(25px,3vw,42px);line-height:1.15;margin:.35em 0}
+.podium b{color:#7ef6dc;font-size:1.4em}
+#dlg .podium p{margin:.35em 0 0}
+#dlg .leaders{display:grid;gap:.5em;margin:1em 0;max-height:31dvh;overflow:auto}
+#dlg .leaders button{display:flex;gap:.8em;align-items:center;text-align:left;min-height:46px}
+#dlg .leaders span{overflow-wrap:anywhere;flex:1}
+#dlg .leaders button[aria-pressed=true]{background:#392653;border-color:#dcafff}
+#dlg .leaders small{display:block;color:#d8cbe8}
+#dlg .leaders b{white-space:nowrap;color:#83f4db}
+#dlg:has(.podium) .actions{flex-wrap:wrap}
+#board .scorebar{min-height:3.2em;flex:none;gap:.6em;flex-wrap:wrap;color:#e7dcf4}
+.scorebar .metal{margin-left:auto}
+#board .scorebar strong{color:#82ffde}
+@media screen and (max-width:600px){#dlg:has(.podium) .actions .metal{flex:auto}#board .scorebar{font-size:14px}}
+
+#dlg .leaders button:disabled{opacity:1;cursor:default;background:#171420}#dlg .leaders button:first-child{border-color:#ba83ec}

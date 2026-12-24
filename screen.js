@@ -52,10 +52,10 @@ function tick(){
  $('sweep').innerHTML='<i></i>'
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
- document.querySelector('.group').innerHTML='<b>ROUND '+String(p.round).padStart(2,'0')+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
+ document.querySelector('.group').innerHTML='<b>'+(p.grand?'FINAL':'ROUND '+String(p.round).padStart(2,'0'))+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
  $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
- $('info').textContent=p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
- if(k==='rank')return rank(p)
+ $('info').textContent=p.finalists?.length?'결승 진출　'+p.finalists.map(short).join(' · '):p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
+ if(k==='rank'){if(p.h<0&&p.totals.length){let leaders=p.totals.filter(t=>t[1]===p.totals[0][1]);$('msg').textContent=(leaders.length===1?'누적 1위　'+short(leaders[0][0]):'공동 1위　'+leaders.length+(p.team?'팀':'명'))+'　'+leaders[0][1]+'점'}return rank(p)}
  if(k==='grid')return grid(p,h)
  let row=k==='win'?p.result.names:group.live,heat=0,groups=[row]
  $('cards').innerHTML=Array.from({length:3}).map((n,i)=>'<button class="lane"><div class="inner"><div class="streak"></div><div class="medal"><div class="label">LANE</div><div class="number">0'+(i+1)+'</div><div class="result" hidden><svg viewBox="0 0 32 32"><path d="M5 23 2 8l8 6 6-10 6 10 8-6-3 15Z M6 27h20"/></svg>WINNER</div><i class="star"></i></div><div class="name"></div></div></button>').join('')+'<i class="vs">VS</i><i class="vs">VS</i>';
