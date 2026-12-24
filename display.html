@@ -101,7 +101,7 @@ dialog button{display:block;margin-top:1em}#msg{font-size:1.4vw}
 @media(max-aspect-ratio:1/1){#table.tree{grid-template-columns:65% 31%;column-gap:4%}.treetop,.heatrow,.heatrow b,.seed,.seed b,.tree i{font-size:2.5vw}.heatrow span,.seed span{flex-direction:column;justify-content:center;padding:0}.seed div{flex:1}.seed:after{right:calc(100% + 1.8vw)}.heatrow:after,.seed:before,.champ:before{width:1.87vw}}
 </style>
 <main>
-<header><img src="studio-wordmark.png" alt="Arcade Gang"><aside><span id="clock"></span><em>● LIVE</em> OPEN CLASS</aside></header>
+<header><img src="studio-wordmark.png" alt="Arcade Gang"><aside><span id="clock"></span><em>● LIVE</em> OPEN CLASS<button id="wide" type="button">⛶ 전체화면</button></aside></header>
 <section><div class="group"><b>ROUND 01</b><i></i>ARCADE GANG<i></i><strong id="heat"></strong></div><div class="status"><span id="msg"></span></div></section>
 <div class="cards" id="cards"></div><div class="queue" id="queue"></div><div id="table" hidden></div>
 <footer><b id="info"></b><span id="net"></span><span><span id="label"></span><span id="line"><i></i></span></span></footer>
@@ -116,4 +116,4 @@ dialog button{display:block;margin-top:1em}#msg{font-size:1.4vw}
 #table.ranks{grid-template-rows:repeat(var(--rankRows),1fr);gap:.35vh 2vw}.rank,.rank i{font-size:min(2.1vw,calc(32vh / var(--rankRows)))}
 #cards .name{font-size:3.1vw;overflow:hidden}.queue span{font-size:1.75vw}
 @media(max-aspect-ratio:1/1){#cards .name{font-size:5vw}.queue span{font-size:3.3vw}#table.ranks{grid-template-columns:1fr 1fr}}
-</style><script src="screen.js"></script></html>
+</style><link rel="stylesheet" href="wide.css"><script src="link.js"></script><script src="wide.js"></script><script src="screen.js"></script></html>

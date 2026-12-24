@@ -1,0 +1,7 @@
+{
+ "name":"og-race-transfer",
+ "main":"worker.mjs",
+ "compatibility_date":"2025-10-01",
+ "workers_dev":true,
+ "d1_databases":[{"binding":"DB","database_name":"og-race-transfer","database_id":"c0b5d5e1-a2a4-4114-8f6a-848125a04704"}]
+}

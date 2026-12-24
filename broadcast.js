@@ -25,15 +25,16 @@ function connectDisplay(api){
   let list=rows.map(g=>{
    let names=g.n.map(label),live=names,score=null
    if(s.team){
-    live=g.n.map((id,k)=>g.chosen[k]!=null?s.teams[id].members[g.chosen[k]]:names[k])
+    live=names.map((n,k)=>s.tour&&!g.done&&g.runs.length===2&&scoreFor(k)<Math.max(...names.map((_,i)=>scoreFor(i)))?'':n)
+    function scoreFor(i){return g.runs.reduce((a,r)=>a+r.pts[i],0)}
     if(g.runs.length)score=g.n.map((_,i)=>g.runs.reduce((a,b)=>a+b.pts[i],0))
    }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
-   return {names,live,done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
+   return {names,live,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.runs.length===2?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
   })
   return {id:ev.id,title:ev.title,round:s.r+1,stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
  }
  function put(p){
-  try{localStorage.setItem(key,JSON.stringify(p));status.textContent='송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
+  try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent='송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
   catch{status.textContent='저장 공간 부족'}
  }
  function sync(wait=0,reason='',before=-1){
@@ -46,13 +47,13 @@ function connectDisplay(api){
    if(done&&p.list[before]){
     let g=view()[before],run=g.runs?.at(-1)
     let winner=run?run.o[0]:g.o[0]
-    p.result={h:before,winner,names:run?g.n.map((id,k)=>run.chosen[k]==null?'':s.teams[id].members[run.chosen[k]]):p.list[before].live,points:run?run.pts:p.list[before].score}
+    p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts:p.list[before].score}
     stop()
     if(winner!=null)play('race-voices/'+(p.tour&&p.list.length===1&&g.done?'wow-winner':'you-win'))
    }
    if(reason==='undo'){stop();p.noIntro=true}
    let current=p.list[p.h]
-   p.intro=!!(reason&&!p.noIntro&&current&&(!s.team||view()[p.h].chosen.every(x=>x!=null)))
+   p.intro=!!(reason&&!p.noIntro&&current)
    if(p.intro&&!done)intro(current.live)
    if(p.intro&&done)later(()=>intro(current.live),7200)
    put(p)

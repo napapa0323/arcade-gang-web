@@ -3,8 +3,8 @@ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 let data,stamp=''
 const short=x=>x&&[...x].length>6?[...x].slice(0,5).join('')+'…':x||'—'
 function read(){
- data=JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
- if(!data){$('msg').textContent='경기 송출 대기 중';$('cards').replaceChildren();$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';$('heat').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
+ data=window.fixedBoard?window.remoteBoard:JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
+ if(!data){$('msg').textContent='경기 송출 대기 중';$('cards').replaceChildren();$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
  tick()
 }
 function scene(p,ms){
@@ -53,7 +53,7 @@ function tick(){
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
  document.querySelector('.group').innerHTML='<b>ROUND '+String(p.round).padStart(2,'0')+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
- $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:'선수 소개',cards:'현재 경기'})[k]
+ $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
  $('info').textContent=p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
  if(k==='rank')return rank(p)
  if(k==='grid')return grid(p,h)
@@ -66,11 +66,12 @@ function tick(){
  el.classList.add(win?'selected':'out');el.querySelector('.result').hidden=!win
  if(!p.tour&&row[i])el.querySelector('.name').textContent+=' '+(p.result.points[i]??0)+'점'
  }
+ if(group.members&&row[i]){let line=document.createElement('small');line.className='teamLine';if(row[i]===group.members[i]){let names=row[i].split(' · ');el.querySelector('.name').textContent=short(names[0]);line.textContent=short(names[1])}else line.textContent=group.members[i];el.querySelector('.name').append(line);el.querySelector('.name').classList.add('teamName')}
  if(k==='intro'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateY(12vh) scale(.8)'},{opacity:1,transform:'none'}],{duration:500,delay:i*2700-ms+(p.result?7200:0),fill:'backwards'})
  })
  let next=k==='win'?p.h:Array.from({length:p.list.length-1},(_,i)=>(h+i+1)%p.list.length).find(i=>!p.list[i].done)
  $('queue').innerHTML=p.list[next]?'<b>다음 출전　'+(next+1)+'조</b>'+p.list[next].names.map((n,i)=>'<span><small style="color:'+colors[i]+'">0'+(i+1)+'</small>'+esc(short(n))+'</span>').join(''):'<b>마지막 조</b>'
 }
-window.onstorage=e=>{if(e.key==='og-air')read()}
+window.onstorage=e=>{if(!window.fixedBoard&&e.key==='og-air')read()};window.addEventListener('boardUpdate',read)
 document.ondblclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 read();setInterval(tick,130)

@@ -76,13 +76,13 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div id="events"></div><div id="empty" hidden><img src="studio-seal.png" alt=""><p>첫 대회를 만들면 이곳에서 이어갈 수 있습니다.</p></div></div></section>
 <footer><small>ARCADE GANG　 /　 MINI 4WD</small><a href="/display" target="_blank" rel="noopener">전광판 열기 ↗</a></footer></main>
 <dialog id="info"><h2></h2><p></p><div class="inline"><button onclick="this.closest('dialog').close()">닫기</button><button id="reuse" class="metal">명단으로 새 대회</button></div></dialog>
-<script src="tournament-store.js"></script><script>
+<script src="link.js"></script><script src="tournament-store.js"></script><script>
 const S=TournamentStore,$=id=>document.getElementById(id),today=new Date()
 $('date').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
 function openRace(e,settings=false){S.activate(e.id);location.assign((e.studio&&!settings?'control':'studio')+'?event='+encodeURIComponent(e.id)+(settings?'#rules':''))}
-function finish(e){
+async function finish(e){
  if(!confirm(e.title+' 대회를 종료할까요?'+(S.isTest(e)?' 테스트 대회는 기록이 삭제됩니다.':'')))return
- S.finish(e.id)
+ if(!await dropDesk(e))return; S.finish(e.id)
  if(S.isTest(e))for(let k of Object.keys(localStorage))if(k.startsWith('og-desk-'+e.id+'-'))localStorage.removeItem(k)
  if(JSON.parse(localStorage.getItem('og-air')||'null')?.id===e.id)localStorage.removeItem('og-air')
  render()
