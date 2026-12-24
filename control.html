@@ -101,17 +101,20 @@ h2,p{margin:0}h2{font-size:1.6em}.title{margin-bottom:1.35em}.title button{backg
 #paper td{height:var(--rh);font-size:10pt}.ribbon{padding-top:2mm}
 .band:nth-of-type(3n+4){break-before:page}
 header a{white-space:nowrap}
+footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-size:.9em;padding:.6em}#lead{max-width:25vw;font-size:.85em}#save{font-size:.76em}
+@media(max-width:1250px){#save{display:none}#lead{font-size:.8em}}
+@media(max-width:900px){#lead{max-width:none}}
 </style>
 <main>
 <header><div class="flex"><img src="studio-wordmark.png" alt="Arcade Gang"><a href="./" style="color:white;text-decoration:none">대회 홈</a><small id="eventName"></small></div>
 <div class="flex"><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h12q6 0 6 8"/></svg>실행 취소</button><button id="redo"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg>다시 실행</button><button class="metal" id="print"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM18 11h1"/></svg>대진표 인쇄</button></div></header>
 <nav><div class="flex"><button id="configure">경기 설정</button><select hidden id="mode" aria-label="경기 방식"><option>개인 토너먼트</option><option>개인 포인트전</option><option>팀 토너먼트</option><option>팀 포인트전</option></select><div class="flex tabs" id="tabs"></div></div><div class="flex"><span id="count"></span><input type="search" id="search" placeholder="선수 검색" aria-label="선수 검색"><button id="restore">복구</button></div></nav>
 <div id="wrap"><div id="board"></div><aside id="branches"></aside></div>
-<footer><div class="flex"><span id="status"></span><button id="pause">송출 일시 정지</button></div><small id="lead"></small><small id="save">이 기기에 자동 저장</small></footer>
+<footer><div class="flex"><span id="status"></span><a href="/display" target="_blank" rel="noopener" style="color:#e2c5ff">전광판 열기 ↗</a><button id="pause">송출 일시 정지</button><select id="sendMode" aria-label="송출 화면"><option value="auto">자동 송출</option><option value="cards">현재 대진</option><option value="grid">대진표</option><option value="rank">포인트 순위</option><option value="rest1">휴식 1분</option><option value="rest5">휴식 5분</option><option value="rest10">휴식 10분</option></select><button id="sound">소리 켜짐</button></div><small id="lead"></small><small id="save">이 기기에 자동 저장</small></footer>
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<script src="tournament-store.js"></script><script src="studio-event.js"></script><script>
+<script src="tournament-store.js"></script><script src="broadcast.js"></script><script src="studio-event.js"></script><script>
 if(!window.demoEvent?.studio)location.replace("./");
 else {
 
@@ -132,9 +135,9 @@ let g=view()[s.h];if(!g||g.done||!g.o.length){run();return}
 pending={run,target};draw()
 }
 function clearPending(){pending=null}
-function change(label,fn,broadcast=false){clearPending();past.push({s:copy(s),label});future=[];fn();save();draw();if(broadcast)air(1000)}
-function air(delay=0){clearTimeout(timer);if(paused)return;let text='송출 예시　'+(s.r+1)+'R · '+(s.h<0?'라운드 종료':(s.h+1)+'조');if(delay)timer=setTimeout(()=>{$('status').textContent=text},delay);else $('status').textContent=text}
-function revert(a,b){clearPending();if(!a.length)return;let item=a.pop();b.push({s,label:item.label});s=item.s;draw();save();air();toast(item.label+(a===past?' 취소':' 다시 실행'))}
+function change(label,fn,broadcast=false){const before=s.h;clearPending();past.push({s:copy(s),label});future=[];fn();save();draw();if(broadcast||label==="출전자 변경")air(1000,label,before);else if(label.includes("명단")||label.includes("복구")||label.includes("재시작")||label.includes("진출팀"))air(0,"undo")}
+const air=connectDisplay({el:$,state:()=>s,view,ev:demoEvent,stage:stageName});
+function revert(a,b){clearPending();if(!a.length)return;let item=a.pop();b.push({s,label:item.label});s=item.s;draw();save();air(0,"undo");toast(item.label+(a===past?' 취소':' 다시 실행'))}
 function esc(n){return n.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function result(g,k){let i=g.o.indexOf(k);return i<0?['이탈',0]:[(i+1)+'위',2-i]}
 function stageName(){return view().length===1?'결승':view().length<=3?'준결승':s.stage?'준준결승':'조별 경기'}
@@ -184,6 +187,7 @@ if(g.done||btn?.classList.contains('edit'))return edit(h);
 if(k>=0&&!g.n[k]&&!s.stage)return edit(h,k);
 let label=(s.r+1)+'R '+(h+1)+'조 ';
 if(!active){if(view()[s.h]?.o.length){pending={heat:h,target:(h+1)+'조'};draw();return}return change(label+'선택',()=>s.h=h,true)}
+if(btn?.classList.contains('number'))return air(1000,label+'선택');
 if(btn?.classList.contains('finish')){
 if(s.tour&&!g.o.length)return toast('승자를 먼저 선택하세요.');
 let go=pending?.run,target=pending?.heat;
@@ -235,12 +239,11 @@ $('body').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{inputs[k].val
 }
 $('undo').onclick=()=>revert(past,future);$('redo').onclick=()=>revert(future,past);
 document.onkeydown=e=>{if(dlg.open||e.target.tagName==='INPUT')return;if(e.key==='Escape'){clearPending();draw();document.body.classList.remove('printing')}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key==='y'?'redo':'undo').click()}};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'송출 재개':'송출 일시 정지';if(paused){clearTimeout(timer);$('status').textContent='송출 예시　일시 정지'}else air()};
 $('restore').onclick=()=>modal('경기 복구','<p>라운드 복구는 현재 명단을 유지하고 '+(s.r+1)+'R 결과만 지웁니다.<br>대회 재시작은 처음 편성한 명단으로 돌아갑니다. 두 작업 모두 실행 취소할 수 있습니다.</p>',[['취소',()=>{}],['대회 재시작',()=>{change('대회 재시작',()=>{s=initial();s.rounds[0].forEach(v=>{v.done=false;v.o=[]});s.h=0});air()}],['라운드 복구',()=>{change('라운드 복구',()=>{s.stage=0;s.trees[s.r]=[];if(s.team){s.rounds[s.r]=s.rounds[s.r].map(g=>teamHeat(g.n));s.promoted=null}view().forEach(v=>{v.done=false;v.o=[]});s.h=0});air()}]]);
 function paper(){
 let now=new Date(),date=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,'0')).join('.');
 let rounds=s.team?s.rounds.map(round=>round.map(g=>({n:g.n.map(id=>s.teams[id].name+' · '+s.teams[id].members.join(' / '))}))):s.rounds,mode=s.modes.every(Boolean)?'토너먼트':s.modes.some(Boolean)?'혼합전':'포인트전';
-$('paper').innerHTML='<div class="mast"><img src="'+document.querySelector('header img').src+'"><div><h1>오픈 클래스 대진표</h1><b>'+mode+'　 /　 '+(s.team?'팀전':'개인전')+'</b></div><time>'+date+'</time></div>'+
+$('paper').innerHTML='<div class="mast"><img src="'+document.querySelector('header img').src+'"><div><h1>'+esc(demoEvent.title.slice(0,14))+' 대진표</h1><b>'+mode+'　 /　 '+(s.team?'팀전':'개인전')+'</b></div><time>'+date+'</time></div>'+
 rounds.map((round,r)=>'<section class="band" style="--rh:'+(round.length>7?64/round.length:9.2)+'mm"><div class="ribbon"><b>ROUND</b><i>0'+(r+1)+'</i><div class="flag"></div><strong>'+round.flatMap(g=>g.n).filter(Boolean).length+(s.team?'팀':'명')+'</strong><small>'+round.length+'개 조</small></div><table><thead><tr><th>조</th>'+[1,2,3].map(i=>'<th><i>0'+i+'</i> 레인</th>').join('')+'</tr></thead><tbody>'+round.map((g,h)=>'<tr><td>'+(h+1)+'조</td>'+g.n.map(n=>'<td class="'+(n.length>7?'long':'')+'">'+(n?esc(n):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>').join('')+'<div class="tail"><i>ARCADE GANG</i><div></div><b>MINI 4WD　 /　 OPEN CLASS</b></div>'
 }
 $('print').onclick=()=>{paper();document.body.classList.add('printing');scrollTo(0,0)};$('close').onclick=()=>document.body.classList.remove('printing');$('go').onclick=()=>window.print();window.onbeforeprint=paper;draw();air()

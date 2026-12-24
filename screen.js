@@ -1,0 +1,76 @@
+const $=id=>document.getElementById(id),colors=['#56e6ff','#d88dff','#ff749e']
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let data,stamp=''
+const short=x=>x&&[...x].length>6?[...x].slice(0,5).join('')+'…':x||'—'
+function read(){
+ data=JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
+ if(!data){$('msg').textContent='경기 송출 대기 중';$('cards').replaceChildren();$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';$('heat').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
+ tick()
+}
+function scene(p,ms){
+ if(p.mode==='rest'&&p.end>Date.now())return p.tour||ms%25000<15000?'grid':'rank'
+ if(p.mode!=='auto'&&p.mode!=='rest')return p.mode
+ if(p.result&&ms<7200)return ms<3200?'win':'grid'
+ if(p.h<0)return p.tour?'grid':'rank'
+ if(p.intro&&ms<(p.result?7200:0)+8100)return 'intro'
+ if(!p.intro&&!p.noIntro&&!p.list.some(g=>g.done)&&p.mode==='auto'){
+ let t=ms%(p.tour?25000:35000);return t<10000?'cards':t<25000?'grid':'rank'
+ }
+ return 'cards'
+}
+function grid(p,idx){
+ let box=$('table'),groups=p.list
+ box.className='lineups';box.style.setProperty('--rows',groups.length)
+ if(p.tour){
+ let columns=[],i=0
+ while(i<groups.length){
+  let n=groups.length-i===4?2:Math.min(3,groups.length-i)
+  let rows=groups.slice(i,i+n)
+  columns.push('<div style="flex:'+n+'">'+rows.map((g,k)=>'<span class="'+(g.done?'won':'')+'">'+(g.done?esc(short(g.names[g.winner])):(i+k+1)+'조 승자')+'</span>').join('')+'</div>');i+=n
+ }
+ box.innerHTML='<div class="matches"></div><div class="qualified">'+columns.join('')+'</div>'
+ }else box.innerHTML='<div class="matches"></div>'
+ box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small>'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
+}
+function rank(p){
+ let box=$('table');box.className='ranks'
+ let count=Math.ceil(p.totals.length/2)
+ box.style.setProperty('--rankRows',Math.max(1,count))
+ box.innerHTML=p.totals.map(([name,pts],index)=>{
+ let r=p.totals.findIndex(a=>a[1]===pts)+1
+ return '<div class="rank '+(r===1?'lead':'')+'"><i>'+String(r).padStart(2,'0')+'</i>'+esc(short(name))+'<b>'+pts+'점</b></div>'
+ }).join('')
+}
+function tick(){
+ if(!data)return
+ let p=data,ms=(p.freeze||Date.now())-p.at,k=scene(p,ms),h=k==='win'?p.result.h:p.h,group=p.list[h]
+ if(!group&&k==='cards')k='grid'
+ let seconds=Math.max(0,Math.ceil((p.end-(p.freeze||Date.now()))/1000))
+ $('clock').textContent=seconds?'휴식 '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):''
+ if(stamp===k)return
+ stamp=k
+ $('sweep').innerHTML='<i></i>'
+ let cards=['intro','win','cards'].includes(k)
+ $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
+ document.querySelector('.group').innerHTML='<b>ROUND '+String(p.round).padStart(2,'0')+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
+ $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:'선수 소개',cards:'현재 경기'})[k]
+ $('info').textContent=p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
+ if(k==='rank')return rank(p)
+ if(k==='grid')return grid(p,h)
+ let row=k==='win'?p.result.names:group.live,heat=0,groups=[row]
+ $('cards').innerHTML=Array.from({length:3}).map((n,i)=>'<button class="lane"><div class="inner"><div class="streak"></div><div class="medal"><div class="label">LANE</div><div class="number">0'+(i+1)+'</div><div class="result" hidden><svg viewBox="0 0 32 32"><path d="M5 23 2 8l8 6 6-10 6 10 8-6-3 15Z M6 27h20"/></svg>WINNER</div><i class="star"></i></div><div class="name"></div></div></button>').join('')+'<i class="vs">VS</i><i class="vs">VS</i>';
+ document.querySelectorAll('.lane').forEach((el,i)=>{
+ el.disabled=true;el.querySelector('.name').textContent=short(row[i])
+ if(k==='win'){
+ let win=p.result.winner===i
+ el.classList.add(win?'selected':'out');el.querySelector('.result').hidden=!win
+ if(!p.tour&&row[i])el.querySelector('.name').textContent+=' '+(p.result.points[i]??0)+'점'
+ }
+ if(k==='intro'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateY(12vh) scale(.8)'},{opacity:1,transform:'none'}],{duration:500,delay:i*2700-ms+(p.result?7200:0),fill:'backwards'})
+ })
+ let next=k==='win'?p.h:Array.from({length:p.list.length-1},(_,i)=>(h+i+1)%p.list.length).find(i=>!p.list[i].done)
+ $('queue').innerHTML=p.list[next]?'<b>다음 출전　'+(next+1)+'조</b>'+p.list[next].names.map((n,i)=>'<span><small style="color:'+colors[i]+'">0'+(i+1)+'</small>'+esc(short(n))+'</span>').join(''):'<b>마지막 조</b>'
+}
+window.onstorage=e=>{if(e.key==='og-air')read()}
+document.ondblclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+read();setInterval(tick,130)

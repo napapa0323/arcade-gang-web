@@ -1,157 +1,113 @@
-<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111617">
-  <title>ARCADE GANG · 대회 운영</title>
-  <link rel="stylesheet" href="hub.css">
-  <link rel="stylesheet" href="operations.css">
-  <link rel="stylesheet" href="race-desk.css">
-  <link rel="stylesheet" href="competition.css">
-</head>
-<body class="desk-setup competition">
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="오갱 대회 목록"><img src="assets/wordmark.png" alt="ARCADE GANG"></a>
-  </header>
-  <div class="app-shell">
-    <nav class="steps" aria-label="대회 운영 단계">
-      <button data-go="home">대회</button>
-      <button data-go="register">참가 접수</button>
-      <button data-go="draw">대진 편성</button>
-      <button data-go="results" id="results-step">결과</button>
-    </nav>
-    <main>
-      <section class="page" data-page="home">
-        <div class="home-hero"><div class="hero-copy"><span class="eyebrow">YOUR TRACK. YOUR RULES.</span><h1>모여라, 갱스터.<br><em>승부는 지금부터.</em></h1><p>이름을 올리고, 대진표를 뽑고, 트랙 위에서 만나요.<br>오갱의 다음 챔피언은 당신입니다.</p></div><img class="hero-art" src="assets/graffiti.png" alt="청록색과 보라색 ARCADE GANG 미니카 그래피티"></div>
-        <div class="home-lower">
-          <section class="competition-panel">
-            <div class="section-label"><h2>새 대회</h2></div>
-            <form id="event-form" class="event-form">
-              <label>대회 이름<input id="event-title" name="title" maxlength="40" value="오갱 미니카 배틀" required autocomplete="off"></label>
-              <label>대회 날짜<input id="event-date" name="date" type="date" required></label>
-              <label>종목<input id="event-class" name="raceClass" maxlength="24" value="OPEN CLASS" required></label>
-              <button class="primary" type="submit">대회 만들기 →</button>
-            </form>
-          </section>
-          <section class="competition-panel">
-            <div class="section-label"><h2>대회 목록</h2></div>
-            <div id="event-list"></div>
-            <p class="home-note">대회와 경기 기록은 현재 PC의 브라우저에 저장됩니다.</p>
-          </section>
-        </div>
-      </section>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcade Gang · 대회 운영</title>
+<style>
+:root{--mint:#65f8dc;--violet:#d095ff;--line:#42394f;--foil:linear-gradient(125deg,#555568,#fff 8%,#343149 19%,#b7bdd9 27%,white 33%,#726487 42%,white 56%,#484657 64%,#dee7ff 77%,#6b5b82 88%,#fff);--seal:url(studio-seal.png)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 6% 50%,#40157250,transparent 58%),repeating-linear-gradient(124deg,transparent 0 6px,#c4aaff08 7px,transparent 8px),#090810;color:#fbfaff;font:700 clamp(15px,1.2vw,24px)/1.4 'Malgun Gothic',sans-serif;letter-spacing:-.035em}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #514660;border-radius:.45em;background:#211d2d;padding:.66em 1em;min-width:0}button,select{cursor:pointer}button:hover,select:hover{filter:brightness(1.2);border-color:#c395ff}button:active{transform:scale(.98)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}button:disabled{opacity:.53;cursor:default}
+[hidden]{display:none!important}h1,h2,p{margin:0}h1{font-size:2.15em;letter-spacing:-.075em}h2{font-size:1.38em}small{font-size:.88em;color:#b6abc8}b,em{font-style:normal}i,.chrome{font:italic 1.28em Impact,'Arial Black',sans-serif;letter-spacing:.035em}
+header,.bar,nav,footer,.heading,.inline,.stepper,.roster li,.round,.switch{display:flex;align-items:center;justify-content:space-between;gap:.8em}
+main{width:92%;max-width:1940px;margin:auto;min-height:100dvh;display:grid;grid-template-rows:12vh 13vh minmax(25em,1fr) 14vh}
+header{position:relative}header:after{content:"";position:absolute;bottom:0;left:calc((100% - 100vw)/2);width:100vw;height:2px;background:linear-gradient(90deg,#5a516f,#fff 17%,#7431b4 30%,#e4afff 52%,#8b27df 65%,#fff 87%,#58456f);box-shadow:0 0 14px #a726ff}
+header img{width:16.5vw;height:10.5vh;object-fit:contain;mix-blend-mode:screen}
+nav button{display:flex;align-items:center;gap:.65em;border:0;background:none;color:#998fae;padding:.3em .55em}nav .on{color:#fff}nav .on i{color:var(--violet)}nav:has(.on+span) span,nav span{width:4vw;height:1px;background:#625775}
+.event{font:italic 1.45em Impact,sans-serif;letter-spacing:.06em;display:flex;align-items:center;gap:.7em}.event:before{content:"";background:repeating-conic-gradient(#eee 0 25%,transparent 0 50%) 0 0/.62em .62em;width:1.55em;height:.93em;transform:skew(-14deg)}
+.bar{justify-content:flex-start;gap:1.3em}.bar h1:before{content:"";display:inline-block;width:.16em;height:.76em;transform:skew(-17deg);background:#c16aff;box-shadow:.24em 0 #7535ad;margin:0 .6em 0 .13em}
+.bar span{color:var(--mint);display:flex;align-items:center;gap:.5em}.bar span:before{content:"";height:.48em;width:.48em;background:currentColor;box-shadow:0 0 .7em;border-radius:50%}
+section{display:grid;grid-template-columns:37% 1fr;gap:3.4vw;min-height:0;animation:arrive .43s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateX(2vw)}}
+.frame{border-radius:1.25em;padding:3px;background:var(--foil);box-shadow:0 8px 30px #0008,0 0 24px #b245ff25;min-width:0}
+.pass,.setup{height:100%;border-radius:1.1em;background:#100e19;overflow:hidden;border:2px solid #09080e;display:grid;grid-template-rows:46% 54%}
+.art{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:start;padding-left:9%;background:linear-gradient(128deg,#0c0718 8%,#582691 19%,#17112b 19.4%,#140d23 60%,#6934a9 100%);box-shadow:0 2px #fff,0 4px #b13cff,0 4px 22px #9620ff;overflow:hidden}
+.art:before{content:"";position:absolute;inset:0;background:var(--seal) right 4% center/48% auto no-repeat;clip-path:circle(22.9% at 74% 50%);mix-blend-mode:screen;opacity:.65;z-index:-1}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(128deg,transparent 12%,#ce80ff 12.3%,transparent 12.6% 15%,#fff 15.35%,transparent 15.65% 82%,#bd4dff 82.4%,transparent 83% 88%,#dcadff 88.4%,transparent 89%);filter:drop-shadow(0 0 5px #a548ff);z-index:-1}
+.art u{position:absolute;inset:0;background:linear-gradient(109deg,transparent 40%,#8aefff21 43%,#fff6 46%,#ffd88444 48%,#ff52fe55 49%,transparent 54%);animation:shine 6s infinite;transform:translateX(-100%)}
+@keyframes shine{32%,100%{transform:translateX(100%)}}
+.art i{margin-left:.55em;letter-spacing:.18em;font-size:1.14em;text-shadow:0 2px 6px #000}
+.chrome{font-size:min(10.8vw,17vh);line-height:1.1;letter-spacing:-.025em;padding-right:.18em;transform:skew(-10deg);font-style:normal;background:linear-gradient(#82829d,#fff 27%,#aeaec7 48%,#4a435d 50%,#b7b2d0 58%,white 75%,#a196be 88%);background-clip:text;color:transparent;-webkit-text-stroke:1px white;filter:drop-shadow(0 4px 1px #0b0617)}
+.fields{display:flex;flex-direction:column;padding:0 7%;gap:1.6vh;justify-content:center}.fields label{font-size:1.13em}.fields input{background:#080710;padding:.85em 1em;font-size:1.2em}.fields input::placeholder{color:#9c92ad;font-weight:500}
+.metal{background:linear-gradient(173deg,#fff,#c9bfdc 65%,#f8f9ff);color:#130c1c;border:1px solid white;font-weight:900;font-size:1.14em}
+.list{display:flex;flex-direction:column;min-width:0}.heading{height:4.2em;border-bottom:1px solid #9281ac}.heading strong{color:var(--violet);margin-left:.5em}.heading button{padding:.46em .85em;font-size:.95em}
+.roster{display:grid;grid-template-rows:repeat(6,1fr);grid-auto-flow:column;grid-template-columns:repeat(3,1fr);column-gap:2vw;list-style:none;padding:0;margin:0;flex:1}
+.roster li{justify-content:start;border-bottom:1px solid #393343;font-size:1.29em;gap:1.3vw;padding-left:.35em}.roster i{color:#bd89fd;font-size:.93em}.roster li:nth-child(n+7) i{color:#83ddfc}.roster li:nth-child(n+13) i{color:#ff86bb}
+footer{margin-top:2.5vh;border-top:1px solid #443951}footer button{padding:.77em 1.7em}
+.setup{display:flex;flex-direction:column;gap:2vh;padding:2.6vh 2vw;background:linear-gradient(150deg,#2c1b42,#13111f 35%)}.switch{gap:.65em}.switch button{flex:1;padding:.65em}.switch .picked,.round .picked{background:linear-gradient(130deg,#7331ad,#3a1b5f);border-color:#dc98ff;box-shadow:inset 0 0 18px #e39bff10;color:white}
+.kind button{display:flex;gap:.7em;align-items:center;justify-content:center;min-height:10vh;font-size:1.16em}
+svg{width:1.55em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.kind .picked svg{color:#e5bcff}
+.setup .inline{margin-top:auto;border-top:1px solid var(--line);padding-top:2vh}.setup select{width:100%}.team{display:flex;gap:.65em;align-items:center}.team select{flex:1}.team .switch{flex:2}
+.stepper button{padding:.1em;width:2em;font-size:1.16em}.stepper b{font-size:1.17em}.round{flex:1;border-bottom:1px solid var(--line);padding:.35em .5em}.round i{font-size:1.6em;color:#cf98ff;min-width:2em}.round.t i{color:#76ebf4}.round .switch{width:55%}.round button{padding:.47em .25em;color:#bcb0cd}.round.t .picked{background:linear-gradient(110deg,#123a4d,#114052);border-color:#6fcee6;color:#9af4ff}.round span{flex:1;text-align:right;color:#cec4d8;font-size:.98em}
+#rows{display:flex;flex-direction:column;flex:1}.note{margin-top:1.5vh;color:#bfb5cf;font-size:.93em}.note b{color:#78f4dc}
+#toast{position:fixed;bottom:12vh;left:50%;transform:translateX(-50%);background:#28183f;padding:1em 1.5em;border:1px solid #bd88ed;border-radius:.6em;box-shadow:0 5px 28px #000b;max-width:90vw;width:max-content}
+@media(max-width:900px),(max-aspect-ratio:6/5){
+main{grid-template-rows:auto auto auto auto;width:92%}header{flex-wrap:wrap;padding:1em 0;gap:.6em}header img{width:35vw;height:auto}.event{font-size:1.12em}nav{order:3;width:100%;justify-content:center}nav button{padding:.2em}nav span{width:6vw}.bar{padding:1em 0}.bar h1{font-size:1.65em}section{grid-template-columns:100%;gap:1em}.art{height:40vw}.chrome{font-size:24vw}.art:before{clip-path:circle(28% at 74% 50%)}.fields{padding:1.5em}.pass{grid-template-rows:auto auto}.roster{grid-template-rows:repeat(9,3.25em);grid-template-columns:1fr 1fr}.roster li{font-size:1.08em;gap:1em}.setup{padding:1em}.kind button{min-height:4em}.heading{height:4em}.round{padding:.6em 0;gap:.3em;font-size:.9em}.round .switch{gap:.3em;width:53%}.round span{font-size:.9em}footer{padding:1em 0}footer button{padding:.68em .9em}.heading h2{font-size:1.17em}.heading button{font-size:.85em}.stepper{gap:.4em}footer small{max-width:40%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 
-      <section class="page" data-page="register" hidden>
-        <div class="page-head">
-          <div><h1>참가 접수</h1><p id="register-event-name"></p></div>
-          <div class="head-actions">
-            <div class="counter"><strong id="player-count">0</strong><span>명 접수</span></div>
-          </div>
-        </div>
-        <div class="register-layout">
-          <section class="checkin-card">
-            <h2>선수 추가</h2>
-            <form id="player-form">
-              <label for="player-name">이름 또는 닉네임</label>
-              <input id="player-name" name="playerName" maxlength="40" placeholder="선수 이름" autocomplete="off" required>
-              <button type="submit" class="primary">참가 접수</button>
-            </form>
-            <div class="receipt" id="receipt" role="status" aria-live="polite"></div>
-            <details class="bulk-box">
-              <summary>명단 한 번에 추가</summary>
-              <div class="bulk-source" id="bulk-source" hidden>
-                <label for="bulk-source-event">이전 대회 명단</label>
-                <select id="bulk-source-event"></select>
-                <button type="button" id="load-previous-roster" class="quiet">명단 불러오기</button>
-              </div>
-              <textarea id="bulk-names" rows="5" placeholder="한 줄에 한 명씩 입력" aria-label="추가할 선수 명단"></textarea>
-              <button id="add-bulk">명단 일괄 추가</button>
-            </details>
-          </section>
-          <section class="roster-panel" aria-label="참가자 명단">
-            <div class="roster-top"><h2>참가자 명단 <span id="roster-count">00</span></h2><input type="search" id="roster-search" placeholder="선수 이름 검색" aria-label="선수 이름 검색"></div>
-            <div class="roster-list" id="roster-list"></div>
-            <div class="roster-foot"><span>3–64명</span><button class="primary" id="to-draw">대진 편성 →</button></div>
-          </section>
-        </div>
-      </section>
+body{overflow-x:clip}
+.art:before{inset:7% 5% 7% auto;width:43%;background-position:center;background-size:contain;clip-path:none;mask-image:radial-gradient(closest-side,black 96%,transparent 97%);aspect-ratio:1;width:auto;max-width:47%;height:auto;opacity:.82}
+.art{container-type:size}
+.art:before{width:min(46cqw,86cqh);height:min(46cqw,86cqh);top:50%;right:6%;transform:translateY(-50%);mask-image:none;clip-path:circle(48.6%)}
+.kind{flex:1;align-items:stretch}.kind button{flex-direction:column;gap:.35em;padding:0}.kind svg{width:2.1em}
+.kind small{font-size:.76em;font-weight:500;color:#ccc4d9}.kind .picked small{color:#f3deff}
+.setup:has(#team:not([hidden])) .kind small{display:none}.setup:has(#team:not([hidden])) .kind button{flex-direction:row}
+.team button{padding:.7em .25em;white-space:nowrap}
+@media(max-width:900px),(max-aspect-ratio:6/5){.kind button{min-height:7.4em}.setup:has(#team:not([hidden])) .kind button{min-height:4em}.team{font-size:.9em}.team select{padding:.65em .4em}.team .switch{flex:2.5}.art:before{width:34vw;height:34vw}header:after{width:100%;left:0}}
 
-      <section class="page" data-page="draw" hidden>
-        <div class="page-head"><div><h1>대진 편성</h1><p id="draw-event-name"></p></div></div>
-        <section class="round-plan-settings" aria-label="라운드별 경기 방식">
-          <h2>라운드와 경기 방식</h2>
-          <label>대회 구성
-            <select id="plan-mode">
-              <option value="legacy">기본 토너먼트</option>
-              <option value="custom">라운드별 직접 설정</option>
-            </select>
-          </label>
-          <div id="custom-plan" hidden>
-            <label>라운드 수 <select id="plan-count">
-              <option value="3">3</option><option value="4">4</option><option value="5" selected>5</option>
-              <option value="6">6</option><option value="7">7</option><option value="8">8</option>
-              <option value="9">9</option><option value="10">10</option>
-            </select></label>
-            <div id="plan-rows"></div>
-            <p>포인트 배점은 1위 3점, 2위 2점, 3위 1점, 이탈 0점입니다.</p>
-          </div>
-          <p id="plan-saved-note"></p>
-        </section>
-        <div class="settings-strip">
-          <div><small>참가 선수</small><strong><em id="draw-count">0</em>명</strong></div>
-          <div><small>경기 방식</small><strong></strong></div>
-          <div><small>레인 배치</small><strong></strong></div>
-          <div><small>결승 진출</small><strong></strong></div>
-        </div>
-        <section class="draw-empty" id="draw-empty">
-          <h2>대진표 추첨</h2><p></p>
-          <button id="generate" class="primary">대진표 추첨 →</button>
-        </section>
-        <div id="generated-view" hidden>
-          <div class="draw-actions"><p></p><div><button id="regenerate" class="quiet">다시 추첨</button><button class="primary" id="confirm-bracket">대진 확정하고 운영 화면 열기 →</button></div></div>
-          <div class="round-grid" id="draw-rounds"></div>
-        </div>
-        <div class="bottom-bar"><span id="draw-lock-note"></span></div>
-        <details class="event-tools" id="event-tools">
-          <summary>선택한 대회 관리</summary>
-          <button class="quiet" id="end-selected-event">대회 강제종료</button>
-        </details>
-      </section>
-
-      <section class="page" data-page="results" hidden>
-        <div class="page-head"><div><h1>대회 결과</h1><p id="results-meta"></p></div></div>
-        <section class="result-summary" id="result-summary">
-          <p id="result-status"></p><h2 id="result-winner"></h2>
-        </section>
-        <div class="result-actions">
-          <a class="quiet" id="results-live" hidden>경기 운영 열기 →</a>
-          <button class="quiet" id="export-results">대회 백업 ↓</button>
-        </div>
-        <section class="competition-panel result-records" id="point-results" hidden>
-          <h2>포인트 합계</h2>
-          <table class="results-table">
-            <thead><tr><th scope="col">순위</th><th scope="col">선수 · 팀</th><th scope="col">합계</th></tr></thead>
-            <tbody id="point-result-rows"></tbody>
-          </table>
-        </section>
-        <section class="competition-panel result-records" aria-label="경기 기록">
-          <h2>경기 기록</h2>
-          <table class="results-table">
-            <thead><tr><th scope="col">경기</th><th scope="col">출전</th><th scope="col">결과</th></tr></thead>
-            <tbody id="result-rows"></tbody>
-          </table>
-        </section>
-      </section>
-    </main>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="tournament-store.js"></script>
-  <script src="live-model.js"></script>
-  <script src="race-operations-model.js"></script>
-  <script src="team-model.js"></script>
-  <script src="team-points-model.js"></script>
-  <script src="team-setup.js"></script>
-  <script src="hub.js"></script>
-</body>
-</html>
+.roster{grid-template-rows:repeat(var(--num),minmax(2em,1fr))}.roster li{font-size:clamp(16px,1.35vw,26px);cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap}
+#sample{color:#d0bedf}#title{white-space:nowrap}.bar{flex-wrap:wrap}
+dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #9168bd;border-radius:1em}dialog::backdrop{background:#080513ce}dialog textarea{width:100%;height:43vh;margin:1em 0;background:#0c0a11;color:white;font:inherit;padding:.6em}dialog button{margin:.3em}
+@media(max-width:900px),(max-aspect-ratio:6/5){.roster{grid-template-rows:repeat(var(--mob),3em)}}
+</style><style>
+#new{display:flex;flex-direction:column;border-radius:1.1em;background:#14111e;overflow:hidden;min-height:100%}
+#new .art{flex:1;min-height:18vh;padding-left:7%}#new .chrome{font-size:min(5.2vw,8vh);line-height:1.15}
+#new .fields{padding:1.3em;gap:.75em}#new input{padding:.66em;font-size:1em;width:100%}#new label{font-size:.9em;color:#d5c6e1;display:flex;flex-direction:column;gap:.45em}
+#new .inline label{width:48%}.frame{align-self:start;width:100%}
+.log{display:flex;align-items:center;gap:.6em;padding:1.15em 0;border-bottom:1px solid var(--line)}
+.log div{flex:1;min-width:0}.log b{display:block;font-size:1.25em;overflow-wrap:anywhere}.log button{font-size:.94em}
+#empty{text-align:center;margin:auto;color:#bfb2cd;padding:3em 0}#empty img{width:9em;mix-blend-mode:screen;clip-path:circle(48%);opacity:.4;margin-bottom:1em}
+#events{max-height:54vh;overflow:auto}dialog{background:#181320;color:white;border:1px solid #795995;border-radius:1em;padding:1.5em;width:min(90vw,38em)}dialog p{margin:1em 0;white-space:pre-wrap;overflow-wrap:anywhere}dialog::backdrop{background:#090712cf}a{color:#e6d4ff;text-decoration:none}
+@media(max-width:900px){#new .chrome{font-size:14vw}#new .art{min-height:34vw}#events{max-height:none}.log{flex-wrap:wrap}.log div{flex-basis:100%}}
+</style>
+<main><header><img src="studio-wordmark.png" alt="Arcade Gang"><div class="event">OPEN CLASS</div></header>
+<div class="bar"><h1>대회 운영</h1></div>
+<section><div class="frame"><form id="new"><div class="art"><i>MINI 4WD</i><b class="chrome">RACE DAY</b><u></u></div>
+<div class="fields"><label>대회 이름<input id="event-title" placeholder="대회 이름을 입력하세요" required maxlength="40" autocomplete="off"></label>
+<div class="inline"><label>대회 날짜<input type="date" required id="date"></label><label>종목<input required maxlength="24" value="OPEN CLASS" id="category"></label></div>
+<button class="metal">대회 만들기　→</button></div></form></div>
+<div class="list"><div class="heading"><h2>내 대회</h2><small>이 브라우저에 저장</small></div>
+<div id="events"></div><div id="empty" hidden><img src="studio-seal.png" alt=""><p>첫 대회를 만들면 이곳에서 이어갈 수 있습니다.</p></div></div></section>
+<footer><small>ARCADE GANG　 /　 MINI 4WD</small><a href="/display" target="_blank" rel="noopener">전광판 열기 ↗</a></footer></main>
+<dialog id="info"><h2></h2><p></p><div class="inline"><button onclick="this.closest('dialog').close()">닫기</button><button id="reuse" class="metal">명단으로 새 대회</button></div></dialog>
+<script src="tournament-store.js"></script><script>
+const S=TournamentStore,$=id=>document.getElementById(id),today=new Date()
+$('date').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
+function openRace(e,settings=false){S.activate(e.id);location.assign((e.studio&&!settings?'control':'studio')+'?event='+encodeURIComponent(e.id)+(settings?'#rules':''))}
+function finish(e){
+ if(!confirm(e.title+' 대회를 종료할까요?'+(S.isTest(e)?' 테스트 대회는 기록이 삭제됩니다.':'')))return
+ S.finish(e.id)
+ if(S.isTest(e))for(let k of Object.keys(localStorage))if(k.startsWith('og-desk-'+e.id+'-'))localStorage.removeItem(k)
+ if(JSON.parse(localStorage.getItem('og-air')||'null')?.id===e.id)localStorage.removeItem('og-air')
+ render()
+}
+function show(e){
+ let d=$('info');d.querySelector('h2').textContent=e.title;
+ d.querySelector('p').textContent=e.date+' · '+e.players.length+'명\n\n'+e.players.map(p=>p.name).join(' · ')
+ let data=e.studio&&JSON.parse(localStorage.getItem('og-desk-'+e.id+'-'+e.studio.version)||'null')?.s
+ if(data)d.querySelector('p').textContent+='\n\n'+data.rounds.map((a,i)=>{let rows=data.trees[i].at(-1)||a;return (i+1)+'R　'+rows.filter(g=>g.done).length+' / '+rows.length+'조 완료'+(rows.length===1&&rows[0].done&&data.modes[i]?'　'+(data.team?data.teams[rows[0].n[rows[0].win]].name:rows[0].n[rows[0].o[0]]):'')}).join('\n')
+ $('reuse').onclick=()=>{try{let fresh=S.create({title:(e.title.slice(0,30)+' 복사'),date:$('date').value,raceClass:e.raceClass});if(e.players.length)fresh=S.addPlayers(fresh.id,e.players.map(p=>p.name));openRace(fresh)}catch(x){alert(x.message)}};d.showModal()
+}
+function render(){
+ const list=S.list();$('events').replaceChildren();$('empty').hidden=!!list.length
+ for(let e of list){
+ let row=document.createElement('div');row.className='log';let legacy=!e.studio&&e.rounds;
+ row.innerHTML='<div><b></b><small></small></div>';row.querySelector('b').textContent=e.title;
+ row.querySelector('small').textContent=e.date+' · '+e.players.length+'명 · '+(e.endedAt?'종료':legacy?'이전 대회':e.studio?'경기 운영':'참가 접수')
+ function button(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b);return b}
+ if(e.endedAt||legacy)button('기록 보기',()=>show(e))
+ else button('이어하기 →',()=>openRace(e)).dataset.activate=e.id
+ if(!e.endedAt)button('강제종료',()=>finish(e))
+ $('events').append(row)
+ }}
+$('new').onsubmit=e=>{e.preventDefault();try{openRace(S.create({title:$('event-title').value,date:$('date').value,raceClass:$('category').value}))}catch(x){alert(x.message)}}
+let linked=S.getEvent(new URLSearchParams(location.search).get('event'))
+if(linked&&!linked.endedAt&&(!linked.rounds||linked.studio))openRace(linked,location.hash==='#draw')
+window.onpageshow=render;render()
+</script></html>

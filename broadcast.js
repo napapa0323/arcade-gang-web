@@ -1,0 +1,75 @@
+function connectDisplay(api){
+ const {el,state,view,ev,stage}=api, key='og-air',status=el('status')
+ let frozen=false,delay,mode='auto',end=0,revision=0,lastIntro='',voice=true
+ const audio={}
+ function play(file,volume=1){
+  if(!voice)return
+  let a=audio[file]??=new Audio('assets/audio/'+file+'.mp3')
+  a.volume=volume;a.currentTime=0;a.play().catch(()=>{})
+ }
+ let timers=[]
+ function stop(){timers.forEach(clearTimeout);timers=[];Object.values(audio).forEach(a=>a.pause())}
+ function later(fn,ms){timers.push(setTimeout(fn,ms))}
+ function intro(row){
+  stop();play('racer-intro-bed',.35)
+  row.forEach((name,i)=>{if(name)later(()=>play('race-voices/lane-'+(i+1)),300+2700*i)})
+ }
+ function packet(){
+  let s=state(),rows=view(),h=s.h,totals=new Map()
+  const label=id=>s.team?s.teams[id].name:id
+  for(let r=0;r<=s.r;r++)if(!s.modes[r])for(let g of s.rounds[r])g.n.forEach((id,k)=>{
+   if(id==null||id==='')return
+   let pts=s.team?g.runs.reduce((v,a)=>v+a.pts[k],0):g.done&&g.o.includes(k)?2-g.o.indexOf(k):0
+   totals.set(label(id),(totals.get(label(id))||0)+pts)
+  })
+  let list=rows.map(g=>{
+   let names=g.n.map(label),live=names,score=null
+   if(s.team){
+    live=g.n.map((id,k)=>g.chosen[k]!=null?s.teams[id].members[g.chosen[k]]:names[k])
+    if(g.runs.length)score=g.n.map((_,i)=>g.runs.reduce((a,b)=>a+b.pts[i],0))
+   }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
+   return {names,live,done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
+  })
+  return {id:ev.id,title:ev.title,round:s.r+1,stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
+ }
+ function put(p){
+  try{localStorage.setItem(key,JSON.stringify(p));status.textContent='송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
+  catch{status.textContent='저장 공간 부족'}
+ }
+ function sync(wait=0,reason='',before=-1){
+  clearTimeout(delay)
+  if(frozen)return
+  let done=reason.includes('결과')&&!reason.includes('재입력')
+  if(reason)mode='auto',end=0
+  let send=()=>{
+   let p=packet(),s=state()
+   if(done&&p.list[before]){
+    let g=view()[before],run=g.runs?.at(-1)
+    let winner=run?run.o[0]:g.o[0]
+    p.result={h:before,winner,names:run?g.n.map((id,k)=>run.chosen[k]==null?'':s.teams[id].members[run.chosen[k]]):p.list[before].live,points:run?run.pts:p.list[before].score}
+    stop()
+    if(winner!=null)play('race-voices/'+(p.tour&&p.list.length===1&&g.done?'wow-winner':'you-win'))
+   }
+   if(reason==='undo'){stop();p.noIntro=true}
+   let current=p.list[p.h]
+   p.intro=!!(reason&&!p.noIntro&&current&&(!s.team||view()[p.h].chosen.every(x=>x!=null)))
+   if(p.intro&&!done)intro(current.live)
+   if(p.intro&&done)later(()=>intro(current.live),7200)
+   put(p)
+  }
+  if(wait&&!done)delay=setTimeout(send,wait);else send()
+ }
+ el('pause').onclick=()=>{
+  if(!frozen){clearTimeout(delay);stop();let p=JSON.parse(localStorage.getItem(key)||'null')||packet();p.freeze=Date.now();put(p);status.textContent='송출 일시 정지'}
+  frozen=!frozen;el('pause').textContent=frozen?'송출 재개':'송출 일시 정지';if(!frozen)sync()
+ }
+ el('sound').onclick=()=>{voice=!voice;el('sound').textContent=voice?'소리 켜짐':'소리 꺼짐';if(!voice)stop();else play('race-voices/round-'+Math.min(9,state().r+1))}
+ el('sendMode').onchange=e=>{
+  if(frozen)el('pause').click()
+  let value=e.target.value
+  mode=value.startsWith('rest')?'rest':value
+  end=mode==='rest'?Date.now()+Number(value.slice(4))*60000:0
+  stop();sync()
+ }
+ return sync
+}

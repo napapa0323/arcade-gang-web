@@ -60,9 +60,9 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <header><img src="studio-wordmark.png" alt="Arcade Gang"><nav><button id="first"><i>01</i>참가 접수</button><span></span><button id="second"><i>02</i>경기 방식</button></nav><a class="event" href="./" style="text-decoration:none;color:white">대회 홈</a></header>
 <div class="bar"><h1 id="title">참가 접수</h1><span id="badge">접수 중</span></div>
 <section id="entry">
-<div class="frame"><div class="pass"><div class="art"><i>RACER NO.</i><b class="chrome">19</b><u></u></div>
+<div class="frame"><div class="pass"><div class="art"><i>RACER NO.</i><b class="chrome">01</b><u></u></div>
 <div class="fields"><label for="nick">참가자 닉네임</label><input id="nick" placeholder="닉네임을 입력하세요" autocomplete="off"><button class="metal" id="add">＋　참가자 추가</button></div></div></div>
-<div class="list"><div class="heading"><h2>참가 명단 <strong>18명</strong></h2><button id="load">명단 편집</button></div><ol class="roster" id="names"></ol></div>
+<div class="list"><div class="heading"><h2>참가 명단 <strong>0명</strong></h2><button id="load">명단 편집</button></div><ol class="roster" id="names"></ol></div>
 </section>
 <section id="rules" hidden>
 <div class="frame"><div class="setup"><h2>참가 방식</h2>
@@ -83,8 +83,8 @@ const $=id=>document.getElementById(id);
 const ev=window.demoEvent,S=TournamentStore;
 const roster=()=>{
  $('names').replaceChildren()
- $('names').style.setProperty('--num',Math.ceil(ev.players.length/3))
- $('names').style.setProperty('--mob',Math.ceil(ev.players.length/2))
+ $('names').style.setProperty('--num',Math.max(1,Math.ceil(ev.players.length/3)))
+ $('names').style.setProperty('--mob',Math.max(1,Math.ceil(ev.players.length/2)))
  document.querySelector('.heading strong').textContent=ev.players.length+'명'
  document.querySelector('.chrome').textContent=String(ev.players.length+1).padStart(2,'0')
  $('sample').textContent=ev.title+' · '+ev.date
@@ -95,8 +95,8 @@ function update(values){
  try{
  let players=[];for(let value of values){let name=S.validateName(value,players);players.push(ev.players.find(p=>p.name===name)||{name,id:crypto.randomUUID(),registeredAt:Date.now()})}
  if(players.length>64)throw Error('접수는 최대 64명입니다.')
- if(!players.length)throw Error('한 명 이상 입력하세요.')
- if(ev.studio&&!confirm('명단을 변경하면 새 테스트 대진을 만들어야 합니다. 계속할까요?'))return
+
+ if(ev.studio&&!confirm('명단을 변경하면 새 대진을 만들어야 합니다. 계속할까요?'))return
  let next=S.save({...ev,players,studio:null,rounds:null,teamSettings:null,bracketId:null})
  Object.assign(ev,next);roster();$('nick').value='';$('modify').close()
  }catch(e){alert(e.message)}
@@ -114,7 +114,7 @@ function start(){
  if(ev.studio){
  let same=ev.studio.team===team&&ev.studio.size===size&&ev.studio.random===random&&String(modes)===String(ev.studio.modes)
  if(same&&!confirm('기존 대진을 다시 추첨할까요? 취소하면 이어서 진행합니다.'))return location.href=url
- if(!same&&!confirm('경기 방식을 변경하면 이 테스트 대진을 새로 만듭니다. 계속할까요?'))return
+ if(!same&&!confirm('경기 방식을 변경하면 이 대진을 새로 만듭니다. 계속할까요?'))return
  }
  if(random)for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  if(team&&!random&&!confirm('접수 순서대로 '+size+'명씩 팀을 만듭니다. 순서를 바꾸려면 취소 후 참가 접수에서 명단을 편집하세요.'))return;let teams=team?Array.from({length:pool.length/size},(_,i)=>({name:pool.slice(i*size,i*size+size).join(' · '),members:pool.slice(i*size,i*size+size)})):[]
