@@ -1,0 +1,20 @@
+#learn{display:inline-flex;gap:.5em;align-items:center;color:#faf6ff;border-radius:7px;border:1px solid #a577cd;background:#291f39;font-size:clamp(14px,1.15vw,19px);padding:.65em 1em;text-decoration:none;line-height:1.35;margin-left:auto}
+#learn svg{width:1.3em;height:1.3em;stroke:#e0c2ff;stroke-width:1.7;fill:none}
+#learn:hover,#learn:focus-visible{background:#443154;outline:2px solid #cc94ff}
+#coach,#spot{position:fixed;inset:auto;margin:0;pointer-events:none;z-index:2147483645;box-sizing:border-box}
+#spot{border:2px solid #66f9d7;border-radius:11px;box-shadow:0 0 0 200vmax #06040dd1,0 0 18px #5bfed640;transition:top .17s,left .17s,width .17s,height .17s}
+#coach{pointer-events:auto;z-index:2147483646;width:min(370px,calc(100vw - 24px));border:1px solid #796291;border-top:3px solid #d69dff;border-radius:14px;background:linear-gradient(120deg,#272034,#171421 70%);padding:17px 19px;color:#fbfaff;box-shadow:0 12px 34px #0009;letter-spacing:-.035em;font:600 15px/1.5 'Malgun Gothic',sans-serif;text-align:left;overflow:auto;word-break:keep-all;overflow-wrap:anywhere}
+#coachTop,#coachBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#coachTop span{color:#75efdb;font-size:13px;font-weight:800}
+#coach h2{color:white;font-size:20px;line-height:1.35;margin:7px 0}
+#coach p{font-size:15px;line-height:1.55;color:#e0dbea;font-weight:500;margin:0}
+#coach #coachTop button,#coach #coachBottom button{font:700 14px/1.2 sans-serif;letter-spacing:-.035em;white-space:nowrap;padding:10px 13px;border-radius:7px;min-height:38px;background:#e6d9fa;color:#1a0e26;border:0;box-shadow:none;cursor:pointer;margin:0;width:auto}
+#coach #coachTop button{background:none;color:#d3c6dc;padding:5px 0;min-height:30px;font-size:13px}
+#coachBottom{margin-top:13px}
+#coachBottom span{height:4px;flex:1;max-width:140px;background:#4d425c;border-radius:5px;overflow:hidden}
+#coachBottom i{display:block;height:100%;background:#cd94ff}
+#coachBottom b{font-size:13px;color:#83f9df}
+#coach button:focus-visible{outline:2px solid #65f8dc;outline-offset:2px}
+#coach #coachBottom button:disabled{opacity:.5}
+@media(max-width:600px),(max-height:610px){#coach{padding:10px 14px}#coach h2{font-size:18px;margin:3px 0}#coach p{font-size:14px;line-height:1.45}#coachBottom{margin-top:8px}#coach #coachBottom button{min-height:40px}#learn{padding:.55em .7em}}
+@media(prefers-reduced-motion:reduce){#spot{transition:none}}

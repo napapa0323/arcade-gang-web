@@ -114,7 +114,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<script src="tournament-store.js"></script><script src="qr.js"></script><script src="link.js"></script><script src="broadcast.js"></script><script src="studio-event.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="qr.js"></script><script src="link.js"></script><script src="broadcast.js"></script><script src="studio-event.js"></script><script>
 if(!window.demoEvent?.studio)location.replace(Relay.parse()?'/join'+location.hash:'./');
 else {
 
@@ -126,8 +126,8 @@ function initial(){
 }
 
 let alternates={},s=initial(),past=[],future=[],paused=false,timer,hint,view=()=>s.stage?s.trees[s.r][s.stage-1]:s.rounds[s.r],dlg=$('dlg');
-try{let data=JSON.parse(localStorage.getItem(key));if(data)({s,past,future,alternates={}}=data)}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify({s,past:past.slice(-80),future:future.slice(-80),alternates}));window.deskSync?.()}catch{$('save').textContent='이 창에서만 유지'}}
+if(!ogPractice)try{let data=JSON.parse(localStorage.getItem(key));if(data)({s,past,future,alternates={}}=data)}catch{}
+function save(){if(ogPractice)return;try{localStorage.setItem(key,JSON.stringify({s,past:past.slice(-80),future:future.slice(-80),alternates}));window.deskSync?.()}catch{$('save').textContent='이 창에서만 유지'}}
 function toast(msg){clearTimeout(hint);$('popup').textContent=msg;$('popup').hidden=false;hint=setTimeout(()=>$('popup').hidden=true,2000)}
 let pending=null;
 let editing=false
@@ -176,7 +176,7 @@ function change(label,fn,broadcast=false){
    rollbackQualifiers(s.r)
  }
  past.push({s:old,label});future=[];save();draw();if(broadcast||label==="출전자 변경")air(1000,label,before);else if(label.includes("명단")||label.includes("복구")||label.includes("재시작")||label.includes("진출팀"))air(0,"undo")}
-const air=connectDisplay({el:$,state:()=>s,view,ev:demoEvent,stage:stageName});
+const air=ogPractice?()=>{}:connectDisplay({el:$,state:()=>s,view,ev:demoEvent,stage:stageName});
 function revert(a,b){clearPending();if(!a.length)return;let item=a.pop();b.push({s,label:item.label});s=item.s;draw();save();air(0,"undo");toast(item.label+(a===past?' 취소':' 다시 실행'))}
 function esc(n){return n.replaceAll('&','&amp;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function result(g,k){let i=g.o.indexOf(k);return i<0?['이탈',0]:[(i+1)+'위',2-i]}
@@ -287,7 +287,8 @@ $('paper').innerHTML='<div class="mast"><img src="'+document.querySelector('head
 rounds.map((round,r)=>'<section class="band" style="--rh:'+(round.length>7?64/round.length:9.2)+'mm"><div class="ribbon"><b>ROUND</b><i>0'+(r+1)+'</i><div class="flag"></div><strong>'+round.flatMap(g=>g.n).filter(Boolean).length+(s.team?'팀':'명')+'</strong><small>'+round.length+'개 조</small></div><table><thead><tr><th>조</th>'+[1,2,3].map(i=>'<th><i>0'+i+'</i> 레인</th>').join('')+'</tr></thead><tbody>'+round.map((g,h)=>'<tr><td>'+(h+1)+'조</td>'+g.n.map(n=>'<td class="'+(n.length>7?'long':'')+'">'+(n?esc(n):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>').join('')+'<div class="tail"><i>ARCADE GANG</i><div></div><b>MINI 4WD　 /　 OPEN CLASS</b></div>'
 }
 $('print').onclick=()=>{paper();document.body.classList.add('printing');scrollTo(0,0)};$('close').onclick=()=>document.body.classList.remove('printing');$('go').onclick=()=>window.print();window.onbeforeprint=paper;draw();
-window.saveRaceNow=save;connectDesk(demoEvent,key,()=>{let d=JSON.parse(localStorage.getItem(key)||'null');if(d){editMode(false);({s,past,future,alternates={}}=d);clearPending();draw()}},air)
+if(ogPractice){$('status').textContent='연습 중 · 송출 안 함';$('save').textContent='실제 대회에는 저장되지 않습니다';$('sound').textContent='소리 꺼짐'}
+else {window.saveRaceNow=save;connectDesk(demoEvent,key,()=>{let d=JSON.parse(localStorage.getItem(key)||'null');if(d){editMode(false);({s,past,future,alternates={}}=d);clearPending();draw()}},air)}
 function teamHeat(n){return {n,o:[],runs:[],chosen:n.map(()=>null),done:false,win:null}}
 function tally(g){return g.n.map((_,k)=>g.runs.reduce((sum,r)=>sum+r.pts[k],0))}
 function eligible(g){

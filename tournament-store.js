@@ -1,9 +1,9 @@
 (function(root){
  'use strict';
- const KEY='arcade-gang-tournaments-v1';
+ const KEY=root.ogPractice?'og-tutorial':'arcade-gang-tournaments-v1';
  function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function cleanName(value){return String(value??'').normalize('NFC').trim().replace(/\s+/g,' ');}
- function storage(){if(!root.localStorage)throw Error('이 브라우저에서는 저장할 수 없습니다. 일반 브라우저 창으로 열어주세요.');return root.localStorage;}
+ function storage(){if(root.ogPractice)return root.sessionStorage;if(!root.localStorage)throw Error('이 브라우저에서는 저장할 수 없습니다. 일반 브라우저 창으로 열어주세요.');return root.localStorage;}
  function read(){const raw=storage().getItem(KEY);if(!raw)return{activeId:null,events:[]};let data;try{data=JSON.parse(raw);}catch{throw Error('저장된 대회 정보를 읽지 못했습니다. 기존 데이터를 지우지 말고 관리자에게 문의해주세요.');}if(!data||!Array.isArray(data.events))throw Error('저장된 대회 정보의 형식이 올바르지 않습니다.');return data;}
  function write(data){try{storage().setItem(KEY,JSON.stringify(data));}catch{throw Error('기기에 저장하지 못했습니다. 저장 공간과 브라우저 설정을 확인해주세요.');}}
  function id(){return root.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}

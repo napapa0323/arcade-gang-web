@@ -67,7 +67,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 @media(max-width:900px){#new .chrome{font-size:14vw}#new .art{min-height:34vw}#events{max-height:none}.log{flex-wrap:wrap}.log div{flex-basis:100%}}
 </style>
 <main><header><img src="studio-wordmark.png" alt="Arcade Gang"><div class="event">OPEN CLASS</div></header>
-<div class="bar"><h1>대회 운영</h1></div>
+<div class="bar"><h1>대회 운영</h1><a id="learn" href="/?tutorial=1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>튜토리얼 시작</a></div>
 <section><div class="frame"><form id="new"><div class="art"><i>MINI 4WD</i><b class="chrome">RACE DAY</b><u></u></div>
 <div class="fields"><label>대회 이름<input id="event-title" placeholder="대회 이름을 입력하세요" required maxlength="40" autocomplete="off"></label>
 <div class="inline"><label>대회 날짜<input type="date" required id="date"></label><label>종목<input required maxlength="24" value="OPEN CLASS" id="category"></label></div>
@@ -76,10 +76,10 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div id="events"></div><div id="empty" hidden><img src="studio-seal.png" alt=""><p>첫 대회를 만들면 이곳에서 이어갈 수 있습니다.</p></div></div></section>
 <footer><small>ARCADE GANG　 /　 MINI 4WD</small><a href="/display" target="_blank" rel="noopener">전광판 열기 ↗</a></footer></main>
 <dialog id="info"><h2></h2><p></p><div class="inline"><button onclick="this.closest('dialog').close()">닫기</button><button id="reuse" class="metal">명단으로 새 대회</button></div></dialog>
-<script src="link.js"></script><script src="tournament-store.js"></script><script>
+<script src="link.js"></script><link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script>
 const S=TournamentStore,$=id=>document.getElementById(id),today=new Date()
 $('date').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
-function openRace(e,settings=false){S.activate(e.id);location.assign((e.studio&&!settings?'control':'studio')+'?event='+encodeURIComponent(e.id)+(settings?'#rules':''))}
+function openRace(e,settings=false){S.activate(e.id);location.assign((e.studio&&!settings?'control':'studio')+(ogPractice?'?tutorial=1&event=':'?event=')+encodeURIComponent(e.id)+(settings?'#rules':''))}
 async function finish(e){
  if(!confirm(e.title+' 대회를 종료할까요?'+(S.isTest(e)?' 테스트 대회는 기록이 삭제됩니다.':'')))return
  if(!await dropDesk(e))return; S.finish(e.id)
@@ -106,7 +106,7 @@ function render(){
  if(!e.endedAt)button('강제종료',()=>finish(e))
  $('events').append(row)
  }}
-$('new').onsubmit=e=>{e.preventDefault();try{openRace(S.create({title:$('event-title').value,date:$('date').value,raceClass:$('category').value}))}catch(x){alert(x.message)}}
+$('new').onsubmit=e=>{e.preventDefault();try{openRace(S.create({title:ogPractice?'연습 · '+$('event-title').value.trim().slice(0,32):$('event-title').value,date:$('date').value,raceClass:$('category').value}))}catch(x){alert(x.message)}}
 let linked=S.getEvent(new URLSearchParams(location.search).get('event'))
 if(linked&&!linked.endedAt&&(!linked.rounds||linked.studio))openRace(linked,location.hash==='#draw')
 window.onpageshow=render;render()

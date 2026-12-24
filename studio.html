@@ -97,7 +97,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div class="sheetActions"><button type="button" id="mix">다시 섞기</button><button type="button" id="cancelTeams">이전</button><button class="metal" id="drawTeams" type="submit">대진표 생성 →</button></div>
 </form></dialog>
 
-<script src="tournament-store.js"></script><script src="studio-event.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="studio-event.js"></script><script>
 if(!window.demoEvent)location.replace("./");
 else {
 
@@ -206,7 +206,7 @@ function start(teams){
  let team=!$('team').hidden,size=2,pool=ev.players.map(p=>p.name)
  if(pool.length<3)return alert('최소 3명이 필요합니다.')
  if(team&&(pool.length%size||pool.length<2*size))return alert('팀당 '+size+'명씩 최소 두 팀이 필요합니다. 참가 접수에서 명단을 조정하세요.')
- let url='control?event='+encodeURIComponent(ev.id)
+ let url=(ogPractice?'control?tutorial=1&event=':'control?event=')+encodeURIComponent(ev.id)
  let random=team&&document.querySelector('#team button').classList.contains('picked')
  if(team&&!teams)return teamSheet(pool,random)
  if(ev.studio){
@@ -241,6 +241,14 @@ $('plus').onclick=()=>{modes.push(1);rows()};$('minus').onclick=()=>{modes.pop()
 $('preset').onchange=()=>{modes=$('preset').selectedIndex?[1,1,1]:[0,0,0,1,1];rows()};
 document.querySelectorAll('.setup .switch').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelector('.picked').classList.remove('picked');b.classList.add('picked');$('team').hidden=!$('pair').classList.contains('picked');nextLabel();rows()}));
 if(ev.studio?.team){$('pair').click();if(!ev.studio.random)document.querySelectorAll('#team button')[1].click()}
+if(ogPractice)window.fillPractice=()=>{
+ const names=ev.players.map(p=>p.name)
+ for(const name of ['네온','스컬','오갱','루비','크라운','블랙잭','터보킴','제로백','미드나잇','와일드','피니셔','번아웃','레드존']){
+  if(names.length===12)break
+  if(!names.includes(name))names.push(name)
+ }
+ update(names)
+}
 rows();page();roster()
 }
 </script></html>
