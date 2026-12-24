@@ -53,7 +53,7 @@ function tick(){
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
  document.querySelector('.group').innerHTML='<b>ROUND '+String(p.round).padStart(2,'0')+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
- $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
+ $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
  $('info').textContent=p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
  if(k==='rank')return rank(p)
  if(k==='grid')return grid(p,h)

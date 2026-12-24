@@ -304,7 +304,8 @@ function submitTeam(h){
  else if(eligible(g).length===1){g.win=eligible(g)[0];g.done=true}
  }
  resetPick(g)
- if(dest?.heat!=null)s.h=dest.heat
+ if(s.tour&&!g.done&&g.runs.length===s.size){s.h=h;go=null}
+ else if(dest?.heat!=null)s.h=dest.heat
  else if(g.done)s.h=view().findIndex(v=>!v.done)
  },true)
  if(go)go()
@@ -382,12 +383,14 @@ function teamEdit(h){
 }
 function teamRow(g,h){
  const active=h===s.h&&!g.done,ids=eligible(g),totals=tally(g);
- let div=document.createElement('div');div.className='match '+(active?'current':'')+(g.done?' done':'')
+ const tie=s.tour&&!g.done&&g.runs.length===s.size
+ let div=document.createElement('div');div.className='match '+(tie?'ace ':'')+(active?'current':'')+(g.done?' done':'')
  div.innerHTML='<button class="pickHeat">'+(h+1)+'조<small>'+teamLabel(g)+'</small></button>'+g.n.map((id,k)=>{
  let t=s.teams[id],place=g.o.indexOf(k)
  let out=!g.done&&!ids.includes(k),auto=t.name===t.members.join(' · ')
- let results=g.runs.map((r,j)=>(j===2&&!g.runs.slice(0,2).some(r=>r.o[0]===k))?'':(j===s.size?'ACE':j+1+'경기')+' '+(s.tour?(r.pts[k]?'승':'패'):(r.o.includes(k)?(r.o.indexOf(k)+1)+'위':'이탈')+' '+r.pts[k]+'점')).filter(Boolean)
- return '<button class="slot lane '+(place>=0?'chosen':'')+(out?' out':'')+'" aria-pressed="'+(place>=0)+'" title="'+esc(t.name+' '+t.members.join(' ')).replaceAll('"','&quot;')+'"><span class="pickTeam"><span>'+(auto?t.members.map(esc).join('<span class="divider"> · </span>'):esc(t.name))+'</span><b>'+(g.win===k?'✓ ':'')+(place>=0?(s.tour?'승자':(place+1)+'위'):totals[k]+(s.tour?'승':'점'))+'</b></span><span class="members">'+(auto?'':t.members.map(esc).join(' · '))+'</span><small>'+results.join('　')+'</small></button>'
+ const badge=s.tour?(place>=0?'승자':totals[k]+'승'):g.done?'합계 '+totals[k]+'점':place<0?'—':(place+1)+'위 · '+(2-place)+'점'
+ let results=!s.tour&&!g.done?[]:g.runs.map((r,j)=>(j===2&&!g.runs.slice(0,2).some(r=>r.o[0]===k))?'':(j===s.size?'ACE':j+1+'경기')+' '+(s.tour?(r.pts[k]?'승':'패'):(r.o.includes(k)?(r.o.indexOf(k)+1)+'위':'이탈')+' '+r.pts[k]+'점')).filter(Boolean)
+ return '<button class="slot lane '+(place>=0?'chosen':'')+(out?' out':'')+'" aria-pressed="'+(place>=0)+'" title="'+esc(t.name+' '+t.members.join(' ')).replaceAll('"','&quot;')+'"><span class="pickTeam"><span>'+(auto?t.members.map(esc).join('<span class="divider"> · </span>'):esc(t.name))+'</span><b>'+(g.win===k?'✓ ':'')+badge+'</b></span><span class="members">'+(auto?'':t.members.map(esc).join(' · '))+'</span><small>'+results.join('　')+'</small></button>'
  }).join('')+(g.n.length===2?'<span></span>':'')+'<button class="'+(active?'finish metal':'edit')+'">'+(active?'완료':'···')+'</button>'
  div.oncontextmenu=e=>{e.preventDefault();teamEdit(h)}
  div.onclick=e=>{
@@ -414,7 +417,8 @@ function drawTeam(){
  let board=$('board'),finished=view().every(g=>g.done)
  board.innerHTML='<div class="labels"><span>조</span><b>01 레인</b><b>02 레인</b><b>03 레인</b><span>편집</span></div>'
  for(let [h,g] of view().entries())board.append(teamRow(g,h))
- if(!pending)$('lead').textContent='팀을 눌러 '+(s.tour?'승자를':'도착 순서를')+' 지정하세요.'
+ if(!pending&&s.tour&&view()[s.h]?.runs.length===s.size)$('lead').textContent='대장전 · 동점 팀 중 승자를 선택하세요.'
+ else if(!pending)$('lead').textContent='팀을 눌러 '+(s.tour?'승자를':'도착 순서를')+' 지정하세요.'
  if(pending)board.querySelector('.finish')?.classList.add('blink')
  let bar=document.createElement('div');bar.className='teamfoot';board.append(bar)
  if(!s.tour){
