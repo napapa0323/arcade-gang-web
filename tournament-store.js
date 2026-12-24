@@ -12,7 +12,16 @@
  function active(){const data=read();return data.events.find(e=>e.id===data.activeId)??null;}
  function activate(eventId){const data=read();if(!data.events.some(e=>e.id===eventId))throw Error('대회를 찾을 수 없습니다.');data.activeId=eventId;write(data);return getEvent(eventId);}
  function save(event){const data=read(),i=data.events.findIndex(e=>e.id===event.id);event.updatedAt=Date.now();if(i<0)data.events.push(event);else data.events[i]=event;data.activeId=event.id;write(data);return event;}
- function create({title,date,raceClass}){title=cleanName(title);if(!title||Array.from(title).length>40)throw Error('대회 이름은 1~40글자로 입력해주세요.');if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('대회 날짜를 선택해주세요.');return save({id:id(),title,date,raceClass:cleanName(raceClass)||'OPEN CLASS',players:[],rounds:null,bracketId:null,createdAt:Date.now()});}
+ function create({title,date,raceClass}){title=cleanName(title);if(!title||Array.from(title).length>40)throw Error('대회 이름은 1~40글자로 입력해주세요.');if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('대회 날짜를 선택해주세요.');
+  const match=/^테스트\s*([0-9]+)$/.exec(title);
+  const count=match?Number(match[1]):0;
+  if(match&&(count<1||count>30))throw Error('테스트 인원은 1~30명으로 입력해주세요. 예시: 테스트23');
+  const createdAt=Date.now();
+  const players=Array.from({length:count},(_,i)=>({
+   id:id(),name:'테스트'+String(i+1).padStart(2,'0'),registeredAt:createdAt
+  }));
+  return save({id:id(),title,date,raceClass:cleanName(raceClass)||'OPEN CLASS',players,rounds:null,bracketId:null,createdAt});
+ }
  function raceKey(event){return event?.bracketId?`arcade-gang-race:${event.id}:${event.bracketId}`:'arcade-gang-live-v2';}
  function raceState(event){const raw=storage().getItem(raceKey(event));if(!raw)return null;try{return JSON.parse(raw);}catch{throw Error('저장된 경기 결과를 읽지 못했습니다.');}}
  function hasResults(event){const race=raceState(event);return Object.keys(race?.winners??{}).length>0||([3,4].includes(race?.formatVersion)&&(race.history?.length??0)>0);}
