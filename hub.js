@@ -7,10 +7,21 @@
  function event(){current=current?S.getEvent(current.id):S.active();return current;}
  function canChangeRoster(){const e=event();if(!e)return false;if(S.hasResults(e))throw Error('경기 진행 화면의 참가자 관리에서 추가·수정·삭제해주세요.');if(e.rounds&&!confirm('명단을 바꾸면 기존 대진표를 다시 생성해야 합니다. 계속할까요?'))return false;return true;}
  const stages=['home','register','draw','results'];
+ function numbered(e){
+  return !!e && /^테스트\s*\d+$/.test(e.title) && !e.endedAt && (!e.rounds || !S.hasResults(e));
+ }
+ function demoLink(e,step){
+  return (step==='resume'&&e.studio?'control':'studio')+'?event='+encodeURIComponent(e.id)+(step==='draw'?'#rules':'');
+ }
  function route(next,fromHistory=false){
   if(next==='ready')next='draw';
   if(!stages.includes(next))next='home';
   if(next!=='home'&&!event()){toast('대회를 먼저 선택해주세요.');next='home';}
+  if((next==='register'||next==='draw')&&numbered(current)){
+   const dest=demoLink(current,next);
+   if(fromHistory)location.replace(dest);else location.assign(dest);
+   return;
+  }
   page=next;
   document.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);
   document.querySelectorAll('.steps [data-go]').forEach((button,index)=>{
@@ -144,7 +155,8 @@
   if(!button)return;
   attempt(()=>{
    current=S.activate(button.dataset.activate);
-   if(button.dataset.target==='live')location.href=raceLink(current);
+   if(numbered(current))location.href=demoLink(current,'resume');
+   else if(button.dataset.target==='live')location.href=raceLink(current);
    else route(button.dataset.target);
   });
  };
