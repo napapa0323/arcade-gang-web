@@ -13,8 +13,12 @@
 #awards .first:has(small){font-size:5.8cqw}
 #awards .platform .signature{inset:auto 0 2%;height:12%;flex-direction:row;gap:1.4cqw;mix-blend-mode:screen}
 #awards img{height:100%}#awards time{font:bold 2cqw Arial}#awards time:not(:empty){border-left:1px solid #aaa;padding-left:1.4cqw}
-@media(prefers-reduced-motion:no-preference){#awards .platform>div{animation:medalReveal .65s ease both}#awards .first{animation-delay:.25s}}
-@keyframes medalReveal{from{opacity:0;transform:translateY(1.5vh)}to{opacity:1;transform:none}}
 body:not(.deskPodium):has(#awards:not([hidden])) main{isolation:auto}
 body:not(.deskPodium):has(#awards:not([hidden])) header{z-index:190;opacity:0;transition:opacity .2s}
 body:not(.deskPodium):has(#awards:not([hidden])) header:is(:hover,:focus-within){opacity:1;background:#07070af5}
+#awards { overflow:hidden }
+#awards .spotlight { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#awards .platform.playing { overflow:hidden; mix-blend-mode:normal }
+#awards .playing .first { opacity:var(--winner-opacity,0); transform:translateY(var(--lift,0%)) scale(var(--zoom,1)) }
+#awards .playing .second,#awards .playing .third { opacity:var(--places,0) }
+#awards .playing .event,#awards .playing .signature { opacity:var(--details,0) }
