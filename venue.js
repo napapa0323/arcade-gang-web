@@ -81,6 +81,7 @@ const Venue=(()=>{
    if(!initial&&here===e.id&&key(old)!==key(e)){S.save(e);go((e.studio?'/control':'/studio')+'?event='+encodeURIComponent(e.id));return}
    S.save(e)
    if(d.air)localStorage.setItem('og-air',d.air)
+   else localStorage.removeItem('og-air')
   }
   race=d.race;rev=d.rev;remote=e||null
   if(!initial&&previous&&!race&&S.getEvent(previous)&&!S.getEvent(previous).endedAt)S.finish(previous)
@@ -129,7 +130,7 @@ const Venue=(()=>{
  async function write(e){
   const k=key(e),desk=k?JSON.parse(localStorage.getItem(k)||'null'):null
   let packet=desk?JSON.parse(localStorage.getItem('og-air')||'null'):null
-  const air=packet?.id===e.id&&!S.isTest(e)?JSON.stringify(packet):''
+  const air=packet?.id===e.id?JSON.stringify(packet):''
   const snapshot=await Relay.pack({event:e,desk})
   const d=await api('write',{race:e.id,snapshot,air})
   race=e.id;rev=d.rev;remote=e;localStorage.setItem('og-current-venue',race)

@@ -114,7 +114,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue3"></script><script src="broadcast.js?v=venue2"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=venue2"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
@@ -296,7 +296,7 @@ if(ogPractice){$('status').textContent='연습 중 · 송출 안 함';$('save').
 else {
  window.refreshDesk=()=>{let d=JSON.parse(localStorage.getItem(key)||'null');if(d){if(dlg.open)dlg.close();editMode(false);({s,past,future,alternates={}}=d);clearPending();draw()}}
  window.deskSync=Venue.mark
- $('save').textContent=TournamentStore.isTest(demoEvent)?'테스트 · 전광판 미송출':'클라우드 연결됨'
+ $('save').textContent='클라우드 연결됨'
  if(!localStorage.getItem(key)){save();air()}else if(JSON.parse(localStorage.getItem('og-air')||'null')?.id!==demoEvent.id)air()
 }
 function teamHeat(n){return {n,o:[],runs:[],chosen:n.map(()=>null),done:false,win:null}}
