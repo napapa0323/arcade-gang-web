@@ -45,8 +45,23 @@ function connectDisplay(api){
   })
   return {id:ev.id,title:ev.title,round:s.r+1,grand:s.finalIndex===s.r,finalists:Object.values(s.qualifiers||{}).map(label),stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
  }
+ // Keep the operator on the completed round. Only the public grid looks ahead.
+ function nextDraw(p){
+  const s=state()
+  if(s.qualifiers?.[s.r]==null||s.finalIndex===s.r||p.openRound||p.result||p.intro)return
+  const next=s.rounds.findIndex((rows,i)=>i>s.r&&rows.length)
+  if(next<0)return
+  const rows=s.rounds[next]
+  if(rows.some(g=>g.done||g.runs?.length||g.o.length))return
+  p.preview={
+   round:next+1,grand:s.finalIndex===next,tour:!!s.modes[next],
+   stage:s.finalIndex===next?'최종 결승':s.modes[next]?'조별 경기':'포인트전',
+   list:rows.map(g=>({names:g.n.map(id=>s.team?s.teams[id].name:id)}))
+  }
+ }
  function put(p){
-  try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent='송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
+  if(!p.freeze)nextDraw(p)
+  try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent=p.preview&&['auto','grid','rest'].includes(p.mode)?(p.preview.grand?'최종 결승':p.preview.round+'R')+' 대진표 대기':'송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
   catch{status.textContent='저장 공간 부족'}
  }
  function sync(wait=0,reason='',before=-1){

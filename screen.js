@@ -26,6 +26,7 @@ function read(){
  tick()
 }
 function scene(p,ms){
+ if(p.preview&&p.mode==='auto')return 'grid'
  if(p.qualifier)return ms<10000?'qualifier':'grid'
  if(p.mode==='rest'&&p.end>Date.now())return p.tour||ms%25000<15000?'grid':'rank'
  if(p.mode!=='auto'&&p.mode!=='rest')return p.mode
@@ -72,12 +73,13 @@ function tick(){
  if(stamp===k)return
  stamp=k
  if(k==='qualifier')return showWinner(p,ms)
+ if(k==='grid'&&p.preview){p={...p,...p.preview};h=-1}
  $('roundWinner').hidden=true
  $('sweep').innerHTML='<i></i>'
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
  document.querySelector('.group').innerHTML='<b>'+(p.grand?'FINAL':'ROUND '+String(p.round).padStart(2,'0'))+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
- $('msg').textContent=({grid:p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
+ $('msg').textContent=({grid:p.preview?'경기 시작 대기':p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
  $('info').textContent=p.finalists?.length?'결승 진출　'+p.finalists.map(short).join(' · '):p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
  if(k==='rank'){if(p.h<0&&p.totals.length){let leaders=p.totals.filter(t=>t[1]===p.totals[0][1]);$('msg').textContent=(leaders.length===1?'누적 1위　'+short(leaders[0][0]):'공동 1위　'+leaders.length+(p.team?'팀':'명'))+'　'+leaders[0][1]+'점'}return rank(p)}
  if(k==='grid')return grid(p,h)
