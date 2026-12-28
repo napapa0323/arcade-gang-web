@@ -432,7 +432,15 @@ function teamEdit(h){
    const title=j===s.size?'대장전':(j+1)+'경기'
    if(s.tour)return '<label class="runEdit">'+title+' 승자<select data-run="'+j+'">'+choices+'</select></label>'
    return '<div class="runEdit">'+title+g.n.map((id,k)=>'<label>'+(k+1)+'레인<select data-run="'+j+'">'+['이탈','1위','2위','3위'].map((x,n)=>'<option value="'+n+'" '+(run.o.indexOf(k)+1===n?'selected':'')+'>'+x+'</option>').join('')+'</select></label>').join('')+'</div>'
-  }).join('')+'</details>'
+  }).join('')
+  if(grandFinal()&&g.done){
+   const places=g.podium?.[0]===g.win?g.podium:[g.win]
+   for(let n=2;n<=g.n.length;n++){
+    const options=g.n.map((id,k)=>k===g.win?'':'<option value="'+k+'" '+(places[n-1]===k?'selected':'')+'>'+esc(labelOf(id))+'</option>').join('')
+    body+='<label class="runEdit">'+n+'위<select data-medal="'+n+'"><option value="">미입력</option>'+options+'</select></label>'
+   }
+  }
+  body+='</details>'
  }
  function apply(){
   const teams=copy(s.teams),runs=copy(g.runs)
@@ -467,9 +475,23 @@ function teamEdit(h){
    }else{win=null;done=false}
   }
   let dest=$('toTeam')?.value
-  if(!changed&&!dest&&JSON.stringify(teams)===JSON.stringify(s.teams))return
+  let podium
+  if(grandFinal()&&done){
+   podium=[win]
+   if(win===g.win){
+    const places=Array.from($('body').querySelectorAll('[data-medal]'),el=>el.value)
+    if(!places[0]&&places[1]){alert('2위부터 입력해 주세요.');return false}
+    for(const place of places.filter(Boolean)){
+     if(podium.includes(+place)){alert('같은 팀을 두 번 선택할 수 없습니다.');return false}
+     podium.push(+place)
+    }
+   }
+  }
+  const ranked=podium&&String(podium)!==String(g.podium||[g.win])
+  if(!changed&&!ranked&&!dest&&JSON.stringify(teams)===JSON.stringify(s.teams))return
   change('팀 명단·경기 수정',()=>{
    s.teams=teams
+   if(grandFinal())g.podium=podium
    if(dest){
     const [j,k]=dest.split('-').map(Number),i=+$('fromTeam').value
     ;[g.n[i],rows[j].n[k]]=[rows[j].n[k],g.n[i]]
@@ -482,7 +504,7 @@ function teamEdit(h){
   })
  }
  const acts=[['취소',()=>{}]]
- if(g.runs.length)acts.push(['직전 경기 다시 입력',()=>change('경기 재입력',()=>{resetBranch();s.promoted=null;let r=g.runs.pop();g.o=r.o;g.chosen=r.chosen;g.done=false;g.win=null;s.h=h},true)])
+ if(g.runs.length)acts.push(['직전 경기 다시 입력',()=>change('경기 재입력',()=>{resetBranch();s.promoted=null;let r=g.runs.pop();g.o=r.o;g.chosen=r.chosen;g.done=false;g.win=null;delete g.podium;s.h=h},true)])
  acts.push(['변경 적용',apply])
  modal((h+1)+'조 · 팀 편집',body,acts)
  if(s.tour)$('body').querySelectorAll('[data-run]').forEach((select,j)=>select.value=g.runs[j].o[0])
@@ -583,23 +605,8 @@ function finalsBar(){
  if(view().length===1&&g.done){
   const id=g.n[s.team?g.win:g.o[0]]
   if(grandFinal()){
-   const win=s.team?g.win:g.o[0]
-   const others=g.n.map((id,k)=>k).filter(k=>k!==win&&g.n[k]!==''&&g.n[k]!=null)
-   bar.innerHTML='<span>최종 우승　<strong>'+esc(labelOf(id))+'</strong></span><button id="medals">2·3위 지정</button><button class="metal" id="showAwards">시상 화면 송출</button>'
-   if(others.length===1)bar.querySelector('#medals').textContent='2위 지정'
+   bar.innerHTML='<span>최종 우승　<strong>'+esc(labelOf(id))+'</strong></span><button class="metal" id="showAwards">시상 화면 송출</button>'
    bar.querySelector('#showAwards').onclick=()=>{air(0,'시상식');previewAwards(g)}
-   bar.querySelector('#medals').onclick=()=>{
-    const choices=others.map(k=>'<option value="'+k+'">'+esc(labelOf(g.n[k]))+'</option>').join('')
-    const fields=[2,3].slice(0,others.length)
-    modal('최종 시상 순위','<p>우승　'+esc(labelOf(id))+'</p>'+fields.map(n=>'<label style="display:flex;align-items:center;gap:1em;margin:1em 0">'+n+'위<select id="medal'+n+'"><option value="">표시 안 함</option>'+choices+'</select></label>').join('')+'<p id="awardError" role="alert"></p>',[['취소',()=>{}],['시상 화면에 반영',()=>{
-     const places=fields.map(n=>$( 'medal'+n ).value).map(v=>v===''?null:Number(v))
-     if(places[0]!=null&&places[0]===places[1]){$('awardError').textContent='같은 선수를 두 번 선택할 수 없습니다.';return false}
-     if(places[0]==null&&places[1]!=null){$('awardError').textContent='2위부터 지정해 주세요.';return false}
-     change('시상 순위 지정',()=>{g.podium=[win,...places];if(!s.team)g.o=g.podium.filter(k=>k!=null)})
-     air(0,'시상 순위')
-    }]])
-    if(g.podium?.[0]===win)fields.forEach(n=>$('medal'+n).value=g.podium[n-1]??'')
-   }
   }
   else if(s.qualifiers?.[s.r]==null){
    const b=document.createElement('button');b.className='metal'
