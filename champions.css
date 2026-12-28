@@ -1,0 +1,20 @@
+#awards{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:180;pointer-events:none}
+#awards .platform{position:relative;container-type:inline-size;width:min(100vw,177.778dvh);aspect-ratio:16/9;background:url(champions.png) center/100% 100% no-repeat;isolation:isolate;text-align:center;color:white}
+#awards .platform>div{position:absolute;white-space:nowrap;line-height:1.08;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#awards .event{inset:.45% 10% auto;height:7%;font-size:3.15cqw}
+#awards .event b{background:linear-gradient(white,#b6b6bc 54%,#fff);background-clip:text;color:transparent}
+#awards .platform b,#awards small{display:block;width:100%;font-family:"Malgun Gothic",sans-serif;font-weight:1000;letter-spacing:-.05em;-webkit-text-stroke:.02em}
+#awards .first{inset:50.5% 32% auto;height:16.5%;font-size:7.2cqw}
+#awards .second,#awards .third{top:53%;width:27%;height:19%;font-size:4.65cqw}
+#awards .second{left:4.5%}#awards .third{right:4.5%}
+#awards .second:after,#awards .third:after{position:absolute;top:109%;font: bold 4.7cqw/1 Georgia,serif;background:linear-gradient(white,#777 48%,white 80%);background-clip:text;color:transparent}
+#awards .second:after{content:"Ⅱ"}#awards .third:after{content:"Ⅲ"}
+#awards .platform small{font-size:1.65cqw;color:#e7dfd3}
+#awards .first:has(small){font-size:5.8cqw}
+#awards .platform .signature{inset:auto 0 2%;height:12%;flex-direction:row;gap:1.4cqw;mix-blend-mode:screen}
+#awards img{height:100%}#awards time{font:bold 2cqw Arial}#awards time:not(:empty){border-left:1px solid #aaa;padding-left:1.4cqw}
+@media(prefers-reduced-motion:no-preference){#awards .platform>div{animation:medalReveal .65s ease both}#awards .first{animation-delay:.25s}}
+@keyframes medalReveal{from{opacity:0;transform:translateY(1.5vh)}to{opacity:1;transform:none}}
+body:has(#awards:not([hidden])) main{isolation:auto}
+body:has(#awards:not([hidden])) header{z-index:190;opacity:0;transition:opacity .2s}
+body:has(#awards:not([hidden])) header:is(:hover,:focus-within){opacity:1;background:#07070af5}

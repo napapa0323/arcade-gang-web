@@ -43,7 +43,7 @@ function connectDisplay(api){
    }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
    return {names,live,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.done?'완료':s.tour&&g.runs.length===s.size?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
   })
-  return {id:ev.id,title:ev.title,round:s.r+1,grand:s.finalIndex===s.r,finalists:Object.values(s.qualifiers||{}).map(label),stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
+  return {id:ev.id,title:ev.title,date:ev.date,podium:s.finalIndex===s.r&&rows.length===1?rows[0].podium:null,round:s.r+1,grand:s.finalIndex===s.r,finalists:Object.values(s.qualifiers||{}).map(label),stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
  }
  // Keep the operator on the completed round. Only the public grid looks ahead.
  function nextDraw(p){
@@ -66,6 +66,7 @@ function connectDisplay(api){
  }
  function sync(wait=0,reason='',before=-1){
   clearTimeout(delay)
+  if(frozen&&reason==='시상식'){frozen=false;el('pause').textContent='송출 일시 정지'}
   if(frozen)return
   let done=reason.includes('결과')&&!reason.includes('재입력')
   if(reason)mode='auto',end=0
@@ -89,6 +90,7 @@ function connectDisplay(api){
     put(p)
     return
    }
+   if(reason==='시상식')p.replayAwards=true
    if(reason)el('sendMode').value='auto'
    if(done&&p.list[before]){
     let g=view()[before],run=g.runs?.at(-1)

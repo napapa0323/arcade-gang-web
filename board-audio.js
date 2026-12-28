@@ -48,7 +48,9 @@ const BoardSound=(()=>{
   const roundKey=p.id+':'+p.round
   const opening=round!==roundKey
   round=roundKey
-  if(scene==='qualifier'){
+  if(scene==='awards'){
+   if((p.result||p.replayAwards)&&ms<3000)play(voice('wow-winner'),.25)
+  }else if(scene==='qualifier'){
    if(ms<2200)play(voice('you-win'),Math.max(0,2-ms/1000))
   }else if(scene==='win'){
    const r=p.result

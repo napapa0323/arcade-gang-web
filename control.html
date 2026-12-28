@@ -114,7 +114,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=nextdraw1"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=champ1"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
@@ -276,7 +276,7 @@ change(label+'편집',()=>{resetBranch();if(s.stage)view()[h]=cur;else s.rounds=
 }
 let options=view().map((v,i)=>v.done||h===i?'':v.n.map((n,k)=>'<option value="'+i+'-'+k+'">'+(i+1)+'조 '+(k+1)+'레인 · '+esc(n||'빈자리')+'</option>').join('')).join('');
 let content='<div class="editgrid muted"><span>레인</span><span>닉네임</span><span>경기 결과</span><span>이동 · 교환</span><span>삭제</span></div>'+g.n.map((n,k)=>'<div class="editgrid"><i style="color:'+['#6adeff','#d094ff','#ff87b0'][k]+'">0'+(k+1)+'</i><input aria-label="'+(k+1)+'레인 닉네임" maxlength="12" placeholder="참가자 추가" value="'+esc(n)+'"><select aria-label="순위" id="rank'+k+'">'+(s.tour?['—','승자']:[g.done?'이탈 0점':'미입력','1위 2점','2위 1점','3위 0점']).map((x,i)=>'<option value="'+i+'" '+(g.o.indexOf(k)+1===i?'selected':'')+'>'+x+'</option>').join('')+'</select><select aria-label="이동" id="move'+k+'" '+(g.done||s.stage?'disabled':'')+'><option value="">그대로</option>'+options+'</select><button aria-label="삭제">×</button></div>').join('')+'<p>명단 변경은 이후 라운드에도 반영됩니다. 이미 끝난 다른 경기는 유지됩니다.</p>';
-modal(label+(add<0?'편집':'참가자 추가'),content,[[g.done?'재경기':'순위 초기화',()=>{if(g.done){change(label+'재경기',()=>{resetBranch();g.o=[];g.done=false;s.h=h},true)}else{for(let k=0;k<3;k++)$('rank'+k).value=0;return false}}],['취소',()=>{}],['변경 적용',apply]]);
+modal(label+(add<0?'편집':'참가자 추가'),content,[[g.done?'재경기':'순위 초기화',()=>{if(g.done){change(label+'재경기',()=>{resetBranch();g.o=[];g.done=false;delete g.podium;s.h=h},true)}else{for(let k=0;k<3;k++)$('rank'+k).value=0;return false}}],['취소',()=>{}],['변경 적용',apply]]);
 let inputs=$('body').querySelectorAll('input');
 if(s.stage||grandFinal()){inputs.forEach(x=>x.disabled=true);$('body').querySelectorAll('button').forEach(b=>b.disabled=true);$('body').querySelector('p').textContent='진출자 명단은 이전 경기 결과에 따라 결정됩니다.'}
 if(s.tour)for(let i=0;i<3;i++)$('rank'+i).onchange=()=>{if($('rank'+i).value==='1')for(let k=0;k<3;k++)if(i!==k)$('rank'+k).value=0};
@@ -496,7 +496,24 @@ function finalsBar(){
  const g=view()[0]
  if(view().length===1&&g.done){
   const id=g.n[s.team?g.win:g.o[0]]
-  if(grandFinal())bar.innerHTML='<span>최종 우승　<strong>'+esc(labelOf(id))+'</strong></span>'
+  if(grandFinal()){
+   const win=s.team?g.win:g.o[0]
+   const others=g.n.map((id,k)=>k).filter(k=>k!==win&&g.n[k]!==''&&g.n[k]!=null)
+   bar.innerHTML='<span>최종 우승　<strong>'+esc(labelOf(id))+'</strong></span><button id="medals">2·3위 지정</button><button class="metal" id="showAwards">시상 화면 송출</button>'
+   if(others.length===1)bar.querySelector('#medals').textContent='2위 지정'
+   bar.querySelector('#showAwards').onclick=()=>air(0,'시상식')
+   bar.querySelector('#medals').onclick=()=>{
+    const choices=others.map(k=>'<option value="'+k+'">'+esc(labelOf(g.n[k]))+'</option>').join('')
+    const fields=[2,3].slice(0,others.length)
+    modal('최종 시상 순위','<p>우승　'+esc(labelOf(id))+'</p>'+fields.map(n=>'<label style="display:flex;align-items:center;gap:1em;margin:1em 0">'+n+'위<select id="medal'+n+'"><option value="">표시 안 함</option>'+choices+'</select></label>').join('')+'<p id="awardError" role="alert"></p>',[['취소',()=>{}],['시상 화면에 반영',()=>{
+     const places=fields.map(n=>$( 'medal'+n ).value).map(v=>v===''?null:Number(v))
+     if(places[0]!=null&&places[0]===places[1]){$('awardError').textContent='같은 선수를 두 번 선택할 수 없습니다.';return false}
+     change('시상 순위 지정',()=>{g.podium=[win,...places]})
+     air(0,'시상 순위')
+    }]])
+    if(g.podium?.[0]===win)fields.forEach(n=>$('medal'+n).value=g.podium[n-1]??'')
+   }
+  }
   else if(s.qualifiers?.[s.r]==null){
    const b=document.createElement('button');b.className='metal'
    b.textContent='결승 진출 확정'
