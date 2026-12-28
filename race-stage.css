@@ -101,3 +101,4 @@
 
 @media screen{.arena header #print{color:#f5ecff}.duel #board :is(.row,.match).current{background:none;box-shadow:none;border-color:transparent}}
 @media screen and (max-width:900px){.duel #board :is(.match,.row) .lane{grid-row:1;min-width:0;padding:4px 3px 42px}.duel #board .match .pickHeat{grid-row:2;grid-column:1}.duel #board .match .slot .pickTeam{display:flex}.duel #board .match .members{font-size:12px}.duel #board .laneTitle{white-space:nowrap}.duel #board :is(.finish,.edit){grid-column:2/-1}}
+@media screen{.grandStage footer [data-air=grid],.grandStage header #print{display:none}}

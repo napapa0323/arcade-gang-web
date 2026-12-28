@@ -96,22 +96,28 @@ function tick(){
  let seconds=Math.max(0,Math.ceil((p.end-(p.freeze||Date.now()))/1000))
  $('clock').textContent=seconds?'휴식 '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):''
  BoardSound.sync(p,k,ms)
+ // Keep the finalist preview silent until the operator opens the final.
+ if(k==='grid'&&p.preview){p={...p,...p.preview};h=-1}
+ if(p.grand&&p.list.length===1&&k==='grid'){
+  h=0
+  group=p.list[0]
+  k=group.done&&group.winner!=null?'awards':'cards'
+ }
  if(stamp===k)return
  stamp=k
  $('awards').hidden=k!=='awards'
  if(k==='qualifier')return showWinner(p,ms)
- if(k==='grid'&&p.preview){p={...p,...p.preview};h=-1}
  $('roundWinner').hidden=true
  if(k==='awards')return showAwards(p)
  $('sweep').innerHTML='<i></i>'
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards
- document.querySelector('.group').innerHTML='<b>'+(p.grand?'FINAL':'ROUND '+String(p.round).padStart(2,'0'))+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(h+1)+'조':k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
- $('msg').textContent=({grid:p.preview?'경기 시작 대기':p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:group?.heat||'현재 경기'})[k]
+ document.querySelector('.group').innerHTML='<b>'+(p.grand?'FINAL':'ROUND '+String(p.round).padStart(2,'0'))+'</b><i></i>'+esc(p.stage)+'<i></i><strong id="heat">'+(cards?(p.grand?'':(h+1)+'조'):k==='rank'?'누적 순위':'전체 대진표')+'</strong>'
+ $('msg').textContent=({grid:p.preview?'경기 시작 대기':p.list.filter(g=>g.done).length+' / '+p.list.length+'조 완료',rank:'포인트 합산',win:'경기 결과',intro:group?.heat==='대장전'?'대장전 · 동점 팀 소개':p.team?'팀 소개':'선수 소개',cards:p.grand&&p.preview?'결승 시작 대기':group?.heat||'현재 경기'})[k]
  $('info').textContent=p.finalists?.length?'결승 진출　'+p.finalists.map(short).join(' · '):p.title;$('label').textContent=p.freeze?'일시 정지':'ARCADE GANG';$('line').hidden=true
  if(k==='rank'){if(p.h<0&&p.totals.length){let leaders=p.totals.filter(t=>t[1]===p.totals[0][1]);$('msg').textContent=(leaders.length===1?'누적 1위　'+short(leaders[0][0]):'공동 1위　'+leaders.length+(p.team?'팀':'명'))+'　'+leaders[0][1]+'점'}return rank(p)}
  if(k==='grid')return grid(p,h)
- let row=k==='win'?p.result.names:group.live,heat=0,groups=[row]
+ let row=k==='win'?p.result.names:(group.live||group.names),heat=0,groups=[row]
  $('cards').innerHTML=Array.from({length:3}).map((n,i)=>'<button class="lane"><div class="inner"><div class="streak"></div><div class="medal"><div class="label">LANE</div><div class="number">0'+(i+1)+'</div><div class="result" hidden><svg viewBox="0 0 32 32"><path d="M5 23 2 8l8 6 6-10 6 10 8-6-3 15Z M6 27h20"/></svg>WINNER</div><i class="star"></i></div><div class="name"></div></div></button>').join('')+'<i class="vs">VS</i><i class="vs">VS</i>';
  document.querySelectorAll('.lane').forEach((el,i)=>{
  el.disabled=true;el.querySelector('.name').textContent=short(row[i])
@@ -130,6 +136,7 @@ function tick(){
  if(k==='intro'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateY(12vh) scale(.8)'},{opacity:1,transform:'none'}],{duration:500,delay:i*2700-ms+(p.result?7200:0),fill:'backwards'})
  })
  let next=k==='win'?p.h:Array.from({length:p.list.length-1},(_,i)=>(h+i+1)%p.list.length).find(i=>!p.list[i].done)
+ $('queue').hidden=p.grand
  $('queue').innerHTML=p.list[next]?'<b>다음 출전　'+(next+1)+'조</b>'+p.list[next].names.map((n,i)=>'<span><small style="color:'+colors[i]+'">0'+(i+1)+'</small>'+esc(short(n))+'</span>').join(''):'<b>마지막 조</b>'
 }
 window.onstorage=e=>{if(!window.fixedBoard&&e.key==='og-air')read()};window.addEventListener('boardUpdate',read)

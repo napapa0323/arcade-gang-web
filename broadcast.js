@@ -60,12 +60,12 @@ function connectDisplay(api){
   p.preview={
    round:next+1,grand:s.finalIndex===next,tour:!!s.modes[next],
    stage:s.finalIndex===next?'최종 결승':s.modes[next]?'조별 경기':'포인트전',
-   list:rows.map(g=>({names:g.n.map(id=>s.team?s.teams[id].name:id)}))
+   list:rows.map(g=>({names:g.n.map(id=>s.team?s.teams[id].name:id),members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null}))
   }
  }
  function put(p){
   if(!p.freeze)nextDraw(p)
-  try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent=p.preview&&['auto','grid','rest'].includes(p.mode)?(p.preview.grand?'최종 결승':p.preview.round+'R')+' 대진표 대기':'송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
+  try{localStorage.setItem(key,JSON.stringify(p));window.deskSync?.();status.textContent=p.preview&&['auto','grid','rest'].includes(p.mode)?(p.preview.grand?'최종 결승 명단 대기':p.preview.round+'R 대진표 대기'):'송출　'+p.round+'R · '+(p.h<0?'종료':(p.h+1)+'조')}
   catch{status.textContent='저장 공간 부족'}
  }
  function sync(wait=0,reason='',before=-1){
@@ -89,8 +89,8 @@ function connectDisplay(api){
    if(reason==='라운드 이동'){
     stop()
     p.openRound=true
-    p.mode='grid'
-    el('sendMode').value='grid'
+    p.mode=p.grand?'auto':'grid'
+    el('sendMode').value=p.mode
     put(p)
     return
    }
