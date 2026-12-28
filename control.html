@@ -201,12 +201,42 @@ armBack()
 window.addEventListener('popstate',()=>{
  armBack()
  if(document.documentElement.hasAttribute('data-locked'))return
+ if(!$('awards').hidden){closePodium();return}
  if(dlg.open){dlg.close();editMode(false);return}
  if(editing){editMode(false);return}
  if(!past.length)return toast('취소할 작업이 없습니다.')
  $('undo').click()
 })
-function revert(a,b){clearPending();if(!a.length)return;let item=a.pop();b.push({s,label:item.label});s=item.s;draw();save();air(0,"undo");toast(item.label+(a===past?' 취소':' 다시 실행'))}
+function revert(from,to){
+ const item=from.at(-1)
+ if(!item)return
+ const previous=item.s
+ const previousRows=previous.stage?previous.trees[previous.r][previous.stage-1]:previous.rounds[previous.r]
+ const cancelFinal=from===past&&grandFinal()&&view().length===1&&view()[0].done&&
+  previous.r===s.r&&previous.stage===s.stage&&previousRows[0]?.done===false
+ function apply(){
+  if(from.at(-1)!==item)return
+  clearPending()
+  from.pop()
+  to.push({s,label:item.label})
+  s=previous
+  if(cancelFinal){
+   // The pre-confirm snapshot still contains the old finish order.
+   const final=view()[0]
+   final.o=[]
+   delete final.podium
+   s.h=0
+  }
+  draw()
+  save()
+  air(0,'undo')
+  toast(item.label+(from===past?' 취소':' 다시 실행'))
+ }
+ if(cancelFinal){
+  modal('최종 결승 결과 취소','<p>마지막 경기 결과를 취소하고 순위를 다시 입력하시겠습니까?</p>',
+   [['결과 유지',()=>{}],['결과 취소',apply]])
+ }else apply()
+}
 function esc(n){return n.replaceAll('&','&amp;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function result(g,k){let i=g.o.indexOf(k);return [i<0?'이탈':(i+1)+'위',racePoints(s,g.o,k)]}
 function pointLabels(){return ['1위','2위','3위','이탈'].map((l,i)=>l+' '+(s.scoring||[2,1,0,0])[i]+'점')}
@@ -369,7 +399,12 @@ if(s.tour)for(let i=0;i<3;i++)$('rank'+i).onchange=()=>{if($('rank'+i).value==='
 $('body').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{inputs[k].value='';let r=+$('rank'+k).value;$('rank'+k).value=0;if(r)for(let i=0;i<3;i++)if(+$('rank'+i).value>r)$('rank'+i).value--;inputs[k].focus()});if(add>=0)inputs[add].focus()
 }
 $('undo').onclick=()=>revert(past,future);$('redo').onclick=()=>revert(future,past);
-document.onkeydown=e=>{if(document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;if(editing){if(e.key==='Escape')editMode(false);return}if(e.key==='Escape'){clearPending();draw();document.body.classList.remove('printing')}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key==='y'?'redo':'undo').click()}};
+document.onkeydown=e=>{
+ if(!$('awards').hidden){
+  if(e.key==='Escape'||(e.ctrlKey&&e.key==='z')){e.preventDefault();closePodium()}
+  return
+ }
+ if(document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;if(editing){if(e.key==='Escape')editMode(false);return}if(e.key==='Escape'){clearPending();draw();document.body.classList.remove('printing')}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key==='y'?'redo':'undo').click()}};
 $('restore').onclick=()=>modal('경기 복구','<p>라운드 복구는 현재 명단을 유지하고 '+(s.r+1)+'R 결과만 지웁니다.<br>대회 재시작은 처음 편성한 명단으로 돌아갑니다. 두 작업 모두 실행 취소할 수 있습니다.</p>',[['취소',()=>{}],['대회 재시작',()=>{change('대회 재시작',()=>{s=initial();s.rounds[0].forEach(v=>{v.done=false;v.o=[]});s.h=0});air()}],['라운드 복구',()=>{change('라운드 복구',()=>{s.stage=0;s.trees[s.r]=[];if(s.team){s.rounds[s.r]=s.rounds[s.r].map(g=>teamHeat(g.n));s.promoted=null}view().forEach(v=>{v.done=false;v.o=[]});s.h=0});air()}]]);
 function paper(){
 let now=new Date(),date=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,'0')).join('.');
