@@ -78,7 +78,7 @@ function grid(p,idx){
  }
  box.innerHTML='<div class="matches"></div><div class="qualified">'+columns.join('')+'</div>'
  }else box.innerHTML='<div class="matches"></div>'
- box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+(feeds[j]||'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small class="'+(g.score[k]==null?'dnf':'')+'">'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
+ box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+(feeds[j]||'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small class="'+(g.score[k]==null||g.dnf?.[k]?'dnf':'')+'">'+(g.score[k]==null?'이탈':(g.dnf?.[k]?'이탈 ':'')+g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
 }
 function rank(p){
  let box=$('table');box.className='ranks'
@@ -123,8 +123,8 @@ function tick(){
  if(group.members&&row[i]){let line=document.createElement('small');line.className='teamLine';if(row[i]===group.members[i]){let names=row[i].split(' · ');el.querySelector('.name').textContent=short(names[0]);line.textContent=short(names[1])}else line.textContent=group.members[i];el.querySelector('.name').append(line);el.querySelector('.name').classList.add('teamName')}
  if(k==='win'&&!p.tour&&row[i]){
   const score=document.createElement('b'),pts=p.result.points?.[i]
-  score.className='racePoints'+(pts==null?' dnf':'')
-  score.textContent=pts==null?'이탈':pts+'점'
+  score.className='racePoints'+(pts==null||p.result.dnf?.[i]?' dnf':'')
+  score.textContent=pts==null?'이탈':(p.result.dnf?.[i]?'이탈 ':'')+pts+'점'
   el.querySelector('.name').append(score)
  }
  if(k==='intro'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateY(12vh) scale(.8)'},{opacity:1,transform:'none'}],{duration:500,delay:i*2700-ms+(p.result?7200:0),fill:'backwards'})

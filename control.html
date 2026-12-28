@@ -108,13 +108,13 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 <link rel="stylesheet" href="mobile.css"><main>
 <header><div class="flex"><img src="studio-wordmark.png" alt="Arcade Gang"><a href="./" style="color:white;text-decoration:none">대회 홈</a><small id="eventName"></small></div>
 <div class="flex"><button id="lockDesk" data-lock>잠금</button><button id="editMode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>편집</span></button><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h12q6 0 6 8"/></svg>실행 취소</button><button id="redo"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg>다시 실행</button><button class="metal" id="print"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM18 11h1"/></svg>대진표 인쇄</button></div></header>
-<nav><div class="flex"><button id="configure">경기 설정</button><select hidden id="mode" aria-label="경기 방식"><option>개인 토너먼트</option><option>개인 포인트전</option><option>팀 토너먼트</option><option>팀 포인트전</option></select><div class="flex tabs" id="tabs"></div></div><div class="flex"><span id="count"></span><input type="search" id="search" placeholder="선수 검색" aria-label="선수 검색"><button id="restore">복구</button></div></nav>
+<nav><div id="stageInfo"></div><div class="flex"><button id="configure">경기 설정</button><select hidden id="mode" aria-label="경기 방식"><option>개인 토너먼트</option><option>개인 포인트전</option><option>팀 토너먼트</option><option>팀 포인트전</option></select><div class="flex tabs" id="tabs"></div></div><div class="flex"><span id="count"></span><input type="search" id="search" placeholder="선수 검색" aria-label="선수 검색"><button id="restore">복구</button></div></nav>
 <div id="wrap"><div id="board"></div><aside id="branches"></aside></div>
-<footer><div class="flex"><span id="status"></span><a href="/display" target="_blank" rel="noopener" style="color:#e2c5ff">전광판 열기 ↗</a><button id="pause">송출 일시 정지</button><select id="sendMode" aria-label="송출 화면"><option value="auto">자동 송출</option><option value="cards">현재 대진</option><option value="grid">대진표</option><option value="rank">포인트 순위</option><option value="rest1">휴식 1분</option><option value="rest5">휴식 5분</option><option value="rest10">휴식 10분</option></select><button id="sound" title="이 기기에서만 재생합니다">기기 소리 켜기</button></div><small id="lead"></small><small id="save">이 기기에 자동 저장</small></footer>
+<footer><div class="flex"><span id="status"></span><a href="/display" target="_blank" rel="noopener" style="color:#e2c5ff">전광판 열기 ↗</a><button data-air="grid">대진표</button><button data-air="cards">현재 경기</button><button id="pause">송출 일시 정지</button><select id="sendMode" aria-label="송출 화면"><option value="auto">자동 송출</option><option value="cards">현재 대진</option><option value="grid">대진표</option><option value="rank">포인트 순위</option><option value="rest1">휴식 1분</option><option value="rest5">휴식 5분</option><option value="rest10">휴식 10분</option></select><button id="sound" title="이 기기에서만 재생합니다">기기 소리 켜기</button></div><small id="lead"></small><small id="save">이 기기에 자동 저장</small></footer>
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=champ1"></script><script>
+<link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="race-stage.css"><script src="tutorial.js?v=ratings1"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=ratings1"></script><script src="broadcast.js?v=ratings1"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
@@ -127,7 +127,7 @@ const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x)),ke
 function groupSizes(n){let a=[];while(n>0){let count=n===4?2:Math.min(3,n);a.push(count);n-=count}return a}
 function initial(){
  let {team,size,teams,rounds,modes}=copy(demoEvent.studio)
- return {team,teams,size,modes,tour:!!modes[0],rounds:rounds.map(rows=>rows.map(n=>team?teamHeat(n.filter(x=>x!=null).map(Number)):{n:n.map(x=>x||''),o:[],done:false})),trees:modes.map(()=>[]),stage:0,r:0,h:0,promoted:null}
+ return {team,teams,size,modes,scoring:demoEvent.studio.scoring||[2,1,0,0],tour:!!modes[0],rounds:rounds.map(rows=>rows.map(n=>team?teamHeat(n.filter(x=>x!=null).map(Number)):{n:n.map(x=>x||''),o:[],done:false})),trees:modes.map(()=>[]),stage:0,r:0,h:0,promoted:null}
 }
 
 let alternates={},s=initial(),past=[],future=[],paused=false,timer,hint,view=()=>s.stage?s.trees[s.r][s.stage-1]:s.rounds[s.r],dlg=$('dlg');
@@ -184,7 +184,8 @@ function change(label,fn,broadcast=false){
 const air=ogPractice?()=>{}:connectDisplay({el:$,state:()=>s,view,ev:demoEvent,stage:stageName});
 function revert(a,b){clearPending();if(!a.length)return;let item=a.pop();b.push({s,label:item.label});s=item.s;draw();save();air(0,"undo");toast(item.label+(a===past?' 취소':' 다시 실행'))}
 function esc(n){return n.replaceAll('&','&amp;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
-function result(g,k){let i=g.o.indexOf(k);return i<0?['이탈',0]:[(i+1)+'위',2-i]}
+function result(g,k){let i=g.o.indexOf(k);return [i<0?'이탈':(i+1)+'위',racePoints(s,g.o,k)]}
+function pointLabels(){return ['1위','2위','3위','이탈'].map((l,i)=>l+' '+(s.scoring||[2,1,0,0])[i]+'점')}
 function stageName(){return grandFinal()?'최종 결승':view().length===1?'결승':view().length<=3?'준결승':s.stage?'준준결승':'조별 경기'}
 function resetBranch(){if(s.tour)s.trees[s.r].length=s.stage}
 function idx(){return (s.team?2:0)+(s.tour?0:1)}
@@ -203,6 +204,61 @@ s.trees[s.r][s.stage]=round;s.stage++;s.h=0},true);$('branches').append(btn)
 }
 }
 function draw(){
+ const stage=s.tour&&view().length<=3
+ document.body.classList.toggle('arena',stage)
+ document.body.classList.toggle('duel',stage&&view().length===1)
+ document.body.classList.toggle('grandStage',stage&&grandFinal())
+ drawBoard()
+ if(stage)stageLayout()
+}
+function stageLayout(){
+ const rows=view(),final=rows.length===1,grand=grandFinal()
+ const title=grand?'최종 결승':final?'결승':'준결승'
+ const count=rows.filter(g=>g.done).length
+ const subtitle=grand?'최종 우승자 결정':final?'최종 결승 진출자 결정':count+' / '+rows.length+'조 완료'
+ $('stageInfo').innerHTML='<div><i>'+(grand?'FINAL':(s.r+1)+'R')+'</i><strong>'+title+'</strong><em>'+(grand?'':final?'FINAL':'SEMIFINAL')+'</em></div><small>'+(s.team?'팀':'개인')+' 토너먼트　│　'+subtitle+'</small>'
+ const board=$('board'),branches=$('branches')
+ const controls=board.querySelector('.teamfoot:not(.scorebar)')
+ if(controls)controls.hidden=true
+ if(final){
+  branches.hidden=true
+  const g=rows[0],row=board.querySelector('.row,.match')
+  const lanes=[...row.querySelectorAll('.lane')].filter(cell=>!cell.classList.contains('empty'))
+  row.style.setProperty('--lanes',lanes.length)
+  const step=s.team?teamLabel(g):''
+  if(step&&!g.done)$('stageInfo').querySelector('small').textContent+='　·　'+step
+  lanes.forEach((cell,j)=>{
+   const k=[...row.querySelectorAll('.lane')].indexOf(cell)
+   const selected=g.done?(s.team?g.win:g.o[0])===k:g.o.includes(k)
+   cell.classList.toggle('champPick',selected)
+   cell.setAttribute('aria-pressed',String(selected))
+   const top=document.createElement('i')
+   top.textContent='LANE 0'+(k+1)
+   top.className='laneTitle'
+   cell.prepend(top)
+   const note=document.createElement('span')
+   note.className='pickLabel'
+   note.textContent=g.done?selected?'✓ 승자':'경기 완료':cell.classList.contains('out')?'대장전 제외':selected?'✓ 승자 선택됨':'승자로 선택'
+   cell.append(note)
+   if(j<lanes.length-1)cell.insertAdjacentHTML('beforeend','<i class="versus">VS</i>')
+  })
+  return
+ }
+ const advance=s.team?controls?.querySelector('button'):branches.querySelector('.advance')
+ const available=advance||document.createElement('button')
+ if(!advance)available.disabled=true
+ available.className='metal advance'
+ available.textContent='결승으로　→'
+ branches.hidden=false
+ branches.innerHTML='<div class="bracketRail"></div><div class="shortList"><h2>결승 진출자<small>'+count+' / '+rows.length+'</small></h2>'+rows.map((g,i)=>'<div><i>0'+(i+1)+'</i>'+(g.done?'<b>'+esc(labelOf(g.n[s.team?g.win:g.o[0]]))+'</b>':(i+1)+'조 승자')+'</div>').join('')+'</div>'
+ branches.append(available)
+ branches.classList.toggle('two',rows.length===2)
+}
+document.querySelectorAll('[data-air]').forEach(b=>b.onclick=()=>{
+ $('sendMode').value=b.dataset.air
+ $('sendMode').dispatchEvent(new Event('change'))
+})
+function drawBoard(){
 $('eventName').textContent=demoEvent.title+' · '+(s.team?'팀전':'개인전');
 $('configure').onclick=()=>guard(()=>Venue.navigate('studio?event='+encodeURIComponent(demoEvent.id)+'#rules'),'경기 설정');
 document.body.classList.toggle('dense',view().length>7);
@@ -224,7 +280,7 @@ let row=document.createElement('div'),active=s.h===h&&!g.done;
 row.className='row '+(active?'current':g.done?'done':'');
 row.innerHTML='<button class="number">'+(h+1)+'조<small>'+(g.done?'완료':active?'진행':'')+'</small></button>'+g.n.map((n,k)=>{
 let [rank,pt]=result(g,k),picked=g.o.includes(k);
-return '<button class="lane '+(n?'':'empty')+(picked&&!g.done?' picked':'')+'" title="'+esc(n)+'"><span>'+esc(n||(s.stage?'—':'＋ 추가'))+'</span>'+(s.tour?(picked?'<em class="qualified">✓ 승</em>':''):n&&(g.done||picked)?'<em class="'+(pt===2?'gold':'')+'">'+rank+'<strong>'+(pt?'+'+pt:'0')+'점</strong></em>':'')+'</button>'}).join('')+(active?'<button class="finish">완료</button>':'<button class="edit" aria-label="조 편집">···</button>');
+return '<button class="lane '+(n?'':'empty')+(picked&&!g.done?' picked':'')+'" title="'+esc(n)+'"><span>'+esc(n||(s.stage?'—':'＋ 추가'))+'</span>'+(s.tour?(picked?'<em class="qualified">✓ 승</em>':''):n&&(g.done||picked)?'<em class="'+(rank==='1위'?'gold':'')+'">'+rank+'<strong>'+(pt>0?'+'+pt:pt)+'점</strong></em>':'')+'</button>'}).join('')+(active?'<button class="finish">완료</button>':'<button class="edit" aria-label="조 편집">···</button>');
 row.oncontextmenu=e=>{e.preventDefault();edit(h)};
 row.onclick=e=>{
 let btn=e.target.closest('button'),k=[...row.querySelectorAll('.lane')].indexOf(btn);
@@ -275,7 +331,7 @@ for(let x of moves){let [j,k]=x.to.split('-').map(Number),dest=stages[s.r][j];[c
 change(label+'편집',()=>{resetBranch();if(s.stage)view()[h]=cur;else s.rounds=stages;if(s.h===h&&!cur.n.some(Boolean))s.h=view().findIndex(v=>!v.done&&v.n.some(Boolean))});air()
 }
 let options=view().map((v,i)=>v.done||h===i?'':v.n.map((n,k)=>'<option value="'+i+'-'+k+'">'+(i+1)+'조 '+(k+1)+'레인 · '+esc(n||'빈자리')+'</option>').join('')).join('');
-let content='<div class="editgrid muted"><span>레인</span><span>닉네임</span><span>경기 결과</span><span>이동 · 교환</span><span>삭제</span></div>'+g.n.map((n,k)=>'<div class="editgrid"><i style="color:'+['#6adeff','#d094ff','#ff87b0'][k]+'">0'+(k+1)+'</i><input aria-label="'+(k+1)+'레인 닉네임" maxlength="12" placeholder="참가자 추가" value="'+esc(n)+'"><select aria-label="순위" id="rank'+k+'">'+(s.tour?['—','승자']:[g.done?'이탈 0점':'미입력','1위 2점','2위 1점','3위 0점']).map((x,i)=>'<option value="'+i+'" '+(g.o.indexOf(k)+1===i?'selected':'')+'>'+x+'</option>').join('')+'</select><select aria-label="이동" id="move'+k+'" '+(g.done||s.stage?'disabled':'')+'><option value="">그대로</option>'+options+'</select><button aria-label="삭제">×</button></div>').join('')+'<p>명단 변경은 이후 라운드에도 반영됩니다. 이미 끝난 다른 경기는 유지됩니다.</p>';
+let content='<div class="editgrid muted"><span>레인</span><span>닉네임</span><span>경기 결과</span><span>이동 · 교환</span><span>삭제</span></div>'+g.n.map((n,k)=>'<div class="editgrid"><i style="color:'+['#6adeff','#d094ff','#ff87b0'][k]+'">0'+(k+1)+'</i><input aria-label="'+(k+1)+'레인 닉네임" maxlength="12" placeholder="참가자 추가" value="'+esc(n)+'"><select aria-label="순위" id="rank'+k+'">'+(s.tour?['—','승자']:[g.done?pointLabels()[3]:'미입력',...pointLabels().slice(0,3)]).map((x,i)=>'<option value="'+i+'" '+(g.o.indexOf(k)+1===i?'selected':'')+'>'+x+'</option>').join('')+'</select><select aria-label="이동" id="move'+k+'" '+(g.done||s.stage?'disabled':'')+'><option value="">그대로</option>'+options+'</select><button aria-label="삭제">×</button></div>').join('')+'<p>명단 변경은 이후 라운드에도 반영됩니다. 이미 끝난 다른 경기는 유지됩니다.</p>';
 modal(label+(add<0?'편집':'참가자 추가'),content,[[g.done?'재경기':'순위 초기화',()=>{if(g.done){change(label+'재경기',()=>{resetBranch();g.o=[];g.done=false;delete g.podium;s.h=h},true)}else{for(let k=0;k<3;k++)$('rank'+k).value=0;return false}}],['취소',()=>{}],['변경 적용',apply]]);
 let inputs=$('body').querySelectorAll('input');
 if(s.stage||grandFinal()){inputs.forEach(x=>x.disabled=true);$('body').querySelectorAll('button').forEach(b=>b.disabled=true);$('body').querySelector('p').textContent='진출자 명단은 이전 경기 결과에 따라 결정됩니다.'}
@@ -316,7 +372,7 @@ function submitTeam(h){
  let dest=pending,go=dest?.run
  change((s.r+1)+'R '+(h+1)+'조 '+teamLabel(g)+' 결과',()=>{
  resetBranch();s.promoted=null
- let pts=g.n.map((_,k)=>!g.o.includes(k)?0:s.tour?1:2-g.o.indexOf(k))
+ let pts=g.n.map((_,k)=>s.tour?Number(g.o.includes(k)):racePoints(s,g.o,k))
  g.runs.push({chosen:g.chosen.slice(),o:g.o.slice(),pts})
  if(ace){g.done=true;g.win=g.o[0]}
  else if(g.runs.length===s.size){
@@ -365,7 +421,7 @@ function teamEdit(h){
     if(sorted.some((v,i)=>v!==i+1)){alert((j+1)+'경기 순위를 1위부터 중복 없이 선택하세요.');return false}
     run.o=sorted.map(v=>values.indexOf(v))
    }
-   run.pts=g.n.map((_,i)=>!run.o.includes(i)?0:s.tour?1:2-run.o.indexOf(i))
+   run.pts=g.n.map((_,i)=>s.tour?Number(run.o.includes(i)):racePoints(s,run.o,i))
   }
   let win=g.win,done=g.done
   const changed=runs.some((run,i)=>String(run.o)!==String(g.runs[i].o))
@@ -408,7 +464,7 @@ function teamRow(g,h){
  div.innerHTML='<button class="pickHeat">'+(h+1)+'조<small>'+teamLabel(g)+'</small></button>'+g.n.map((id,k)=>{
  let t=s.teams[id],place=g.o.indexOf(k)
  let out=!g.done&&!ids.includes(k),auto=t.name===t.members.join(' · ')
- const badge=s.tour?(place>=0?'<span class="won">승자</span>':(g.win===k?'<span class="won">✓ </span>':'')+'<span class="pts">'+totals[k]+'승</span>'):g.done?'<span class="pts">합계 '+totals[k]+'점</span>':place<0?'—':'<span class="'+(place===0?'won':'')+'">'+(place+1)+'위</span> · <span class="pts">'+(2-place)+'점</span>'
+ const badge=s.tour?(place>=0?'<span class="won">승자</span>':(g.win===k?'<span class="won">✓ </span>':'')+'<span class="pts">'+totals[k]+'승</span>'):g.done?'<span class="pts">합계 '+totals[k]+'점</span>':place<0?'—':'<span class="'+(place===0?'won':'')+'">'+(place+1)+'위</span> · <span class="pts">'+racePoints(s,g.o,k)+'점</span>'
  let results=!s.tour&&!g.done?[]:g.runs.map((r,j)=>(j===2&&!g.runs.slice(0,2).some(r=>r.o[0]===k))?'':(j===s.size?'ACE':j+1+'경기')+' '+(s.tour?(r.pts[k]?'승':'패'):(r.o.includes(k)?(r.o.indexOf(k)+1)+'위':'이탈')+' '+r.pts[k]+'점')).filter(Boolean)
  return '<button class="slot lane '+(place>=0?'chosen':'')+(out?' out':'')+'" aria-pressed="'+(place>=0)+'" title="'+esc(t.name+' '+t.members.join(' ')).replaceAll('"','&quot;')+'"><span class="pickTeam"><span>'+(auto?t.members.map(esc).join('<span class="divider"> · </span>'):esc(t.name))+'</span><b>'+badge+'</b></span><span class="members">'+(auto?'':t.members.map(esc).join(' · '))+'</span><small>'+results.join('　')+'</small></button>'
  }).join('')+(g.n.length===2?'<span></span>':'')+'<button class="'+(active?'finish metal':'edit')+'">'+(active?'완료':'···')+'</button>'
@@ -582,7 +638,7 @@ function scoreReview(){
 function scoreBar(){
  const bar=document.createElement('div'),done=pointsComplete(s,s.r),winner=s.pointWinners?.[s.r]
  bar.className='teamfoot scorebar'
- let caption=winner?'최종 승자　<strong>'+esc(labelOf(winner.id))+'</strong> <b class="points">'+winner.points+'점</b>':done?'조별 경기 완료':'1위 2점　2위 1점　3위·이탈 0점'
+ let caption=winner?'최종 승자　<strong>'+esc(labelOf(winner.id))+'</strong> <b class="points">'+winner.points+'점</b>':done?'조별 경기 완료':pointLabels().join('　')
  bar.innerHTML='<span>'+caption+'</span><button '+(done?'class="metal"':'')+'>'+(done?(winner?'결과 확인':pointBoundary(s,s.r)?'최종 승자 선택':'누적 순위 · 다음 라운드'):'누적 순위')+'</button>'
  bar.querySelector('button').onclick=scoreReview
  if(winner){

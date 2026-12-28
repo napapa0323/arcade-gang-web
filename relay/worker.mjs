@@ -14,7 +14,7 @@ export default {
   if(req.method==='OPTIONS')return new Response(null,{headers})
   if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json'))return deny(405)
   if(+req.headers.get('Content-Length')>1500000)return deny(413)
-  const {op,token,pin,replacement,rev=0,race,snapshot,air}=await req.json().catch(()=>null)||{}
+  const {op,token,pin,replacement,rev=0,race,snapshot,air,scoring}=await req.json().catch(()=>null)||{}
   if(!Number.isSafeInteger(rev))return deny(400)
   const sql=(s,...args)=>DB.prepare(s).bind(...args)
   const now=Date.now()
@@ -52,17 +52,18 @@ export default {
   }
   if(op==='logout'){await sql('DELETE FROM operators WHERE session=?',token).run();return reply()}
   if(op==='load'){
-   return reply(await sql('SELECT race,rev,CASE WHEN rev!=? THEN snapshot END AS snapshot,CASE WHEN rev!=? THEN air END AS air FROM venue WHERE singleton=1',rev,rev).first())
+   return reply(await sql('SELECT race,rev,scoring,CASE WHEN rev!=? THEN snapshot END AS snapshot,CASE WHEN rev!=? THEN air END AS air FROM venue WHERE singleton=1',rev,rev).first())
   }
   if(op==='write'||op==='finish'){
    if(typeof race!=='string'||!/^[a-zA-Z0-9-]{1,90}$/.test(race))return deny(400)
    if(op==='write'&&(typeof snapshot!=='string'||!snapshot||snapshot.length>1150000||typeof air!=='string'||air.length>110000))return deny(413)
+   if(scoring!=null&&(!Array.isArray(scoring)||scoring.length!==4||!scoring.every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=999)))return deny(400)
    if(op==='write'&&air){
     try{let p=JSON.parse(air);if(p.id!==race||!Array.isArray(p.list)||/[<>]/.test(air))return deny(400)}catch{return deny(400)}
    }
    const row=await (op==='finish'
     ?sql("UPDATE venue SET race='',snapshot='',air='',rev=rev+1 WHERE singleton=1 AND race=? AND rev=? RETURNING rev",race,rev)
-    :sql("UPDATE venue SET race=?,snapshot=?,air=?,rev=rev+1 WHERE singleton=1 AND (race='' OR race=?) AND rev=? RETURNING rev",race,snapshot,air,race,rev)).first()
+    :sql("UPDATE venue SET race=?,snapshot=?,air=?,scoring=COALESCE(?,scoring),rev=rev+1 WHERE singleton=1 AND (race='' OR race=?) AND rev=? RETURNING rev",race,snapshot,air,scoring?JSON.stringify(scoring):null,race,rev)).first()
    return row?reply(row):deny(409)
   }
   return deny(404)

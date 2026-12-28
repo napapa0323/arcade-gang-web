@@ -7,6 +7,7 @@ const Venue=(()=>{
  const signout=()=>{sessionStorage.removeItem(handoff);location.replace('/')}
  const timedOut=()=>{if(!document.getElementById('access'))signout()}
  let token='',race='',rev=0,busy=false,saving=false,dirty=false,seq=0,remote=null,timer=null,started=false
+ let scoring=null
  const by=id=>document.getElementById(id)
  const status=text=>{const el=by('save')||by('savedState');if(el)el.textContent=text}
  async function api(op,data={},retry=true){
@@ -70,6 +71,7 @@ const Venue=(()=>{
   const previous=race,before=seq
   const d=await api('load',{rev:force?0:rev})
   if(!initial&&(dirty||seq!==before))return
+  if(d.scoring)scoring=JSON.parse(d.scoring)
   if(d.snapshot===null)return
   const content=d.snapshot?await Relay.unpack(d.snapshot):null
   if(!initial&&(dirty||seq!==before))return
@@ -132,7 +134,8 @@ const Venue=(()=>{
   let packet=desk?JSON.parse(localStorage.getItem('og-air')||'null'):null
   const air=packet?.id===e.id?JSON.stringify(packet):''
   const snapshot=await Relay.pack({event:e,desk})
-  const d=await api('write',{race:e.id,snapshot,air})
+  const prefs=by('rules')&&e.studio?.modes.includes(0)&&e.studio.version!==remote?.studio?.version?e.studio.scoring:undefined
+  const d=await api('write',{race:e.id,snapshot,air,scoring:prefs})
   race=e.id;rev=d.rev;remote=e;localStorage.setItem('og-current-venue',race)
  }
  async function pump(){
@@ -181,5 +184,5 @@ const Venue=(()=>{
   }catch(error){alert(err(error));await load(false,true);return false}
   finally{busy=false}
  }
- return {boot,open,finish,navigate,mark,current:()=>remote,active:()=>race}
+ return {lastScoring:()=>scoring,boot,open,finish,navigate,mark,current:()=>remote,active:()=>race}
 })()

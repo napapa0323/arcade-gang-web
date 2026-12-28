@@ -1,4 +1,4 @@
-<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js?v=venue2"></script>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title><link rel="stylesheet" href="points-form.css"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js?v=venue2"></script>
 <style>
 :root{--mint:#65f8dc;--violet:#d095ff;--line:#42394f;--foil:linear-gradient(125deg,#555568,#fff 8%,#343149 19%,#b7bdd9 27%,white 33%,#726487 42%,white 56%,#484657 64%,#dee7ff 77%,#6b5b82 88%,#fff);--seal:url(studio-seal.png)}
 *{box-sizing:border-box}
@@ -72,7 +72,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <select id="preset" aria-label="대회 구성"><option>라운드별 직접 설정</option><option>토너먼트</option></select>
 <small id="summary">포인트전 3라운드 · 토너먼트 2라운드</small></div></div>
 <div class="list"><div class="heading"><h2>라운드별 경기 방식</h2><div class="stepper"><button id="minus" aria-label="라운드 줄이기">−</button><b id="total"></b><button id="plus" aria-label="라운드 늘리기">＋</button></div></div>
-<div id="rows"></div><p class="note" id="note">포인트전　1위 <b>2점</b>　2위 <b>1점</b>　3위 <b>0점</b>　이탈 0점</p></div></section>
+<div id="rows"></div><div id="note" class="pointsBox"><div><strong>포인트전 배점</strong><button type="button" id="resetPoints">기본값 복원</button></div><div id="pointFields"></div><small>대진표 생성 시 다음 대회에도 이 배점을 기억합니다.</small></div></div></section>
 <footer><small id="savedState"></small><small id="sample"></small><button id="prev" hidden>←　참가 접수</button><button class="metal" id="next">경기 방식 선택　→</button></footer>
 </main>
 <style>
@@ -97,7 +97,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div class="sheetActions"><button type="button" id="mix">다시 섞기</button><button type="button" id="cancelTeams">이전</button><button class="metal" id="drawTeams" type="submit">대진표 생성 →</button></div>
 </form></dialog>
 
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=ratings1"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=ratings1"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
@@ -208,6 +208,8 @@ function nextLabel(){
 }
 
 function start(teams){
+ if(modes.includes(0)&&pointInputs.some(field=>!field.reportValidity()))return
+ const scoring=modes.includes(0)?pointInputs.map(x=>x.valueAsNumber):prior
  let team=!$('team').hidden,size=2,pool=ev.players.map(p=>p.name)
  if(pool.length<3)return alert('최소 3명이 필요합니다.')
  if(team&&(pool.length%size||pool.length<2*size))return alert('팀당 '+size+'명씩 최소 두 팀이 필요합니다. 참가 접수에서 명단을 조정하세요.')
@@ -216,13 +218,15 @@ function start(teams){
  if(team&&!teams)return teamSheet(pool,random)
  if(ev.studio){
  let same=ev.studio.team===team&&ev.studio.size===size&&ev.studio.random===random&&String(modes)===String(ev.studio.modes)
- if(same&&!confirm('기존 대진을 다시 추첨할까요? 취소하면 이어서 진행합니다.'))return Venue.navigate(url)
- if(!same&&!confirm('경기 방식을 변경하면 이 대진을 새로 만듭니다. 계속할까요?'))return
+ if(modes.includes(0)&&String(scoring)!==String(prior)){
+  if(!confirm('배점을 변경하면 대진표를 새로 생성하고 기존 경기 결과가 초기화됩니다. 계속할까요?'))return
+ }else if(same&&!confirm('기존 대진을 다시 추첨할까요? 취소하면 이어서 진행합니다.'))return Venue.navigate(url)
+ else if(!same&&!confirm('경기 방식을 변경하면 이 대진을 새로 만듭니다. 계속할까요?'))return
  }
  if(!team)teams=[]
  let entrants=team?teams.map((_,i)=>String(i)):pool
  let rounds=entrants.length===2?modes.map(()=>[entrants]):S.buildRounds(entrants,undefined,modes.length)
- const studio={team,size,teams,random,modes,rounds,version:crypto.randomUUID()}
+ const studio={team,size,teams,random,modes,rounds,scoring,version:crypto.randomUUID()}
  S.save({...ev,studio});Venue.mark();Venue.navigate(url)
 }
 
@@ -235,6 +239,11 @@ nextLabel();window.scrollTo(0,0)
 }
 $('first').onclick=$('prev').onclick=()=>location.hash='entry';$('second').onclick=()=>location.hash='rules';$('next').onclick=()=>location.hash==='#rules'?start():location.hash='rules';window.onhashchange=page;
 
+const standard=[2,1,0,0]
+const prior=ev.studio?.scoring||(ev.studio?.modes.includes(0)?standard:Venue.lastScoring()||standard)
+$('pointFields').innerHTML=['1위','2위','3위','이탈'].map((name,i)=>'<label>'+name+'<input type="number" aria-label="'+name+' 점수" min="-999" max="999" step="1" required value="'+prior[i]+'">점</label>').join('')
+const pointInputs=[...$('pointFields').querySelectorAll('input')]
+$('resetPoints').onclick=()=>pointInputs.forEach((field,i)=>field.value=standard[i])
 let modes=ev.studio?.modes.slice()||[0,0,0,1,1];
 function rows(){
 $('total').textContent=modes.length+'개';$('minus').disabled=modes.length===3;$('plus').disabled=modes.length===10;

@@ -1,10 +1,14 @@
+function racePoints(state,order,lane){
+ const place=order.indexOf(lane)
+ return (state.scoring||[2,1,0,0])[place<0?3:place]
+}
 function pointTable(state){
  const totals=new Map()
  for(let r=0;r<=state.r;r++){
   if(state.modes[r])continue
   for(const g of state.rounds[r])g.n.forEach((id,k)=>{
    if(id==null||id==='')return
-   const pts=state.team?g.runs.reduce((v,a)=>v+a.pts[k],0):g.done&&g.o.includes(k)?2-g.o.indexOf(k):0
+   const pts=state.team?g.runs.reduce((v,a)=>v+a.pts[k],0):g.done?racePoints(state,g.o,k):0
    totals.set(id,(totals.get(id)||0)+pts)
   })
  }
@@ -40,8 +44,8 @@ function connectDisplay(api){
     live=names.map((n,k)=>s.tour&&!g.done&&g.runs.length===2&&scoreFor(k)<Math.max(...names.map((_,i)=>scoreFor(i)))?'':n)
     function scoreFor(i){return g.runs.reduce((a,r)=>a+r.pts[i],0)}
     if(g.runs.length)score=g.n.map((_,i)=>g.runs.reduce((a,b)=>a+b.pts[i],0))
-   }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
-   return {names,live,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.done?'완료':s.tour&&g.runs.length===s.size?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
+   }else if(g.done)score=g.n.map((n,i)=>!n?null:s.tour?(g.o.includes(i)?1:null):racePoints(s,g.o,i))
+   return {names,live,dnf:!s.tour&&!s.team&&g.done?g.n.map((_,i)=>!g.o.includes(i)):null,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.done?'완료':s.tour&&g.runs.length===s.size?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
   })
   return {id:ev.id,title:ev.title,date:ev.date,podium:s.finalIndex===s.r&&rows.length===1?rows[0].podium:null,round:s.r+1,grand:s.finalIndex===s.r,finalists:Object.values(s.qualifiers||{}).map(label),stage:s.tour?stage():'포인트전',tour:s.tour,team:s.team,h,list,totals:[...totals].sort((a,b)=>b[1]-a[1]),mode,end,at:Date.now(),rev:++revision}
  }
@@ -95,7 +99,7 @@ function connectDisplay(api){
    if(done&&p.list[before]){
     let g=view()[before],run=g.runs?.at(-1)
     let winner=run?run.o[0]:g.o[0]
-    p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts.map((v,i)=>run.o.includes(i)?v:null):p.list[before].score}
+    p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts:p.list[before].score,dnf:run?run.pts.map((_,i)=>!run.o.includes(i)):p.list[before].dnf}
     stop()
     if(winner!=null)play('race-voices/'+(p.grand&&p.tour&&p.list.length===1&&g.done?'wow-winner':'you-win'))
    }

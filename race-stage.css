@@ -1,0 +1,103 @@
+#stageInfo,[data-air]{display:none}
+@media screen {
+.arena{background:radial-gradient(ellipse at 30% 62%,#1c1725,transparent 65%),#0b0b10;--accent:#d1a5ff}
+.arena.grandStage{--accent:#ffda88}
+.arena main{width:93%;grid-template-rows:10vh 23vh 57vh 10vh}
+.arena header:after{height:1px;box-shadow:none;background:#36343e}
+.arena nav{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:1vh;margin:0 -3.5vw;padding:0 3.5vw;background:linear-gradient(105deg,#181320,#100f17 40%,#151021);border-bottom:1px solid #614674}
+.arena nav:before{content:"";position:absolute;inset:0;z-index:-1;background:url(round-winner.png) 72% 31%/56% auto no-repeat;mask-image:linear-gradient(90deg,transparent 28%,black 48% 57%,transparent 76%);opacity:.7}
+.arena nav:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#ddbbff 8%,#9150db 19%,transparent 55%,#b283e1 80%,transparent)}
+.arena #stageInfo{display:block;grid-row:1/3}
+#stageInfo>div{display:flex;align-items:center;gap:1vw;white-space:nowrap}
+#stageInfo i{font:italic 4.6vw/1 Impact,sans-serif;letter-spacing:-.025em;padding-right:.15em;background:linear-gradient(#fff 15%,#a39eae 55%,#faf8ff 80%);background-clip:text;color:transparent}
+#stageInfo strong{font-size:3.55vw;letter-spacing:-.08em}
+#stageInfo em{font:italic bold 1.08vw Arial;letter-spacing:.12em;color:var(--accent)}
+#stageInfo small{display:block;margin-top:.7vw;font-size:1.1vw;color:#cfc6dd}
+.arena nav .flex{justify-content:flex-end;gap:.45vw;font-size:1.04vw}
+.arena #tabs{display:flex;max-width:30vw;overflow:auto}
+.arena .tabs span,.arena #count{display:none}
+.arena #search{width:11em}
+.arena nav button,.arena nav input,.arena header button,.arena footer button,.arena footer select{font-size:1.04vw;padding:.62em .78em;background:#1b1a24;border:1px solid #45434e;border-radius:.35vw;white-space:nowrap}
+.arena nav .on,.arena footer [data-air=grid]{border-color:#aa79db;color:#ecd2ff;background:#30203e}
+.arena #wrap{grid-template-columns:69% 26%;gap:5%;padding:2vh 0 2.6vh;min-width:0}
+.arena #board{padding:0;min-height:0;gap:1.25vh}
+.arena #board .labels{height:6vh;font-size:1.16vw;display:grid;grid-template-columns:12% repeat(3,minmax(0,1fr)) 12%}
+.arena #board :is(.row,.match){display:grid;grid-template-columns:12% repeat(3,minmax(0,1fr)) 12%;gap:0;min-height:0;background:linear-gradient(110deg,#1c1b24,#14141b);border-radius:.55vw;border:1px solid #393842}
+.arena #board :is(.row,.match).current{background:linear-gradient(110deg,#39254c,#22182f 60%,#2a1f38);border-color:#bc88f8;box-shadow:inset .28vw 0 #c78dff}
+.arena #board .lane{justify-content:center;flex-direction:column;text-align:center;gap:.27em;font-size:1.93vw;font-weight:800;min-width:0;max-width:none;padding:.25vw;height:100%;border:0;border-radius:0}
+.arena #board .lane>span{max-width:100%}
+.arena #board .slot{font-size:1.2vw}
+.arena #board .pickTeam{justify-content:center;width:100%;font-size:1.3em}
+.arena #board .pickTeam b{font-size:.77em}
+.arena #board .lane:is(.chosen,.picked){background:#b984ff24;box-shadow:inset 0 -3px #c88eff}
+.arena #board .done .lane:not(:has(.qualified,.won)){color:#aaa6b4}
+.arena .done .lane:has(.qualified,.won){color:#deb2ff}
+.arena .number,.arena .pickHeat{font-size:1.45vw;flex-direction:column;gap:.14em}
+.arena #board .finish,.arena .advance,.arena .scorebar .metal{background:linear-gradient(#ead7ff,#c699ff);color:#251432;border:1px solid #ead4ff;border-radius:.4vw;font-weight:900;padding:.86em .5em;font-size:1.16vw}
+.arena #branches{position:relative;justify-content:center;padding:7.25vh 0 0;gap:1.5vh}
+.arena .advance{margin:0}
+.arena .advance:disabled{color:#898591;background:#1d1c24;border-color:#393741}
+.shortList{border:1px solid #635476;border-radius:.6vw;overflow:hidden;background:linear-gradient(140deg,#221e2c,#121218)}
+.shortList h2{font-size:1.32vw;display:flex;align-items:center;justify-content:space-between;margin:0;padding:1.1vw 1.4vw;background:linear-gradient(110deg,#393143,#241f2e);border-bottom:1px solid #554562}
+.shortList small{color:var(--accent)}.shortList>div{display:flex;align-items:center;gap:1.4vw;height:7.6vh;margin:0 1.4vw;border-bottom:1px solid #ffffff15;font-size:1.38vw;color:#a9a6b9}
+.shortList b{color:#e0baff;font-size:1.65vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bracketRail{position:absolute;right:100%;width:5vw;top:7.25vh;bottom:0;display:flex;align-items:center}
+.bracketRail:before{content:"";width:50%;height:calc(66.666% + .83vh);border:2px solid #987db3;border-left:0}
+.bracketRail:after{content:"";position:absolute;width:100%;height:2px;background:#bc91ed}
+.two .bracketRail:before{height:calc(50% + .625vh)}.two .bracketRail:after{left:50%;width:50%}
+.arena:not(.duel) #board .scorebar{display:none}
+.arena footer{border-top:1px solid #393840;font-size:1vw}
+.arena footer [data-air]{display:block}
+.arena footer #lead{display:none}
+.arena footer #save{color:#8ee4cd}
+.duel #wrap{display:block;padding-top:3.5vh}
+.duel #board{height:100%;position:relative;padding-bottom:10vh}
+.duel #board :is(.labels,.lane.empty,.qualified,.match>span){display:none}
+.duel #board :is(.row,.match){position:static;grid-template-columns:repeat(var(--lanes),minmax(0,1fr));gap:3.25vw;border:0;background:none;box-shadow:none}
+.duel #board :is(.number,.pickHeat,.finish,.edit){position:absolute;left:0;bottom:0;height:7vh;width:auto;min-width:9vw;margin:0;flex-direction:row;gap:1em}
+.duel #board :is(.finish,.edit){left:auto;right:0;width:12vw;font-size:1.35vw;border:1px solid #514658}
+.duel #board .edit{font-size:0}.duel #board .edit:after{content:'결과 수정';font-size:1.15vw}
+.duel #board .scorebar{position:absolute;bottom:0;left:13vw;right:14vw;height:7vh;justify-content:flex-end;gap:1vw}
+.duel .scorebar span{margin-right:auto}
+.duel #board .lane{display:flex;gap:.65vh;position:relative;overflow:visible;border:1px solid #4b4a57;border-radius:.72vw;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--t) 13%,transparent),transparent 68%),linear-gradient(135deg,#282731,#15151c 56%,#20202a);padding:0 .75vw 6vh;--t:#6ed9f5}
+.duel #board .lane:nth-of-type(3){--t:#d59bff}
+.duel #board .lane:nth-of-type(4){--t:#ff8dac}
+.duel #board .lane:before{content:"";width:58%;height:3px;background:linear-gradient(90deg,transparent,var(--t),transparent);position:absolute;top:0;left:21%}
+.duel #board .lane.champPick{border-color:#d6a3ff;background:linear-gradient(140deg,#3d2855,#251833);box-shadow:0 0 0 2px #af75e7,inset 0 0 4vw #bb75ff17;color:white}
+.duel #board .laneTitle{font:italic 2vw Impact,Arial;letter-spacing:.07em;color:var(--t);margin-bottom:1.1vh}
+.duel #board .laneTitle:before{content:"";display:inline-block;height:.9em;width:.25em;background:var(--t);transform:skew(-17deg);margin-right:.5em}
+.duel #board .lane:not(.slot)>span:not(.pickLabel){font-size:4.15vw;letter-spacing:-.075em}
+.duel #board .slot .pickTeam{font-size:2.7vw;flex-direction:column;gap:0;padding:0}
+.duel #board .slot .pickTeam span{max-width:100%}
+.duel #board .slot .pickTeam b,.duel #board .members{font-size:1.4vw}
+.duel .pickLabel{border-top:1px solid #ffffff23;position:absolute;left:8%;width:84%;bottom:0;height:21%;display:grid;place-items:center;color:#b8b4c5;font-size:1.12vw}
+.duel .champPick .pickLabel{color:#e6c7ff}
+.duel .versus{position:absolute;left:100%;width:3.25vw;text-align:center;top:42%;font:italic 2.24vw Impact;color:#b9b3c6;pointer-events:none}
+.grandStage #board .lane.champPick{border-color:#ffda88;background:linear-gradient(140deg,#4b3824,#211b14);box-shadow:0 0 0 2px #987448}
+.arena.editing #board :is(.finish,.edit){font-size:1.05vw}
+.arena.editing #board .edit:after{display:none}
+}
+@media screen and (max-width:900px){
+.arena main{height:auto;display:block}
+.arena header button,.arena footer button,.arena footer select,.arena nav button,.arena nav input,.arena nav .flex,.arena footer{font-size:13px}
+.arena nav{margin:0;padding:1em 0;display:flex;flex-wrap:wrap}
+.arena #stageInfo{width:100%}#stageInfo strong,#stageInfo i{font-size:28px}#stageInfo em,#stageInfo small{font-size:13px}
+.arena #tabs{max-width:90vw}
+.arena #wrap{display:block}
+.arena #board,.arena #board:has(.match){height:auto;min-width:0;overflow:visible}
+.arena #board :is(.labels,.row,.match){min-width:0;min-height:75px;font-size:13px}
+.arena #board .labels{min-height:32px}
+.arena #board .lane,.arena #board .slot,.arena #board .number,.arena #board .pickHeat,.arena #board .finish,.arena .advance,.arena .scorebar .metal,.arena .shortList>div,.arena .shortList h2{font-size:clamp(12px,2.6vw,18px)}
+.arena #board .finish{margin:0;padding:.65em 0}
+.arena #branches{padding:1em 0}.bracketRail{display:none}.shortList b{font-size:16px}
+.duel #board{padding:0}.duel #board :is(.row,.match){display:grid;grid-template-columns:repeat(var(--lanes),minmax(0,1fr));grid-template-rows:clamp(170px,36vh,320px) auto;gap:1.5vw}
+.duel #board :is(.number,.pickHeat,.finish,.edit,.scorebar){position:static;height:auto;min-height:44px;font-size:14px;width:auto}
+.duel #board :is(.number,.pickHeat){grid-row:2;grid-column:1}.duel #board :is(.finish,.edit){grid-row:2;grid-column:var(--lanes)}
+.duel #board .edit{font-size:0}.duel #board .edit:after{font-size:13px}
+.duel #board .lane{padding-bottom:32px}.duel #board .laneTitle,.duel #board .slot .pickTeam b,.duel #board .members,.duel .pickLabel{font-size:12px}
+.duel #board .slot .pickTeam{font-size:4.2vw}.duel #board .versus{display:none}
+.duel #board .scorebar{flex-wrap:wrap}
+}
+
+@media screen{.arena header #print{color:#f5ecff}.duel #board :is(.row,.match).current{background:none;box-shadow:none;border-color:transparent}}
+@media screen and (max-width:900px){.duel #board :is(.match,.row) .lane{grid-row:1;min-width:0;padding:4px 3px 42px}.duel #board .match .pickHeat{grid-row:2;grid-column:1}.duel #board .match .slot .pickTeam{display:flex}.duel #board .match .members{font-size:12px}.duel #board .laneTitle{white-space:nowrap}.duel #board :is(.finish,.edit){grid-column:2/-1}}

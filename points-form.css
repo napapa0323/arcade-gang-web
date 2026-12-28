@@ -1,0 +1,12 @@
+#rules .pointsBox{border-top:1px solid #675278;margin-top:.85em;padding-top:.6em}
+.pointsBox>div:first-child{display:flex;align-items:center;justify-content:space-between}
+#rules #resetPoints{font-size:.88em;padding:.3em .6em;background:none;color:#d9b9fa;border:none}
+#rules #pointFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em;margin:.5em 0}
+#pointFields label{display:flex;align-items:center;gap:.35em;color:#cec5dc;font-size:.96em;white-space:nowrap}
+#pointFields label:first-child{color:#e1bfff}
+#rules #pointFields input{appearance:textfield;min-width:0;width:100%;border-radius:6px;padding:.42em .1em;color:#8ff5df;background:#100d19;text-align:center;font-size:1.2em;font-weight:bold;border:1px solid #5f526d}
+#pointFields input::-webkit-inner-spin-button{appearance:none}
+#rules #pointFields input:focus{outline:2px solid #ce98ff}
+#rules #pointFields input:invalid{border-color:#ff8b9f}
+#rules #rows{min-height:0;overflow:auto}
+@media(max-width:700px){#rules #pointFields{grid-template-columns:1fr 1fr;gap:.5em 1.3em}#pointFields label{font-size:16px}}
