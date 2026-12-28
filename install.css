@@ -1,0 +1,12 @@
+.installed .appInstall,:fullscreen .appInstall,#pinNav[hidden]{display:none!important}
+#access .appInstall{color:#eadbff;background:#21192e;border:1px solid #685580;margin-top:0;height:46px}
+#installGuide{width:min(90vw,390px);box-sizing:border-box;padding:24px;background:#17131f;color:#faf7ff;border:1px solid #736088;border-radius:16px;text-align:left;font:500 16px/1.6 "Malgun Gothic",sans-serif;white-space:normal}
+#installGuide::backdrop{background:#050209dc}
+#installGuide h2{font:800 21px/1.3 sans-serif;margin:0 0 18px}
+#installGuide ol{padding-left:1.4em;margin:0}
+#installGuide li{margin:8px 0}
+#installGuide p{color:#c7bbd6;font-size:14px;margin:16px 0}
+#installGuide button{background:#e5ccff;color:#190d27;border:none;border-radius:8px;font:700 16px sans-serif;cursor:pointer;width:100%;height:46px}
+#wide+.appInstall{font:bold clamp(13px,1.1vw,24px) sans-serif;background:#231934;color:white;border:1px solid #9675b9;padding:.6em .9em;border-radius:.45em;cursor:pointer;white-space:nowrap}
+#wide.asleep+.appInstall{visibility:hidden}
+@media(max-width:650px){header aside:has(#wide){font-size:0}#wide,#wide+.appInstall{padding:.6em;white-space:nowrap}#pinNav{flex-wrap:wrap;justify-content:flex-end}}

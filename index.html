@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcade Gang · 대회 운영</title>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcade Gang · 대회 운영</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js"></script>
 <style>
 :root{--mint:#65f8dc;--violet:#d095ff;--line:#42394f;--foil:linear-gradient(125deg,#555568,#fff 8%,#343149 19%,#b7bdd9 27%,white 33%,#726487 42%,white 56%,#484657 64%,#dee7ff 77%,#6b5b82 88%,#fff);--seal:url(studio-seal.png)}
 *{box-sizing:border-box}
@@ -66,23 +66,25 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 #events{max-height:54vh;overflow:auto}dialog{background:#181320;color:white;border:1px solid #795995;border-radius:1em;padding:1.5em;width:min(90vw,38em)}dialog p{margin:1em 0;white-space:pre-wrap;overflow-wrap:anywhere}dialog::backdrop{background:#090712cf}a{color:#e6d4ff;text-decoration:none}
 @media(max-width:900px){#new .chrome{font-size:14vw}#new .art{min-height:34vw}#events{max-height:none}.log{flex-wrap:wrap}.log div{flex-basis:100%}}
 </style>
-<main><header><img src="studio-wordmark.png" alt="Arcade Gang"><div class="event">OPEN CLASS</div></header>
+<main><header><img src="studio-wordmark.png" alt="Arcade Gang"><div id="pinNav"><button type="button" class="appInstall">앱 설치</button><button id="pinChange">PIN 변경</button><button data-lock>잠금</button></div></header>
 <div class="bar"><h1>대회 운영</h1><a id="learn" href="/?tutorial=1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>튜토리얼 시작</a></div>
 <section><div class="frame"><form id="new"><div class="art"><i>MINI 4WD</i><b class="chrome">RACE DAY</b><u></u></div>
 <div class="fields"><label>대회 이름<input id="event-title" placeholder="대회 이름을 입력하세요" required maxlength="40" autocomplete="off"></label>
 <div class="inline"><label>대회 날짜<input type="date" required id="date"></label><label>종목<input required maxlength="24" value="OPEN CLASS" id="category"></label></div>
 <button class="metal">대회 만들기　→</button></div></form></div>
-<div class="list"><div class="heading"><h2>내 대회</h2><small>이 브라우저에 저장</small></div>
+<div class="list"><div id="liveRace" hidden><small>현재 대회</small><b></b><p></p><button class="metal" id="resume">이어서 진행 →</button><button id="endRace">대회 종료</button></div><div class="heading"><h2>기기 기록</h2><small>이 브라우저에 저장</small></div>
 <div id="events"></div><div id="empty" hidden><img src="studio-seal.png" alt=""><p>첫 대회를 만들면 이곳에서 이어갈 수 있습니다.</p></div></div></section>
 <footer><small>ARCADE GANG　 /　 MINI 4WD</small><a href="/display" target="_blank" rel="noopener">전광판 열기 ↗</a></footer></main>
 <dialog id="info"><h2></h2><p></p><div class="inline"><button onclick="this.closest('dialog').close()">닫기</button><button id="reuse" class="metal">명단으로 새 대회</button></div></dialog>
-<script src="link.js"></script><link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="link.js"></script><script src="venue.js"></script><script>
+window.mountVenue=function(){
+
 const S=TournamentStore,$=id=>document.getElementById(id),today=new Date()
 $('date').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
-function openRace(e,settings=false){S.activate(e.id);location.assign((e.studio&&!settings?'control':'studio')+(ogPractice?'?tutorial=1&event=':'?event=')+encodeURIComponent(e.id)+(settings?'#rules':''))}
+function openRace(e,settings=false){return Venue.open(e,settings)}
 async function finish(e){
  if(!confirm(e.title+' 대회를 종료할까요?'+(S.isTest(e)?' 테스트 대회는 기록이 삭제됩니다.':'')))return
- if(!await dropDesk(e))return; S.finish(e.id)
+ if(!await Venue.finish(e))return; S.finish(e.id)
  if(S.isTest(e))for(let k of Object.keys(localStorage))if(k.startsWith('og-desk-'+e.id+'-'))localStorage.removeItem(k)
  if(JSON.parse(localStorage.getItem('og-air')||'null')?.id===e.id)localStorage.removeItem('og-air')
  render()
@@ -95,19 +97,33 @@ function show(e){
  $('reuse').onclick=()=>{try{let fresh=S.create({title:(e.title.slice(0,30)+' 복사'),date:$('date').value,raceClass:e.raceClass});if(e.players.length)fresh=S.addPlayers(fresh.id,e.players.map(p=>p.name));openRace(fresh)}catch(x){alert(x.message)}};d.showModal()
 }
 function render(){
- const list=S.list();$('events').replaceChildren();$('empty').hidden=!!list.length
+ const active=Venue.current()
+ $('pinNav').hidden=ogPractice
+ $('liveRace').hidden=!active
+ $('new').querySelector('button').disabled=!!active
+ $('new').querySelector('button').textContent=active?'현재 대회 종료 후 생성 가능':'대회 만들기　→'
+ if(active){
+  $('liveRace').querySelector('b').textContent=active.title
+  const d=active.studio?JSON.parse(localStorage.getItem('og-desk-'+active.id+'-'+active.studio.version)||'null')?.s:null
+  $('liveRace').querySelector('p').textContent=active.players.length+'명 · '+(d?(d.finalIndex===d.r?'최종 결승':(d.r+1)+'R')+' · '+(d.tour?'토너먼트':'포인트전')+' · '+(d.h<0?'경기 완료':(d.h+1)+'조'):active.studio?'경기 운영':'참가 접수 중')
+  $('resume').onclick=()=>openRace(active)
+  $('endRace').onclick=()=>finish(active)
+ }
+ const list=S.list().filter(e=>e.id!==active?.id);$('events').replaceChildren();$('empty').hidden=!!list.length||!!active
  for(let e of list){
  let row=document.createElement('div');row.className='log';let legacy=!e.studio&&e.rounds;
  row.innerHTML='<div><b></b><small></small></div>';row.querySelector('b').textContent=e.title;
  row.querySelector('small').textContent=e.date+' · '+e.players.length+'명 · '+(e.endedAt?'종료':legacy?'이전 대회':e.studio?'경기 운영':'참가 접수')
  function button(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b);return b}
  if(e.endedAt||legacy)button('기록 보기',()=>show(e))
- else button('이어하기 →',()=>openRace(e)).dataset.activate=e.id
- if(!e.endedAt)button('강제종료',()=>finish(e))
+ else if(!active)button('이어하기 →',()=>openRace(e)).dataset.activate=e.id
+ if(!e.endedAt&&!active)button('강제종료',()=>finish(e))
  $('events').append(row)
  }}
-$('new').onsubmit=e=>{e.preventDefault();try{openRace(S.create({title:ogPractice?'연습 · '+$('event-title').value.trim().slice(0,32):$('event-title').value,date:$('date').value,raceClass:$('category').value}))}catch(x){alert(x.message)}}
-let linked=S.getEvent(new URLSearchParams(location.search).get('event'))
+$('new').onsubmit=e=>{e.preventDefault();if(Venue.active())return;try{openRace(S.create({title:ogPractice?'연습 · '+$('event-title').value.trim().slice(0,32):$('event-title').value,date:$('date').value,raceClass:$('category').value}))}catch(x){alert(x.message)}}
+window.refreshHome=render;let linked=S.getEvent(new URLSearchParams(location.search).get('event'))
 if(linked&&!linked.endedAt&&(!linked.rounds||linked.studio))openRace(linked,location.hash==='#draw')
 window.onpageshow=render;render()
+}
+Venue.boot()
 </script></html>

@@ -4,7 +4,7 @@ let data,stamp=''
 const short=x=>x&&[...x].length>6?[...x].slice(0,5).join('')+'…':x||'—'
 function read(){
  data=window.fixedBoard?window.remoteBoard:JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
- if(!data){$('msg').textContent='경기 송출 대기 중';$('cards').replaceChildren();$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
+ if(!data){$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
  tick()
 }
 function scene(p,ms){

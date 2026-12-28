@@ -1,0 +1,23 @@
+html[data-locked] body>*:not(#access):not(#installGuide):not(script):not(style):not(link){display:none!important}
+html[data-locked] body{margin:0;min-height:100dvh;overflow:auto;background:radial-gradient(ellipse at 30% 12%,#381753,transparent 55%),repeating-linear-gradient(125deg,transparent 0 7px,#ffffff04 7px 8px),#090811}
+#access{font:600 16px/1.55 "Malgun Gothic",sans-serif;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;color:white;box-sizing:border-box;text-align:center}
+#access form{width:min(360px,100%);margin:auto}
+#access img{display:block;width:min(255px,75%);margin:0 auto 36px;mix-blend-mode:screen}
+#access .accent{font:bold 12px/1.5 Arial,sans-serif;letter-spacing:.21em;color:#d9affc}
+#access h1{font-size:29px;letter-spacing:-.055em;margin:5px 0 7px}
+#access p{font-size:15px;color:#c8bfd4;margin:0 0 22px}
+#access input,#access button,#pinSettings input,#pinSettings button{display:block;width:100%;height:54px;border:1px solid #77668e;background:#181421;color:#fff;border-radius:9px;padding:6px;margin:0;font:inherit;box-sizing:border-box}
+#access input,#pinSettings input{font:bold 29px/1.2 monospace;text-align:center;letter-spacing:.66em;padding-left:.87em}
+#access input:focus,#pinSettings input:focus{border-color:#f0deff;outline:3px solid #b77afa55}
+#access button,#pinSettings button[type=submit]{cursor:pointer;margin-top:14px;color:#190d27;background:linear-gradient(#f9f4ff,#d0b9ef);font-weight:800}
+#access output,#pinSettings output{display:block;min-height:28px;font-size:14px;color:#ffb9c9;padding:7px 0}
+#access a{display:inline-block;font-size:14px;color:#d8cce9;text-decoration:none;padding:10px 12px}
+#pinSettings{width:min(380px,92vw)}#pinSettings label{display:block;font-size:14px;margin:14px 0}#pinSettings input{height:46px;margin-top:4px}
+#pinNav{display:flex;align-items:center;gap:8px;margin-left:auto}#pinNav button,#lockDesk{font-size:14px;min-height:40px}
+#liveRace{border:1px solid #9770bf;background:#241b30;padding:1em;border-radius:12px;margin:0 0 1em}
+#liveRace>small{font-size:14px;color:#70efd4}#liveRace b{font-size:1.4em;display:block;overflow-wrap:anywhere}
+#liveRace p{color:#d1c5df;margin:.4em 0 .85em}#liveRace button{margin-right:6px}
+#liveRace[hidden],#new[hidden]{display:none!important}
+#savedState{font-size:14px;color:#6ce6c9}
+@media(max-width:640px){#pinNav button{padding:.5em;font-size:13px}#pinNav{gap:4px}#liveRace button{font-size:14px}#access form{max-width:94vw}}
+@media(max-width:900px){section:has(#liveRace:not([hidden])) .list{grid-row:1}section:has(#liveRace:not([hidden])) .frame{display:none}}

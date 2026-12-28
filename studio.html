@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js"></script>
 <style>
 :root{--mint:#65f8dc;--violet:#d095ff;--line:#42394f;--foil:linear-gradient(125deg,#555568,#fff 8%,#343149 19%,#b7bdd9 27%,white 33%,#726487 42%,white 56%,#484657 64%,#dee7ff 77%,#6b5b82 88%,#fff);--seal:url(studio-seal.png)}
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <small id="summary">포인트전 3라운드 · 토너먼트 2라운드</small></div></div>
 <div class="list"><div class="heading"><h2>라운드별 경기 방식</h2><div class="stepper"><button id="minus" aria-label="라운드 줄이기">−</button><b id="total"></b><button id="plus" aria-label="라운드 늘리기">＋</button></div></div>
 <div id="rows"></div><p class="note" id="note">포인트전　1위 <b>2점</b>　2위 <b>1점</b>　3위 <b>0점</b>　이탈 0점</p></div></section>
-<footer><small id="sample"></small><button id="prev" hidden>←　참가 접수</button><button class="metal" id="next">경기 방식 선택　→</button></footer>
+<footer><small id="savedState"></small><small id="sample"></small><button id="prev" hidden>←　참가 접수</button><button class="metal" id="next">경기 방식 선택　→</button></footer>
 </main>
 <style>
 #teamSheet{width:min(94vw,780px);padding:0;overflow:hidden;text-align:left;color:#faf8ff;border:1px solid #726087;border-top:3px solid #c992ff;background:#14121d;box-shadow:0 24px 80px #000a}
@@ -97,7 +97,12 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div class="sheetActions"><button type="button" id="mix">다시 섞기</button><button type="button" id="cancelTeams">이전</button><button class="metal" id="drawTeams" type="submit">대진표 생성 →</button></div>
 </form></dialog>
 
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="studio-event.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="link.js"></script><script src="venue.js"></script><script>
+window.mountVenue=function(){
+const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
+window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
+
+
 if(!window.demoEvent)location.replace("./");
 else {
 
@@ -120,7 +125,7 @@ function update(values){
 
  if(ev.studio&&!confirm('명단을 변경하면 새 대진을 만들어야 합니다. 계속할까요?'))return
  let next=S.save({...ev,players,studio:null,rounds:null,teamSettings:null,bracketId:null})
- Object.assign(ev,next);roster();$('nick').value='';$('modify').close()
+ Object.assign(ev,next);Venue.mark();roster();$('nick').value='';$('modify').close()
  }catch(e){alert(e.message)}
 }
 $('load').onclick=edit;$('dismiss').onclick=()=>$('modify').close()
@@ -211,14 +216,14 @@ function start(teams){
  if(team&&!teams)return teamSheet(pool,random)
  if(ev.studio){
  let same=ev.studio.team===team&&ev.studio.size===size&&ev.studio.random===random&&String(modes)===String(ev.studio.modes)
- if(same&&!confirm('기존 대진을 다시 추첨할까요? 취소하면 이어서 진행합니다.'))return location.href=url
+ if(same&&!confirm('기존 대진을 다시 추첨할까요? 취소하면 이어서 진행합니다.'))return Venue.navigate(url)
  if(!same&&!confirm('경기 방식을 변경하면 이 대진을 새로 만듭니다. 계속할까요?'))return
  }
  if(!team)teams=[]
  let entrants=team?teams.map((_,i)=>String(i)):pool
  let rounds=entrants.length===2?modes.map(()=>[entrants]):S.buildRounds(entrants,undefined,modes.length)
  const studio={team,size,teams,random,modes,rounds,version:crypto.randomUUID()}
- S.save({...ev,studio});location.href=url
+ S.save({...ev,studio});Venue.mark();Venue.navigate(url)
 }
 
 
@@ -249,6 +254,9 @@ if(ogPractice)window.fillPractice=()=>{
  }
  update(names)
 }
+window.refreshRoster=e=>{if($('modify').open)$('modify').close();if($('teamSheet').open)$('teamSheet').close();Object.assign(ev,e);drafts.clear();page();roster()}
 rows();page();roster()
 }
+}
+Venue.boot()
 </script></html>

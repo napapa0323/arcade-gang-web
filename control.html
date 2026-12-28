@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오갱 오픈 클래스 · 경기 운영</title>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오갱 오픈 클래스 · 경기 운영</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 14% 0,#241433,transparent 55%),#0b0a11;color:#faf8ff;font:700 clamp(14px,1.18vw,24px)/1.35 'Malgun Gothic',sans-serif;letter-spacing:-.04em;--violet:#ce98ff;--mint:#7affdb;--edge:#42394e}
 main{width:94%;margin:auto;min-height:100dvh;display:grid;grid-template-rows:max(11vh,5em) max(11vh,5em) 1fr max(10vh,5em)}
@@ -107,15 +107,20 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </style>
 <link rel="stylesheet" href="mobile.css"><main>
 <header><div class="flex"><img src="studio-wordmark.png" alt="Arcade Gang"><a href="./" style="color:white;text-decoration:none">대회 홈</a><small id="eventName"></small></div>
-<div class="flex"><button id="transfer">경기 공유</button><button id="editMode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>편집</span></button><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h12q6 0 6 8"/></svg>실행 취소</button><button id="redo"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg>다시 실행</button><button class="metal" id="print"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM18 11h1"/></svg>대진표 인쇄</button></div></header>
+<div class="flex"><button id="lockDesk" data-lock>잠금</button><button id="editMode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>편집</span></button><button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h12q6 0 6 8"/></svg>실행 취소</button><button id="redo"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H9q-6 0-6 8"/></svg>다시 실행</button><button class="metal" id="print"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM18 11h1"/></svg>대진표 인쇄</button></div></header>
 <nav><div class="flex"><button id="configure">경기 설정</button><select hidden id="mode" aria-label="경기 방식"><option>개인 토너먼트</option><option>개인 포인트전</option><option>팀 토너먼트</option><option>팀 포인트전</option></select><div class="flex tabs" id="tabs"></div></div><div class="flex"><span id="count"></span><input type="search" id="search" placeholder="선수 검색" aria-label="선수 검색"><button id="restore">복구</button></div></nav>
 <div id="wrap"><div id="board"></div><aside id="branches"></aside></div>
 <footer><div class="flex"><span id="status"></span><a href="/display" target="_blank" rel="noopener" style="color:#e2c5ff">전광판 열기 ↗</a><button id="pause">송출 일시 정지</button><select id="sendMode" aria-label="송출 화면"><option value="auto">자동 송출</option><option value="cards">현재 대진</option><option value="grid">대진표</option><option value="rank">포인트 순위</option><option value="rest1">휴식 1분</option><option value="rest5">휴식 5분</option><option value="rest10">휴식 10분</option></select><button id="sound">소리 켜짐</button></div><small id="lead"></small><small id="save">이 기기에 자동 저장</small></footer>
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="qr.js"></script><script src="link.js"></script><script src="broadcast.js"></script><script src="studio-event.js"></script><script>
-if(!window.demoEvent?.studio)location.replace(Relay.parse()?'/join'+location.hash:'./');
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="link.js"></script><script src="venue.js"></script><script src="broadcast.js"></script><script>
+window.mountVenue=function(){
+const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
+window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
+
+
+if(!window.demoEvent?.studio)location.replace('./');
 else {
 
 const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x)),key='og-desk-'+demoEvent.id+'-'+demoEvent.studio.version;
@@ -199,7 +204,7 @@ s.trees[s.r][s.stage]=round;s.stage++;s.h=0},true);$('branches').append(btn)
 }
 function draw(){
 $('eventName').textContent=demoEvent.title+' · '+(s.team?'팀전':'개인전');
-$('configure').onclick=()=>guard(()=>location.href='studio?event='+encodeURIComponent(demoEvent.id)+'#rules','경기 설정');
+$('configure').onclick=()=>guard(()=>Venue.navigate('studio?event='+encodeURIComponent(demoEvent.id)+'#rules'),'경기 설정');
 document.body.classList.toggle('dense',view().length>7);
 
 $('mode').selectedIndex=idx();
@@ -288,7 +293,12 @@ rounds.map((round,r)=>'<section class="band" style="--rh:'+(round.length>7?64/ro
 }
 $('print').onclick=()=>{paper();document.body.classList.add('printing');scrollTo(0,0)};$('close').onclick=()=>document.body.classList.remove('printing');$('go').onclick=()=>window.print();window.onbeforeprint=paper;draw();
 if(ogPractice){$('status').textContent='연습 중 · 송출 안 함';$('save').textContent='실제 대회에는 저장되지 않습니다';$('sound').textContent='소리 꺼짐'}
-else {window.saveRaceNow=save;connectDesk(demoEvent,key,()=>{let d=JSON.parse(localStorage.getItem(key)||'null');if(d){editMode(false);({s,past,future,alternates={}}=d);clearPending();draw()}},air)}
+else {
+ window.refreshDesk=()=>{let d=JSON.parse(localStorage.getItem(key)||'null');if(d){if(dlg.open)dlg.close();editMode(false);({s,past,future,alternates={}}=d);clearPending();draw()}}
+ window.deskSync=Venue.mark
+ $('save').textContent=TournamentStore.isTest(demoEvent)?'테스트 · 전광판 미송출':'클라우드 연결됨'
+ if(!localStorage.getItem(key)){save();air()}else if(JSON.parse(localStorage.getItem('og-air')||'null')?.id!==demoEvent.id)air()
+}
 function teamHeat(n){return {n,o:[],runs:[],chosen:n.map(()=>null),done:false,win:null}}
 function tally(g){return g.n.map((_,k)=>g.runs.reduce((sum,r)=>sum+r.pts[k],0))}
 function eligible(g){
@@ -566,4 +576,6 @@ function drawTeam(){
  search()
 }
 }
+}
+Venue.boot()
 </script></html>

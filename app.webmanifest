@@ -1,0 +1,23 @@
+{
+  "name": "Arcade Gang · 오갱 운영",
+  "short_name": "오갱 운영",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/",
+  "lang": "ko",
+  "display": "standalone",
+  "background_color": "#0b0911",
+  "theme_color": "#0b0911",
+  "icons": [
+    {
+      "src": "/og-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/og-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
