@@ -1,4 +1,4 @@
-<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오갱 오픈 클래스 · 경기 운영</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js"></script>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오갱 오픈 클래스 · 경기 운영</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js?v=venue2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 14% 0,#241433,transparent 55%),#0b0a11;color:#faf8ff;font:700 clamp(14px,1.18vw,24px)/1.35 'Malgun Gothic',sans-serif;letter-spacing:-.04em;--violet:#ce98ff;--mint:#7affdb;--edge:#42394e}
 main{width:94%;margin:auto;min-height:100dvh;display:grid;grid-template-rows:max(11vh,5em) max(11vh,5em) 1fr max(10vh,5em)}
@@ -114,7 +114,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="link.js"></script><script src="venue.js"></script><script src="broadcast.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue2"></script><script src="broadcast.js?v=venue2"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;

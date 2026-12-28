@@ -1,4 +1,4 @@
-<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js"></script>
+<!doctype html><html data-locked lang="ko"><link rel="stylesheet" href="venue.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCADE GANG · 오픈 클래스</title><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#0b0911"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오갱 운영"><link rel="apple-touch-icon" href="/og-180.png"><link rel="stylesheet" href="/install.css"><script src="/install.js?v=venue2"></script>
 <style>
 :root{--mint:#65f8dc;--violet:#d095ff;--line:#42394f;--foil:linear-gradient(125deg,#555568,#fff 8%,#343149 19%,#b7bdd9 27%,white 33%,#726487 42%,white 56%,#484657 64%,#dee7ff 77%,#6b5b82 88%,#fff);--seal:url(studio-seal.png)}
 *{box-sizing:border-box}
@@ -97,7 +97,7 @@ dialog{width:min(90vw,42em);background:#16131f;color:white;border:1px solid #916
 <div class="sheetActions"><button type="button" id="mix">다시 섞기</button><button type="button" id="cancelTeams">이전</button><button class="metal" id="drawTeams" type="submit">대진표 생성 →</button></div>
 </form></dialog>
 
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js"></script><script src="tournament-store.js"></script><script src="link.js"></script><script src="venue.js"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue2"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
