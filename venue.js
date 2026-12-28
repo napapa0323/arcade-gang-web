@@ -9,8 +9,12 @@ const Venue=(()=>{
  let token='',race='',rev=0,busy=false,saving=false,dirty=false,seq=0,remote=null,timer=null,started=false
  const by=id=>document.getElementById(id)
  const status=text=>{const el=by('save')||by('savedState');if(el)el.textContent=text}
- async function api(op,data={}){
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,rev,...data}),signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'})
+ async function api(op,data={},retry=true){
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,rev,...data}),signal:AbortSignal.timeout(15000),referrerPolicy:'no-referrer'}).catch(error=>{
+   if(retry&&op==='load')return null
+   throw error
+  })
+  if(!r)return api(op,data,false)
   if(!r.ok){if(r.status===401)timedOut();throw Object.assign(Error('연결 실패'),{status:r.status})}
   return r.json()
  }
@@ -131,7 +135,7 @@ const Venue=(()=>{
   race=e.id;rev=d.rev;remote=e;localStorage.setItem('og-current-venue',race)
  }
  async function pump(){
-  if(saving||!started)return
+  if(saving||!started||(busy&&!dirty))return
   saving=true
   const turn=seq
   try{
@@ -150,15 +154,16 @@ const Venue=(()=>{
  }
  async function flush(){
   if(!dirty&&!saving)return true
-  for(let i=0;i<110&&saving;i++)await new Promise(resolve=>setTimeout(resolve,100))
+  for(let i=0;i<320&&saving;i++)await new Promise(resolve=>setTimeout(resolve,100))
   if(dirty&&!saving)await pump()
   return !dirty&&!saving
  }
  async function open(e,settings=false){
   if(ogPractice)return go('/studio?tutorial=1&event='+encodeURIComponent(e.id))
-  if(busy||saving)return
+  if(busy)return
   busy=true
   try{
+   if(!await flush())return alert('저장 중입니다. 잠시 후 다시 눌러 주세요.')
    if(race&&race!==e.id){alert('진행 중인 대회를 먼저 종료하세요.');return}
    if(!race)await write(e)
    S.activate(e.id)
@@ -167,9 +172,10 @@ const Venue=(()=>{
  }
  async function finish(e){
   if(race!==e.id)return true
-  if(saving||busy){alert('잠시 후 다시 시도하세요.');return false}
+  if(busy){alert('잠시 후 다시 시도하세요.');return false}
   busy=true
   try{
+   if(!await flush()||race!==e.id)return false
    const d=await api('finish',{race});rev=d.rev;race='';remote=null;localStorage.removeItem('og-current-venue');return true
   }catch(error){alert(err(error));await load(false,true);return false}
   finally{busy=false}
