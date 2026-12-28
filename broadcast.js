@@ -56,6 +56,25 @@ function connectDisplay(api){
   if(reason)mode='auto',end=0
   let send=()=>{
    let p=packet(),s=state()
+   if((reason==='승자 확정'||reason==='진출 확정')&&s.qualifiers?.[s.r]!=null){
+    stop()
+    const id=s.qualifiers[s.r]
+    if(s.rounds.some((rows,i)=>i>s.r&&rows.length))p.qualifier=s.team?s.teams[id].name:id
+    p.mode='grid'
+    el('sendMode').value='grid'
+    if(voice)later(()=>play('race-voices/you-win'),2000)
+    put(p)
+    return
+   }
+   if(reason==='라운드 이동'){
+    stop()
+    p.openRound=true
+    p.mode='grid'
+    el('sendMode').value='grid'
+    put(p)
+    return
+   }
+   if(reason)el('sendMode').value='auto'
    if(done&&p.list[before]){
     let g=view()[before],run=g.runs?.at(-1)
     let winner=run?run.o[0]:g.o[0]

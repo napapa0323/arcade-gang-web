@@ -1,0 +1,16 @@
+#roundWinner{position:fixed;inset:0;background:black;display:grid;place-items:center;z-index:200;pointer-events:none;overflow:hidden;color:white}
+#roundWinner .stage{position:relative;width:min(100vw,177.778dvh);aspect-ratio:16/9;container-type:inline-size;text-align:center;isolation:isolate}
+#roundWinner .stage:before{content:"";position:absolute;inset:0;background:url('round-winner.png') center/100% 100% no-repeat;z-index:-1;animation:spot 1.75s ease-out var(--elapsed) both}
+#roundWinner .title,#roundWinner .promotion{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:1.65cqw;white-space:nowrap}
+#roundWinner .title{top:1.2%;font:italic 1000 4.1cqw/1 Arial,sans-serif;letter-spacing:-.05em;transform:scaleX(1.08);background:linear-gradient(white,#a3a1aa 55%,white);background-clip:text;color:transparent;animation:spot .65s ease calc(1s + var(--elapsed)) both}
+#roundWinner .title:before,#roundWinner .title:after,#roundWinner .promotion:before,#roundWinner .promotion:after{content:"";width:12cqw;height:.22cqw;background:linear-gradient(90deg,transparent,silver,white);clip-path:polygon(0 50%,100% 0,99% 100%)}
+#roundWinner .title:after,#roundWinner .promotion:after{transform:scaleX(-1)}
+#roundWinner .hero{position:absolute;inset:49% 0 auto;height:23%;display:grid;place-items:center;animation:announce .5s cubic-bezier(.2,.8,.25,1.15) calc(2s + var(--elapsed)) both}
+#roundWinner .hero b{display:block;width:max-content;font:1000 var(--size,12cqw)/1 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.055em;-webkit-text-stroke:.035em;white-space:nowrap}
+#roundWinner .promotion{top:73.5%;font:bold 5.2cqw/1.1 "Malgun Gothic",sans-serif;letter-spacing:-.04em;color:#e5bfff;-webkit-text-stroke:.032em;animation:announce .5s ease-out calc(3s + var(--elapsed)) both}
+#roundWinner .promotion:before,#roundWinner .promotion:after{background:linear-gradient(90deg,transparent,#ac4bff,white);width:17cqw}
+#roundWinner .promotion{filter:drop-shadow(0 0 .6cqw #9834dd88)}
+#roundWinner img{position:absolute;top:85%;width:20%;left:40%;mix-blend-mode:screen;animation:spot .8s ease calc(3s + var(--elapsed)) both}
+@keyframes spot{from{opacity:0}to{opacity:1}}
+@keyframes announce{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#roundWinner .stage *,#roundWinner .stage:before{animation:none!important}}

@@ -48,7 +48,9 @@ const BoardSound=(()=>{
   const roundKey=p.id+':'+p.round
   const opening=round!==roundKey
   round=roundKey
-  if(scene==='win'){
+  if(scene==='qualifier'){
+   if(ms<2200)play(voice('you-win'),Math.max(0,2-ms/1000))
+  }else if(scene==='win'){
    const r=p.result
    if(r.winner!=null&&ms<1800){
     const final=p.grand&&p.list.length===1&&p.list[r.h]?.done
@@ -61,7 +63,7 @@ const BoardSound=(()=>{
     const delay=.3+2.7*i-time
     if(name&&delay>-.65)play(voice('lane-'+(i+1)),Math.max(0,delay))
    })
-  }else if(opening&&scene==='cards'&&!p.noIntro&&!p.list.some(g=>g.done)){
+  }else if(opening&&(scene==='cards'||p.openRound&&scene==='grid')&&!p.noIntro&&!p.list.some(g=>g.done)){
    if(p.grand||p.round<=9)play(voice(p.grand?'final-round':'round-'+p.round))
   }
  }

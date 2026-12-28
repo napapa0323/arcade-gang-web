@@ -2,18 +2,31 @@ const $=id=>document.getElementById(id),colors=['#56e6ff','#d88dff','#ff749e']
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let data,stamp='',receivedAt=0
 const short=x=>x&&[...x].length>6?[...x].slice(0,5).join('')+'…':x||'—'
+function showWinner(p,ms){
+ const panel=$('roundWinner')
+ panel.style.setProperty('--elapsed',-ms+'ms')
+ panel.querySelector('.title').textContent='ROUND '+String(p.round).padStart(2,'0')+' WINNER'
+ const name=panel.querySelector('b')
+ name.textContent=p.qualifier
+ name.style.removeProperty('--size')
+ panel.hidden=false
+ const frame=panel.querySelector('.stage')
+ const ratio=name.offsetWidth/frame.offsetWidth
+ if(ratio>.91)name.style.setProperty('--size',10.9/ratio+'cqw')
+}
 function read(){
  const previous=data
  data=window.fixedBoard?window.remoteBoard:JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
  // Run fresh transitions from receipt, including the first lane on slower mobile networks.
  if(data&&(previous?.id!==data.id||previous.at!==data.at)){
   const age=Date.now()-data.at
-  receivedAt=(data.result||data.intro)&&Math.abs(age)<8000?Date.now():Math.min(Date.now(),data.at)
+  receivedAt=(data.result||data.intro||data.qualifier)&&Math.abs(age)<8000?Date.now():Math.min(Date.now(),data.at)
  }
- if(!data){BoardSound.sync(null);$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
+ if(!data){$('roundWinner').hidden=true;BoardSound.sync(null);$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
  tick()
 }
 function scene(p,ms){
+ if(p.qualifier)return ms<10000?'qualifier':'grid'
  if(p.mode==='rest'&&p.end>Date.now())return p.tour||ms%25000<15000?'grid':'rank'
  if(p.mode!=='auto'&&p.mode!=='rest')return p.mode
  if(p.result&&ms<7200)return ms<3200?'win':'grid'
@@ -56,6 +69,8 @@ function tick(){
  BoardSound.sync(p,k,ms)
  if(stamp===k)return
  stamp=k
+ if(k==='qualifier')return showWinner(p,ms)
+ $('roundWinner').hidden=true
  $('sweep').innerHTML='<i></i>'
  let cards=['intro','win','cards'].includes(k)
  $('table').hidden=cards;$('cards').hidden=$('queue').hidden=!cards

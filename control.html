@@ -114,7 +114,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 </main>
 <div id="preview"><button id="close">← 운영 화면</button><button id="go" class="metal">인쇄 / PDF 저장</button></div><article id="paper"></article>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=sound1"></script><script>
+<link rel="stylesheet" href="tutorial.css"><script src="tutorial.js?v=venue2"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=venue4"></script><script src="broadcast.js?v=qualify1"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;
@@ -214,7 +214,7 @@ $('lead').textContent=pending?'완료 후 '+pending.target+' 이동':s.tour?'승
 $('lead').className=pending?'warn':'help';
 
 $('tabs').innerHTML=s.modes.map((r,i)=>'<button class="'+(i===s.r?'on':'')+'">'+(i===s.finalIndex?'최종 결승':(i+1)+'R')+'</button>').join('')+(s.tour?'<span>'+stageName()+'</span>':'<span>포인트전</span>');
-$('tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(!s.rounds[i].length)return;if(i>s.r&&pointsReady())return scoreReview();if(i>s.r&&s.tour&&s.qualifiers&&!grandFinal()&&s.qualifiers[s.r]==null){const advance=document.querySelector('.scorebar button');if(advance)return advance.click();return toast('현재 라운드 승자를 먼저 결정하세요.')}if(s.qualifiers&&i>Math.max(...Object.keys(s.qualifiers).map(Number))+1&&i!==s.finalIndex)return toast('앞 라운드 진출자를 먼저 확정하세요.');if(s.r!==i)guard(()=>change('라운드 이동',()=>switchRound(i),true),(i+1)+'R')});
+$('tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(!s.rounds[i].length)return;if(i>s.r&&pointsReady())return scoreReview();if(i>s.r&&s.tour&&s.qualifiers&&!grandFinal()&&s.qualifiers[s.r]==null){const advance=document.querySelector('.scorebar button');if(advance)return advance.click();return toast('현재 라운드 승자를 먼저 결정하세요.')}if(s.qualifiers&&Object.keys(s.qualifiers).length&&i>Math.max(...Object.keys(s.qualifiers).map(Number))+1&&i!==s.finalIndex&&s.modes[i-1])return toast('앞 라운드 진출자를 먼저 확정하세요.');if(s.r!==i)guard(()=>change('라운드 이동',()=>switchRound(i),true),(i+1)+'R')});
 $('count').textContent=s.team?view().flatMap(g=>g.n).length+'팀':view().flatMap(g=>g.n).filter(Boolean).length+'명';
 $('undo').disabled=!past.length;$('redo').disabled=!future.length;
 $('undo').title=past.length?past.at(-1).label+' 취소':'실행 취소';$('redo').title=future.length?future.at(-1).label+' 다시 실행':'다시 실행';
@@ -414,6 +414,7 @@ function teamRow(g,h){
  div.onclick=e=>{
  if(g.done||e.target.closest('.edit'))return teamEdit(h)
  if(!active){if(view()[s.h]?.o.length){pending={heat:h,target:(h+1)+'조'};draw();return}return change('조 선택',()=>s.h=h,true)}
+ if(e.target.closest('.pickHeat'))return air(1000,'조 선택')
  if(e.target.closest('.finish'))return submitTeam(h)
  let cell=e.target.closest('.slot'),k=[...div.querySelectorAll('.slot')].indexOf(cell)
  if(!cell||!ids.includes(k))return
@@ -463,7 +464,7 @@ function award(id){
  if(next===base&&finalists.length>1){
   s.finalIndex=base;s.modes[base]=1;s.rounds[base]=heats([...new Set(finalists)]);s.trees[base]=[]
  }
- if(next<s.modes.length&&s.rounds[next].length)switchRound(next)
+ // Keep the confirmed round on screen until the operator advances.
 }
 function safeAdvance(){
  for(let i=s.r+1;i<demoEvent.studio.modes.length;i++){
@@ -485,20 +486,29 @@ function commitPoints(selected){
  return true
 }
 function finalsBar(){
- if(!s.tour||!s.qualifiers)return
+ if(!s.tour||(!s.qualifiers&&!(view().length===1&&view()[0].done)))return
  const bar=document.createElement('div')
  bar.className='teamfoot scorebar'
- let names=Object.values(s.qualifiers).map(x=>esc(labelOf(x)))
+ let names=Object.values(s.qualifiers||{}).map(x=>esc(labelOf(x)))
  bar.innerHTML='<span>최종 결승 진출　<strong>'+names.join(' · ')+'</strong></span>'
  const g=view()[0]
  if(view().length===1&&g.done){
   const id=g.n[s.team?g.win:g.o[0]]
   if(grandFinal())bar.innerHTML='<span>최종 우승　<strong>'+esc(labelOf(id))+'</strong></span>'
-  else if(s.qualifiers[s.r]==null){
+  else if(s.qualifiers?.[s.r]==null){
    const b=document.createElement('button');b.className='metal'
-   b.textContent=s.r+1===demoEvent.studio.modes.length?'최종 결승으로 →':(s.r+2)+'R로 이동 →'
+   b.textContent='결승 진출 확정'
    b.onclick=()=>{if(!safeAdvance())return;change('결승 진출 확정',()=>award(id));air(0,'진출 확정')}
    bar.append(b)
+  }else{
+   const next=s.rounds.findIndex((v,i)=>i>s.r&&v.length)
+   if(next>=0){
+    const button=document.createElement('button')
+    button.className='metal'
+    button.textContent=next===s.finalIndex?'최종 결승으로 →':(next+1)+'R로 이동 →'
+    button.onclick=()=>change('라운드 이동',()=>switchRound(next),true)
+    bar.append(button)
+   }
   }
  }
  $('board').append(bar)
@@ -508,7 +518,7 @@ function rollbackQualifiers(from){
  s.rounds.length=s.trees.length=s.modes.length=base
  delete s.finalIndex
  for(let r=from;r<base;r++){
-  delete s.qualifiers[r];delete s.pointWinners[r]
+  delete s.qualifiers[r];delete s.pointWinners?.[r]
   if(r>from&&s.originalDraw[r]){
    const remaining=s.originalDraw[r].filter(x=>!Object.values(s.qualifiers).includes(x))
    s.rounds[r]=heats(remaining);s.trees[r]=[];delete s.originalDraw[r]
@@ -531,7 +541,7 @@ function scoreReview(){
   let place=entries.findIndex(v=>v.points===x.points)+1
   return '<button data-place="'+i+'" '+(decide&&place===1?'aria-pressed="'+(x===selected)+'"':'disabled')+'>'+place+'위<span>'+esc(x.name)+info(x)+'</span><b>'+x.points+'점</b></button>'
  }).join('')+'</div>'
- const action=last?'최종 승자 확정':decide&&s.rounds[s.r+1].flatMap(g=>g.n).filter(x=>x!=null&&x!=='').length<=2?'확정 후 최종 결승':(decide?'확정 후 ':'')+(s.r+2)+'R로 이동'
+ const action=decide?'승자 확정':(s.r+2)+'R로 이동'
  let actions=[['닫기',()=>{}]]
  if(complete&&(!pointBoundary(s,s.r)||decide||approved&&!last))actions.push([action,()=>{
   if(decide&&!selected)return false
@@ -556,6 +566,14 @@ function scoreBar(){
  let caption=winner?'최종 승자　<strong>'+esc(labelOf(winner.id))+'</strong> <b class="points">'+winner.points+'점</b>':done?'조별 경기 완료':'1위 2점　2위 1점　3위·이탈 0점'
  bar.innerHTML='<span>'+caption+'</span><button '+(done?'class="metal"':'')+'>'+(done?(winner?'결과 확인':pointBoundary(s,s.r)?'최종 승자 선택':'누적 순위 · 다음 라운드'):'누적 순위')+'</button>'
  bar.querySelector('button').onclick=scoreReview
+ if(winner){
+  const next=s.rounds.findIndex((v,i)=>i>s.r&&v.length)
+  if(next>=0){
+   const go=bar.querySelector('button')
+   go.textContent=next===s.finalIndex?'최종 결승으로 →':(next+1)+'R로 이동 →'
+   go.onclick=()=>change('라운드 이동',()=>switchRound(next),true)
+  }
+ }
  $('board').append(bar)
 }
 function drawTeam(){
