@@ -1,5 +1,5 @@
 #awards{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:180;pointer-events:none}
-#awards .platform{position:relative;container-type:inline-size;width:min(100vw,177.778dvh);aspect-ratio:16/9;background:url(champions.png) center/100% 100% no-repeat;isolation:isolate;text-align:center;color:white}
+#awards .platform{position:relative;container-type:inline-size;width:min(100vw,177.778dvh);aspect-ratio:16/9;background:url(podium.jpg) center/100% 100% no-repeat;isolation:isolate;text-align:center;color:white}
 #awards .platform>div{position:absolute;white-space:nowrap;line-height:1.08;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #awards .event{inset:.45% 10% auto;height:7%;font-size:3.15cqw}
 #awards .event b{background:linear-gradient(white,#b6b6bc 54%,#fff);background-clip:text;color:transparent}
@@ -15,6 +15,6 @@
 #awards img{height:100%}#awards time{font:bold 2cqw Arial}#awards time:not(:empty){border-left:1px solid #aaa;padding-left:1.4cqw}
 @media(prefers-reduced-motion:no-preference){#awards .platform>div{animation:medalReveal .65s ease both}#awards .first{animation-delay:.25s}}
 @keyframes medalReveal{from{opacity:0;transform:translateY(1.5vh)}to{opacity:1;transform:none}}
-body:has(#awards:not([hidden])) main{isolation:auto}
-body:has(#awards:not([hidden])) header{z-index:190;opacity:0;transition:opacity .2s}
-body:has(#awards:not([hidden])) header:is(:hover,:focus-within){opacity:1;background:#07070af5}
+body:not(.deskPodium):has(#awards:not([hidden])) main{isolation:auto}
+body:not(.deskPodium):has(#awards:not([hidden])) header{z-index:190;opacity:0;transition:opacity .2s}
+body:not(.deskPodium):has(#awards:not([hidden])) header:is(:hover,:focus-within){opacity:1;background:#07070af5}

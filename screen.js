@@ -25,31 +25,6 @@ function read(){
  if(!data){$('awards').hidden=true;$('roundWinner').hidden=true;BoardSound.sync(null);$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
  tick()
 }
-function showAwards(p){
- const panel=$('awards'),row=p.list[0],win=row.winner
- panel.hidden=false
- const fit=(cell,text)=>{
-  cell.textContent=text
-  cell.style.fontSize=''
-  if(cell.scrollWidth>cell.clientWidth)cell.style.fontSize=(parseFloat(getComputedStyle(cell).fontSize)*cell.clientWidth/cell.scrollWidth*.98/panel.querySelector('.platform').offsetWidth*100)+'cqw'
- }
- fit(panel.querySelector('.event b'),p.title)
- panel.querySelector('time').textContent=(p.date||'').replaceAll('-','.')
- const places=p.podium?.[0]===win?p.podium:[win]
- ;['first','second','third'].forEach((cls,i)=>{
-  const cell=panel.querySelector('.'+cls),k=places[i]
-  cell.hidden=k==null||!row.names[k]
-  cell.replaceChildren()
-  if(cell.hidden)return
-  const name=document.createElement('b')
-  cell.append(name)
-  fit(name,row.names[k])
-  if(row.members?.[k]&&row.members[k]!==row.names[k]){
-   const members=document.createElement('small')
-   cell.append(members);fit(members,row.members[k])
-  }
- })
-}
 function scene(p,ms){
  if(p.grand&&p.list.length===1&&p.list[0].done&&p.list[0].winner!=null&&p.mode==='auto')return 'awards'
  if(p.preview&&p.mode==='auto')return 'grid'
