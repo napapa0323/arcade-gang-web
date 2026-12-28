@@ -1,10 +1,16 @@
 const $=id=>document.getElementById(id),colors=['#56e6ff','#d88dff','#ff749e']
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-let data,stamp=''
+let data,stamp='',receivedAt=0
 const short=x=>x&&[...x].length>6?[...x].slice(0,5).join('')+'…':x||'—'
 function read(){
+ const previous=data
  data=window.fixedBoard?window.remoteBoard:JSON.parse(localStorage.getItem('og-air')||'null');stamp=''
- if(!data){$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
+ // Run fresh transitions from receipt, including the first lane on slower mobile networks.
+ if(data&&(previous?.id!==data.id||previous.at!==data.at)){
+  const age=Date.now()-data.at
+  receivedAt=(data.result||data.intro)&&Math.abs(age)<8000?Date.now():Math.min(Date.now(),data.at)
+ }
+ if(!data){BoardSound.sync(null);$('msg').textContent='경기 송출 대기 중';$('table').hidden=true;$('cards').hidden=false;$('queue').hidden=true;$('cards').innerHTML='<img alt="Arcade Gang" style="grid-column:1/-1;grid-row:1/-1;width:58%;height:100%;object-fit:contain;margin:auto;mix-blend-mode:screen" src="studio-wordmark.png">';$('queue').replaceChildren();$('table').replaceChildren();$('clock').textContent='';$('info').textContent='';$('label').textContent='';document.querySelector('.group').textContent='ARCADE GANG'}
  tick()
 }
 function scene(p,ms){
@@ -30,7 +36,7 @@ function grid(p,idx){
  }
  box.innerHTML='<div class="matches"></div><div class="qualified">'+columns.join('')+'</div>'
  }else box.innerHTML='<div class="matches"></div>'
- box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small>'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
+ box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small class="'+(g.score[k]==null?'dnf':'')+'">'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
 }
 function rank(p){
  let box=$('table');box.className='ranks'
@@ -43,10 +49,11 @@ function rank(p){
 }
 function tick(){
  if(!data)return
- let p=data,ms=(p.freeze||Date.now())-p.at,k=scene(p,ms),h=k==='win'?p.result.h:p.h,group=p.list[h]
+ let p=data,ms=Math.max(0,(p.freeze||Date.now())-receivedAt),k=scene(p,ms),h=k==='win'?p.result.h:p.h,group=p.list[h]
  if(!group&&k==='cards')k='grid'
  let seconds=Math.max(0,Math.ceil((p.end-(p.freeze||Date.now()))/1000))
  $('clock').textContent=seconds?'휴식 '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):''
+ BoardSound.sync(p,k,ms)
  if(stamp===k)return
  stamp=k
  $('sweep').innerHTML='<i></i>'
@@ -64,9 +71,15 @@ function tick(){
  if(k==='win'){
  let win=p.result.winner===i
  el.classList.add(win?'selected':'out');el.querySelector('.result').hidden=!win
- if(!p.tour&&row[i])el.querySelector('.name').textContent+=' '+(p.result.points[i]??0)+'점'
+
  }
  if(group.members&&row[i]){let line=document.createElement('small');line.className='teamLine';if(row[i]===group.members[i]){let names=row[i].split(' · ');el.querySelector('.name').textContent=short(names[0]);line.textContent=short(names[1])}else line.textContent=group.members[i];el.querySelector('.name').append(line);el.querySelector('.name').classList.add('teamName')}
+ if(k==='win'&&!p.tour&&row[i]){
+  const score=document.createElement('b'),pts=p.result.points?.[i]
+  score.className='racePoints'+(pts==null?' dnf':'')
+  score.textContent=pts==null?'이탈':pts+'점'
+  el.querySelector('.name').append(score)
+ }
  if(k==='intro'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateY(12vh) scale(.8)'},{opacity:1,transform:'none'}],{duration:500,delay:i*2700-ms+(p.result?7200:0),fill:'backwards'})
  })
  let next=k==='win'?p.h:Array.from({length:p.list.length-1},(_,i)=>(h+i+1)%p.list.length).find(i=>!p.list[i].done)

@@ -16,7 +16,7 @@ function pointsComplete(state,r){
 
 function connectDisplay(api){
  const {el,state,view,ev,stage}=api, key='og-air',status=el('status')
- let frozen=false,delay,mode='auto',end=0,revision=0,lastIntro='',voice=true
+ let frozen=false,delay,mode='auto',end=0,revision=0,lastIntro='',voice=false
  const audio={}
  function play(file,volume=1){
   if(!voice)return
@@ -39,7 +39,7 @@ function connectDisplay(api){
    if(s.team){
     live=names.map((n,k)=>s.tour&&!g.done&&g.runs.length===2&&scoreFor(k)<Math.max(...names.map((_,i)=>scoreFor(i)))?'':n)
     function scoreFor(i){return g.runs.reduce((a,r)=>a+r.pts[i],0)}
-    if(g.runs.length&&(s.tour||g.done))score=g.n.map((_,i)=>g.runs.reduce((a,b)=>a+b.pts[i],0))
+    if(g.runs.length)score=g.n.map((_,i)=>g.runs.reduce((a,b)=>a+b.pts[i],0))
    }else if(g.done)score=g.n.map((n,i)=>!n?null:g.o.includes(i)?s.tour?1:2-g.o.indexOf(i):null)
    return {names,live,members:s.team?g.n.map(id=>s.teams[id].members.join(' · ')):null,heat:s.team?(g.done?'완료':s.tour&&g.runs.length===s.size?'대장전':(g.runs.length+1)+'경기'):'',done:g.done,score,winner:g.done?(s.team?g.win:g.o[0]):null}
   })
@@ -56,12 +56,12 @@ function connectDisplay(api){
   if(reason)mode='auto',end=0
   let send=()=>{
    let p=packet(),s=state()
-   if(done&&p.list[before]&&(s.tour||p.h>=0)){
+   if(done&&p.list[before]){
     let g=view()[before],run=g.runs?.at(-1)
     let winner=run?run.o[0]:g.o[0]
-    p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts:p.list[before].score}
+    p.result={h:before,winner,names:run?p.list[before].names:p.list[before].live,points:run?run.pts.map((v,i)=>run.o.includes(i)?v:null):p.list[before].score}
     stop()
-    if(winner!=null)play('race-voices/'+(p.tour&&p.list.length===1&&g.done?'wow-winner':'you-win'))
+    if(winner!=null)play('race-voices/'+(p.grand&&p.tour&&p.list.length===1&&g.done?'wow-winner':'you-win'))
    }
    if(reason==='undo'){stop();p.noIntro=true}
    let current=p.list[p.h]
@@ -77,7 +77,7 @@ function connectDisplay(api){
   if(!frozen){clearTimeout(delay);stop();let p=JSON.parse(localStorage.getItem(key)||'null')||packet();p.freeze=Date.now();put(p);status.textContent='송출 일시 정지'}
   frozen=!frozen;el('pause').textContent=frozen?'송출 재개':'송출 일시 정지';if(!frozen)sync()
  }
- el('sound').onclick=()=>{voice=!voice;el('sound').textContent=voice?'소리 켜짐':'소리 꺼짐';if(!voice)stop();else play('race-voices/round-'+Math.min(9,state().r+1))}
+ el('sound').onclick=()=>{voice=!voice;el('sound').textContent=voice?'기기 소리 끄기':'기기 소리 켜기';if(!voice)stop();else play('race-voices/round-'+Math.min(9,state().r+1))}
  el('sendMode').onchange=e=>{
   if(frozen)el('pause').click()
   let value=e.target.value

@@ -1,1 +1,17 @@
 #wide{font:bold clamp(13px,1.1vw,24px) sans-serif;background:#231934;color:white;border:1px solid #9675b9;padding:.6em .9em;border-radius:.45em;cursor:pointer;transition:opacity .25s}#wide.asleep{opacity:0;pointer-events:none}#cards .teamName{font-size:2.5vw;align-content:center}.teamLine{color:#ddd1ef;font:700 1.5vw/1.4 sans-serif;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}@media(orientation:portrait){#cards .teamName{font-size:5vw}.teamLine{font-size:3.4vw}}
+#boardSound{cursor:pointer;border:1px solid #9577b6;border-radius:.45em;background:#21172f;color:white;font:bold clamp(13px,1.1vw,24px) sans-serif;white-space:nowrap;padding:.6em .9em}
+#boardSound[aria-pressed=true]{border-color:#659c90;color:#9df9da;background:#142629}
+aside:has(#wide.asleep) #boardSound{visibility:hidden}
+#table .won,.rank.lead i,.rank.lead,#cards .selected .name{color:#e1b2ff}
+#table .won{font-weight:800}
+#table .match small,.rank b,.racePoints{color:#80ffdc;font-weight:800;font-variant-numeric:tabular-nums}
+#table .match small.dnf,.racePoints.dnf{color:#c4bfce;font-weight:500}
+#cards .out{filter:none}
+#cards .out .medal{filter:grayscale(.75) brightness(.65)}
+#cards .selected .result{background:none;color:#e1b2ff;-webkit-text-stroke:0}
+#cards .name:has(.racePoints){grid-template-columns:minmax(0,1fr) auto;padding:0 4%;font-size:min(2.8vw,5vh)}
+#cards .teamName:has(.racePoints){font-size:min(2.3vw,4.3vh)}
+.racePoints{grid-column:2;grid-row:1 / span 2;font-size:.87em;letter-spacing:0;padding-left:.5em;border-left:1px solid #ffffff42;white-space:nowrap}
+#cards .name:not(.teamName) .racePoints{grid-row:1}
+@media(max-width:760px){#boardSound,#wide,#wide+.appInstall{font-size:12px;padding:.55em}header aside{font-size:0}header img{max-width:24vw}#clock{position:absolute;right:0;top:100%}}
+@media(max-aspect-ratio:1/1){#cards .name:has(.racePoints){font-size:5vw}#cards .teamName:has(.racePoints){font-size:4vw}}
