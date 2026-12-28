@@ -39,17 +39,19 @@ function scene(p,ms){
 }
 function grid(p,idx){
  let box=$('table'),groups=p.list
+ const feeds=[]
  box.className='lineups';box.style.setProperty('--rows',groups.length)
  if(p.tour){
  let columns=[],i=0
  while(i<groups.length){
   let n=groups.length-i===4?2:Math.min(3,groups.length-i)
   let rows=groups.slice(i,i+n)
-  columns.push('<div style="flex:'+n+'">'+rows.map((g,k)=>'<span class="'+(g.done?'won':'')+'">'+(g.done?esc(short(g.names[g.winner])):(i+k+1)+'조 승자')+'</span>').join('')+'</div>');i+=n
+  rows.forEach((g,k)=>feeds.push(' feed'+(k<n-1?' stem':'')+(g.done?' advanced':'')))
+  columns.push('<div class="'+(rows.every(g=>g.done)?'advanced':'')+'" style="flex:'+n+'">'+rows.map((g,k)=>'<span class="'+(g.done?'won':'')+'">'+(g.done?esc(short(g.names[g.winner])):(i+k+1)+'조 승자')+'</span>').join('')+'</div>');i+=n
  }
  box.innerHTML='<div class="matches"></div><div class="qualified">'+columns.join('')+'</div>'
  }else box.innerHTML='<div class="matches"></div>'
- box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small class="'+(g.score[k]==null?'dnf':'')+'">'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
+ box.querySelector('.matches').innerHTML=groups.map((g,j)=>'<div class="match '+(idx===j?'active':'')+(feeds[j]||'')+'"><b>'+(j+1)+'조</b>'+g.names.map((n,k)=>'<span class="'+(g.winner===k?'won':'')+'"><i style="color:'+colors[k]+'">0'+(k+1)+'</i>'+esc(short(n))+(n&&g.score&&(!p.tour||p.team)?'<small class="'+(g.score[k]==null?'dnf':'')+'">'+(g.score[k]==null?'이탈':g.score[k]+(p.tour?'승':'점'))+'</small>':'')+'</span>').join('')+'</div>').join('')
 }
 function rank(p){
  let box=$('table');box.className='ranks'

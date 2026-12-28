@@ -15,3 +15,20 @@ aside:has(#wide.asleep) #boardSound{visibility:hidden}
 #cards .name:not(.teamName) .racePoints{grid-row:1}
 @media(max-width:760px){#boardSound,#wide,#wide+.appInstall{font-size:12px;padding:.55em}header aside{font-size:0}header img{max-width:24vw}#clock{position:absolute;right:0;top:100%}}
 @media(max-aspect-ratio:1/1){#cards .name:has(.racePoints){font-size:5vw}#cards .teamName:has(.racePoints){font-size:4vw}}
+
+/* Each next-stage card collects the two or three rows in its draw. */
+#table.lineups{--bridge:1.5vw;--wire:clamp(2px,.17vw,4px);--gap:.55vh;gap:calc(2 * var(--bridge))}
+.lineups .matches,.lineups .qualified{gap:var(--gap)}
+.lineups .feed,.lineups .qualified>div{position:relative;--route:#aa9abf;min-height:0}
+.lineups .advanced{--route:#d997ff}
+.lineups .qualified>div.advanced{--route:#d997ff}
+.lineups .feed:after,.lineups .stem:before,.lineups .qualified>div:before{
+ content:"";position:absolute;top:50%;transform:translateY(-50%);height:var(--wire);width:calc(var(--bridge) + 1px + var(--wire)/2);background:var(--route);pointer-events:none
+}
+.lineups .feed:after{left:100%}
+.lineups .qualified>div:before{right:100%}
+.lineups .stem:before{
+ left:calc(100% + 1px + var(--bridge) - var(--wire)/2);
+ width:var(--wire);height:calc(100% + 2px + var(--gap));transform:none;background:#aa9abf
+}
+.lineups .stem.advanced:has(+ .advanced):before{background:var(--route)}
