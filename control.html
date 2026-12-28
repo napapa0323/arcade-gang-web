@@ -116,7 +116,7 @@ footer{gap:.4em}footer .flex{flex-wrap:wrap}footer button,footer select{font-siz
 <link rel="stylesheet" href="champions.css?v=stage1"><link rel="preload" as="image" href="podium.jpg">
 <div id="awards" hidden><div class="platform"><div class="event"><b></b></div><div class="first"></div><div class="second"></div><div class="third"></div><div class="signature"><img src="studio-wordmark.png" alt="Arcade Gang"><time></time></div></div></div><button id="closePodium" hidden>닫기 ×</button><script src="podium.js?v=stage1"></script>
 <dialog id="dlg"><div class="title"><h2 id="title"></h2><button id="x" aria-label="닫기">×</button></div><div id="body"></div><div class="actions" id="actions"></div></dialog><div id="popup" hidden></div>
-<link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="race-stage.css?v=fast3"><script src="tutorial.js?v=ratings1"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=ratings1"></script><script src="broadcast.js?v=final2"></script><script>
+<link rel="stylesheet" href="tutorial.css"><link rel="stylesheet" href="race-stage.css?v=phone1"><script src="tutorial.js?v=ratings1"></script><script src="tournament-store.js?v=venue2"></script><script src="link.js?v=venue2"></script><script src="venue.js?v=ratings1"></script><script src="broadcast.js?v=final2"></script><script>
 window.mountVenue=function(){
 const picked=TournamentStore.getEvent(new URLSearchParams(location.search).get('event'));
 window.demoEvent=picked&&!picked.endedAt&&(!picked.rounds||picked.studio)?picked:null;

@@ -105,3 +105,126 @@
 #closePodium:not([hidden]){position:fixed;z-index:200;top:12px;right:12px;color:white;background:#19161fee}
 .deskPodium #awards{pointer-events:auto}
 .grandStage #board .pickLabel{font-size:clamp(16px,1.65vw,32px);font-weight:900}
+
+/* Phone desk: toolbars stay in view, the draw owns vertical scrolling. */
+@media screen and (max-width:900px), screen and (orientation:landscape) and (max-height:540px) and (max-width:1100px){
+ html:not([data-locked]) body:not(.printing){margin:0;height:100dvh;overflow:hidden;display:block;font-size:14px}
+ body:not(.printing) main{display:grid;width:100%;padding:0 max(10px,env(safe-area-inset-left)) 0 max(10px,env(safe-area-inset-right));height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+ main :is(header,nav,footer){margin:0;padding:6px 0;gap:6px;display:flex;flex-wrap:wrap;height:auto}
+ main .flex{gap:5px;align-items:center}
+ main header img{width:90px;height:32px}
+ main header svg,main header small,main .help{display:none}
+ main :is(header,nav,footer) :is(button,select,input),main header .flex button{font-size:13px;padding:6px;min-height:34px;border-radius:6px}
+ main #tabs{flex-wrap:nowrap;max-width:100%;overflow-x:auto;white-space:nowrap}
+ main #tabs button{flex:none}
+ main #wrap,main #wrap.tree{display:block;overflow:auto;overscroll-behavior:contain;min-height:0;height:100%;padding:8px 0}
+ main #wrap #board{display:flex;flex-direction:column;min-width:0;height:auto;overflow:visible;padding:0;gap:9px}
+ main #board :is(.row,.match){flex:none;height:auto;min-width:0;width:100%;border-radius:10px}
+ main #branches{height:auto;padding:10px 0;gap:8px}
+ main #branches .paths{flex-wrap:wrap}
+ main #branches .branch{min-width:144px}
+ main #branches .seed{height:auto;font-size:15px}
+ main #branches .shortList>div{height:44px;font-size:16px}
+ main #branches .advance{min-height:44px;font-size:16px}
+ main footer{border-top:1px solid #42354f;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ main footer .flex{width:100%;max-width:none;justify-content:space-between;flex-wrap:wrap}
+ main footer #save{font-size:12px}
+ .arena main nav{display:flex;margin:0;padding:6px 0;gap:6px}
+ .arena main #stageInfo{width:auto}
+ .arena #stageInfo :is(strong,i){font-size:23px}
+ .arena #stageInfo small{font-size:13px}
+ .arena main nav .flex{font-size:14px;gap:5px}
+ .arena main #search,main nav #search{width:116px}
+ .arena main footer{font-size:13px}
+ .duel main #board :is(.number,.pickHeat,.finish,.edit,.scorebar){position:static;height:auto;width:auto;min-height:40px}
+ .duel main .versus{display:none}
+ main #board .lane>span,main #board .pickTeam span{white-space:normal;overflow-wrap:anywhere;line-height:1.22}
+}
+@media screen and (orientation:portrait) and (max-width:900px){
+ main header .flex:last-child{width:100%;justify-content:space-between}
+ main header .flex:first-child{width:100%;justify-content:space-between}
+ main nav>.flex:last-child{width:100%}
+ main nav #search,.arena main nav #search{flex:1;min-width:0;font-size:16px}
+ .arena main #stageInfo{width:100%}
+ .arena main nav:before{background-position:89% 31%;mask-image:linear-gradient(90deg,transparent 55%,black);opacity:.45}
+ .arena main #stageInfo>div{gap:8px}
+ .arena main #stageInfo strong{font-size:25px}
+ .arena main nav>.flex:nth-child(2){width:100%;flex-wrap:nowrap}
+ main #tabs{flex:1;min-width:0}
+ main nav>.flex:nth-child(2){width:100%;flex-wrap:nowrap}
+ main #board .row .lane:after{display:none}
+ .duel main #board .row .lane.empty{display:none}
+ .duel main #board .row .lane em{grid-column:2;grid-row:2}
+ .duel main #board .lane .pickLabel{grid-column:3;grid-row:1}
+ main #board .lane>span{max-width:100%}
+ .arena main #branches .shortList h2{font-size:17px;padding:10px}
+ .arena main #board :is(.row,.match){border-radius:10px}
+ .arena main :is(nav,footer,header) button,.arena main nav #search{border-radius:7px}
+ main #board .row .number small{font-size:13px}
+ main #board .row .lane.hit{outline:2px solid var(--mint)}
+ main #wrap #board .labels{display:none}
+ main nav .flex{max-width:100%;flex-wrap:wrap}
+ main #board :is(.match,.row),.arena main #board :is(.match,.row){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;
+  padding:7px;gap:6px;align-items:stretch;min-height:0
+ }
+ main #board :is(.match,.row) :is(.number,.pickHeat){
+  grid-column:1/3;grid-row:1;display:flex;flex-direction:row;justify-content:flex-start;
+  align-items:center;gap:10px;padding:4px 8px;font-size:17px;min-height:38px
+ }
+ main #board :is(.row,.match) :is(.finish,.edit){grid-column:3;grid-row:1;width:100%;margin:0;min-height:38px;padding:4px;font-size:15px}
+ main #board :is(.row,.match) .lane{
+  grid-row:2;height:auto;min-height:68px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;font-size:clamp(17px,4.85vw,23px);font-weight:800;border-radius:7px;
+  background-color:#ffffff08;border-top:2px solid #60ddee;gap:4px
+ }
+ main #board .lane:nth-child(3){border-top-color:#cb93ff}
+ main #board .lane:nth-child(4){border-top-color:#ff90bb}
+ main #board .lane:is(.picked,.chosen,.champPick){background-color:#613989;box-shadow:inset 0 0 0 2px #dab4ff}
+ main #board .lane em,main #board .lane .members{font-size:14px;white-space:normal}
+ main #board .match .slot .pickTeam{font-size:17px;flex-wrap:wrap}
+ .duel main #board :is(.row,.match){grid-template-columns:1fr 1fr;grid-template-rows:none}
+ .duel main #board :is(.row,.match) .lane:not(.empty){grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:72px minmax(0,1fr) 72px;min-height:82px;padding:10px 5px}
+ .duel main #board .laneTitle,.duel main #board .lane .pickLabel{position:static;height:auto;width:auto;font-size:14px;margin:0;border:0}
+ .duel main #board .lane:not(.slot)>span:not(.pickLabel){font-size:24px}
+ .duel main #board .match .members{grid-column:2;grid-row:2}
+ .duel main #board :is(.row,.match) :is(.number,.pickHeat){grid-column:1}
+ .duel main #board :is(.row,.match) :is(.finish,.edit){grid-column:2}
+ .duel main #board .edit{font-size:0}
+}
+@media screen and (orientation:landscape) and (max-width:1100px) and (max-height:540px),screen and (orientation:landscape) and (max-width:900px){
+ main header .flex:last-child{width:auto}
+ .duel main #wrap.tree{padding:3px 0}
+ .duel main #board :is(.row,.match) :is(.number,.pickHeat,.finish,.edit){min-height:38px}
+ .duel main #board .row .lane:not(.empty){min-height:96px}
+ main #wrap #board .labels{display:none}
+ main header .flex button{min-height:34px;padding:5px}
+ main nav #tabs{flex-wrap:nowrap}
+ main #board .match .slot{min-width:0}
+ main #branches .paths{flex-direction:row}
+ main #branches .nodes{display:none}
+ main #branches .seed{width:100%}
+ .duel main #board .row .lane.empty{display:none}
+ main :is(header,nav,footer),.arena main nav{padding:3px 0;gap:4px}
+ main footer #save{display:none!important}
+ main footer .flex,main header .flex,main nav .flex{flex-wrap:nowrap;min-width:0}
+ main nav #tabs{max-width:33vw}
+ .arena main #stageInfo small{margin:0}
+ .arena main #stageInfo em{display:none}
+ main #board :is(.row,.match),.arena main #board :is(.row,.match){
+  display:grid;grid-template-columns:11% repeat(3,minmax(0,1fr)) 11%;grid-template-rows:auto;
+  gap:4px;padding:4px;min-height:66px
+ }
+ main #board :is(.row,.match) :is(.lane,.number,.pickHeat,.finish,.edit){
+  grid-row:auto;grid-column:auto;min-height:46px;height:auto;padding:4px;margin:0;font-size:16px;justify-content:center
+ }
+ main #board .row .lane>span{font-size:19px}
+ main #board .match .slot .pickTeam{font-size:16px;flex-wrap:wrap}
+ .duel main #board :is(.row,.match){grid-template-columns:repeat(var(--lanes),minmax(0,1fr));gap:8px}
+ .duel main #board :is(.row,.match) .lane{grid-row:1;padding:6px 3px 32px;min-height:108px}
+ .duel main #board :is(.row,.match) :is(.number,.pickHeat){grid-row:2;grid-column:1}
+ .duel main #board :is(.row,.match) :is(.finish,.edit){grid-row:2;grid-column:2/-1}
+ .duel main #board .edit{font-size:0}
+ .duel main #board .lane:not(.slot)>span:not(.pickLabel){font-size:24px}
+ .duel main #board .lane .pickLabel{font-size:15px}
+}
